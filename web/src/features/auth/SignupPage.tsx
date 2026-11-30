@@ -93,7 +93,7 @@ export function SignupPage() {
         {error && <div ref={errorRef} className="auth-error" role="alert" tabIndex={-1}><Icon name="alert-circle" size={20} /><p>{t(error)}</p></div>}
         <div className="auth-field">
           <label htmlFor="signup-email">{t('authEmail')}</label>
-          <input ref={emailRef} id="signup-email" name="email" type="email" autoComplete="username" inputMode="email" dir="ltr"
+          <input ref={emailRef} id="signup-email" name="email" className="auth-input" type="email" autoComplete="username" inputMode="email" dir="ltr"
             autoCapitalize="none" spellCheck={false} required value={email} readOnly={pending}
             placeholder={t('authEmailPlaceholder')}
             aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'signup-email-error' : undefined}
@@ -103,7 +103,7 @@ export function SignupPage() {
         <div className="auth-field">
           <label htmlFor="signup-password">{t('authPassword')}</label>
           <div className="auth-password-row">
-            <input ref={passwordRef} id="signup-password" name="password" type={showPassword ? 'text' : 'password'} autoComplete="new-password"
+            <input ref={passwordRef} id="signup-password" name="password" className="auth-input" type={showPassword ? 'text' : 'password'} autoComplete="new-password"
               required value={password} readOnly={pending} dir="ltr" placeholder={t('authPasswordPlaceholder')}
               aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? 'signup-password-error' : undefined}
               onChange={(event) => { setPassword(event.target.value); setErrors((current) => ({ ...current, password: undefined })); }} />
@@ -115,7 +115,7 @@ export function SignupPage() {
         <div className="auth-field">
           <label htmlFor="signup-confirm">{t('authConfirmPassword')}</label>
           <div className="auth-password-row">
-            <input ref={confirmRef} id="signup-confirm" name="confirmPassword" type={showConfirm ? 'text' : 'password'}
+            <input ref={confirmRef} id="signup-confirm" name="confirmPassword" className="auth-input" type={showConfirm ? 'text' : 'password'}
               autoComplete="new-password" required value={confirm} readOnly={pending} dir="ltr"
               placeholder={t('authConfirmPlaceholder')} aria-invalid={Boolean(errors.confirm)}
               aria-describedby={errors.confirm ? 'signup-confirm-error' : undefined}
