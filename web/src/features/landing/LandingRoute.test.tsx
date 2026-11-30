@@ -2,13 +2,14 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { AuthProvider } from '../auth/AuthProvider';
+import { ThemeProvider } from '../../app/ThemeProvider';
 import { I18nProvider } from '../../i18n/I18nProvider';
 import { ApiProvider } from '../../lib/api';
 import { LandingRoute } from '../../routes/LandingRoute';
 import { testToken } from '../../tests/authFixtures';
 
 function setup() {
-  return render(<I18nProvider><ApiProvider config={{ apiBaseUrl: '' }}><AuthProvider><MemoryRouter><LandingRoute /></MemoryRouter></AuthProvider></ApiProvider></I18nProvider>);
+  return render(<I18nProvider><ThemeProvider><ApiProvider config={{ apiBaseUrl: '' }}><AuthProvider><MemoryRouter><LandingRoute /></MemoryRouter></AuthProvider></ApiProvider></ThemeProvider></I18nProvider>);
 }
 
 /** The ported header toggle is outside the nav landmark; there is also a footer copy. */
@@ -24,6 +25,7 @@ describe('public landing page', () => {
     expect(container.querySelectorAll('main')).toHaveLength(1);
     expect(container.querySelector('main')).toHaveAttribute('id', 'main-content');
     expect(screen.getByRole('heading', { level: 1, name: /little details are the story of/i })).toBeInTheDocument();
+    expect(screen.getByRole('radiogroup', { name: 'Color theme' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'AI can assist. It does not take the wheel.' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /project demo — please read before using/i })).toBeInTheDocument();
     expect(screen.getByText(/capstone project using synthetic data only/i)).toBeInTheDocument();
@@ -126,7 +128,7 @@ describe('public landing page', () => {
   it('renders without API/auth providers and keeps a stored session readable', () => {
     sessionStorage.setItem('caregiver-auth-session-v1', JSON.stringify({ token: testToken(), baseUrl: 'https://api.example.test' }));
 
-    render(<I18nProvider><MemoryRouter><LandingRoute /></MemoryRouter></I18nProvider>);
+    render(<I18nProvider><ThemeProvider><MemoryRouter><LandingRoute /></MemoryRouter></ThemeProvider></I18nProvider>);
 
     expect(screen.getByRole('heading', { level: 1, name: /little details are the story of/i })).toBeVisible();
     expect(screen.getAllByRole('link', { name: 'Sign in' })[0]).toHaveAttribute('href', '/login');
