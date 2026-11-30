@@ -122,6 +122,10 @@
         "skeleton": {
           "$type": "color",
           "$value": "#E3E7EA"
+        },
+        "scrim": {
+          "$type": "color",
+          "$value": "rgb(17 29 22 / 55%)"
         }
       },
       "dark": {
@@ -224,6 +228,10 @@
         "skeleton": {
           "$type": "color",
           "$value": "#2A3336"
+        },
+        "scrim": {
+          "$type": "color",
+          "$value": "rgb(0 0 0 / 65%)"
         }
       }
     },
