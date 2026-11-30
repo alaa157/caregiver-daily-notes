@@ -4,7 +4,7 @@
   --color-muted: var(--caregiver-muted);
   --color-soft: var(--caregiver-primary-soft);
   --ui-tint: color-mix(in srgb, var(--caregiver-primary-soft) 45%, var(--caregiver-surface));
-  --ui-shadow: 0 6px 24px rgb(15 35 30 / 4%);
+  --ui-shadow: 0 6px 24px color-mix(in srgb, var(--caregiver-ink) 14%, transparent);
   color: var(--caregiver-ink);
   background: var(--dash-color-page);
 }

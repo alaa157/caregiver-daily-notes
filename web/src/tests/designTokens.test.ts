@@ -13,12 +13,22 @@ function read(relativePath: string): string {
 
 const mainTsxSource = read('web/src/main.tsx');
 const baseCssSource = read('web/src/styles/base.css');
+const uiCssSource = read('web/src/styles/ui.css');
+const publicCssSource = read('web/src/styles/public.css');
 const tokensCssSource = read('docs/design-system/tokens.css');
 
+const tokensRootStart = tokensCssSource.indexOf(':root {');
+const tokensRootEnd = tokensCssSource.indexOf('}', tokensRootStart);
+const tokensRootBlock = tokensCssSource.slice(tokensRootStart, tokensRootEnd + 1);
+
 const aliasesInTokens: Record<string, string> = {};
-for (const match of tokensCssSource.matchAll(/--((?:web-[A-Za-z0-9-]+|font-family-app)):\s*([^;]+);/g)) {
+for (const match of tokensRootBlock.matchAll(/--((?:web-[A-Za-z0-9-]+|font-family-app)):\s*([^;]+);/g)) {
   aliasesInTokens[`--${match[1]}`] = match[2].trim();
 }
+
+const tokensCssVarNames = new Set(
+  [...tokensCssSource.matchAll(/(--[A-Za-z0-9-]+)\s*:/g)].map((match) => match[1]),
+);
 
 const baseRootStart = baseCssSource.indexOf(':root {');
 const baseRootEnd = baseCssSource.indexOf('}', baseRootStart);
@@ -164,24 +174,24 @@ describe('design tokens', () => {
 
     it('every alias used by base.css root is declared in tokens.css', () => {
       for (const ref of baseRootVarRefs) {
-        expect(aliasesInTokens[ref]).toBeDefined();
+        expect(tokensCssVarNames.has(ref)).toBe(true);
       }
     });
 
     it('has no unresolved custom-property references in migrated root declarations', () => {
       for (const ref of baseRootVarRefs) {
-        expect(aliasesInTokens[ref]).toBeDefined();
+        expect(tokensCssVarNames.has(ref)).toBe(true);
       }
     });
 
     it('base.css root uses aliases instead of hard-coded literals', () => {
-      expect(baseRootVars['--color-ink']).toBe('var(--web-color-ink)');
-      expect(baseRootVars['--color-muted']).toBe('var(--web-color-muted)');
-      expect(baseRootVars['--color-green']).toBe('var(--web-color-green)');
-      expect(baseRootVars['--color-green-dark']).toBe('var(--web-color-green-dark)');
-      expect(baseRootVars['--color-border']).toBe('var(--web-color-border)');
-      expect(baseRootVars['--color-surface']).toBe('var(--web-color-surface)');
-      expect(baseRootVars['--color-soft']).toBe('var(--web-color-soft)');
+      expect(baseRootVars['--color-ink']).toBe('var(--caregiver-ink)');
+      expect(baseRootVars['--color-muted']).toBe('var(--caregiver-muted)');
+      expect(baseRootVars['--color-green']).toBe('var(--caregiver-primary)');
+      expect(baseRootVars['--color-green-dark']).toBe('var(--caregiver-primary)');
+      expect(baseRootVars['--color-border']).toBe('var(--caregiver-border)');
+      expect(baseRootVars['--color-surface']).toBe('var(--caregiver-surface)');
+      expect(baseRootVars['--color-soft']).toBe('var(--caregiver-primary-soft)');
       expect(baseRootVars['--radius']).toBe('var(--web-radius)');
     });
 
@@ -201,6 +211,49 @@ describe('design tokens', () => {
       const radiusDecl = baseRootBlock.match(/--radius:\s*([^;]+);/);
       expect(radiusDecl?.[1].trim()).toBe('var(--web-radius)');
       expect(radiusDecl?.[1].trim()).not.toMatch(/^\d+px$/);
+    });
+  });
+
+  describe('theme-aware global CSS', () => {
+    it('no live rule outside forced-colors hardcodes a color', () => {
+      const forcedColorsIndex = baseCssSource.indexOf('@media (forced-colors: active)');
+      const liveCss = baseCssSource.slice(0, forcedColorsIndex).replace(/\/\*[\s\S]*?\*\//g, '');
+      expect(liveCss.match(/#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/g)).toBeNull();
+    });
+
+    it('base aliases resolve to theme-aware roles, not light-only --web-* aliases', () => {
+      for (const name of ['color-ink', 'color-muted', 'color-surface', 'color-soft', 'color-border']) {
+        expect(baseRootVars[`--${name}`]).toMatch(/^var\(--caregiver-/);
+      }
+    });
+
+    it('defines the dark surface in both explicit Dark and System-on-dark blocks', () => {
+      const darkStart = tokensCssSource.indexOf("[data-theme='dark'] {");
+      const systemStart = tokensCssSource.indexOf('/* System mode follows OS dark');
+      const paletteStart = tokensCssSource.indexOf('/* Selected accent palettes');
+      const darkBlock = tokensCssSource.slice(darkStart, systemStart);
+      const systemBlock = tokensCssSource.slice(systemStart, paletteStart);
+      for (const block of [darkBlock, systemBlock]) {
+        expect(block).toContain('--color-surface:var(--dark-color-surface);');
+        expect(block).toContain('--caregiver-surface:var(--dark-caregiver-surface);');
+        expect(block).toContain('--web-color-surface:var(--caregiver-surface);');
+      }
+    });
+
+    it('ui.css elevation uses a theme-aware ink colour-mix', () => {
+      expect(uiCssSource).toContain(
+        '--ui-shadow: 0 6px 24px color-mix(in srgb, var(--caregiver-ink) 14%, transparent);',
+      );
+    });
+
+    it('public.css journal art uses theme-aware roles', () => {
+      expect(publicCssSource).toMatch(/\.journal-paper--back \{[^}]*background: var\(--caregiver-primary-soft\)/);
+      expect(publicCssSource).toMatch(/\.journal-paper--front \{[^}]*background: var\(--caregiver-surface\)/);
+      expect(publicCssSource).toMatch(/\.journal-heading \{[^}]*color: var\(--caregiver-ink\)/);
+      expect(publicCssSource).toMatch(/\.journal-stamp \{[^}]*color: var\(--caregiver-success\)/);
+      expect(publicCssSource).toMatch(/\.journal-caption \{[^}]*color: var\(--caregiver-muted\)/);
+      expect(publicCssSource).not.toContain('#fffdf6');
+      expect(publicCssSource).not.toContain('#365a42');
     });
   });
 

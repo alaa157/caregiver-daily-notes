@@ -53,8 +53,8 @@ export function ThemeColorsPreview() {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>${tokensStyles}
 ${baseStyles}
-/* The --web-* aliases only define light values; map them onto dark-aware
-   tokens inside the preview so the frame background follows the theme. */
+/* Mirror the dark --web-* alias overlay so the legacy root declarations in
+   base.css follow the previewed theme inside this frame. */
 [data-theme='dark'] { --web-color-background: var(--caregiver-background); --web-color-ink: var(--caregiver-ink); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']):not([data-theme='dark']), [data-theme='system'] {
