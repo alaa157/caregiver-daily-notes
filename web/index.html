@@ -35,6 +35,26 @@
         if (meta) meta.setAttribute('content', resolved === 'dark' ? '#121616' : '#fafaf6');
       })();
     </script>
+    <style>
+      /* Pre-paint theme colours; hex fallbacks mirror design tokens until tokens.css loads. */
+      html[data-theme='dark'] {
+        color-scheme: dark;
+        background: var(--dark-color-background, #121616);
+        color: var(--dark-color-on-background, #E3E7EA);
+      }
+      html[data-theme='light'], html[data-theme='system'] {
+        color-scheme: light;
+        background: var(--web-color-background, #fafaf6);
+        color: var(--color-on-background, #1F2A2E);
+      }
+      @media (prefers-color-scheme: dark) {
+        html[data-theme='system'], html:not([data-theme]) {
+          color-scheme: dark;
+          background: var(--dark-color-background, #121616);
+          color: var(--dark-color-on-background, #E3E7EA);
+        }
+      }
+    </style>
     <meta name="description" content="Record daily care notes, review clear summaries, and stay in control of suggested plans. Arabic and English support. Not medical advice." />
     <meta property="og:title" content="Rafeek" />
     <meta property="og:description" content="A calm place to record daily notes and review care-support summaries in Arabic or English." />
