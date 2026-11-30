@@ -85,6 +85,17 @@ body:has(.landing-page) { min-width: 0; background: var(--caregiver-background);
 .landing-page .header-actions { display: flex; align-items: center; gap: 10px; }
 .landing-page .language-toggle { min-height: 42px; padding: 0 15px; border: 1px solid var(--line); background: transparent; border-radius: 999px; color: var(--forest); cursor: pointer; font-size: 12px; font-weight: 700; }
 .landing-page .language-toggle:hover { background: var(--surface); }
+/* AppShell.css sets a shared `.header-inner { flex-wrap: wrap; }`, which the landing header
+   inherits. The English brand tagline is long enough that brand + nav + actions overflow one row
+   below ~1280px, so the actions dropped onto a second line (Arabic is shorter and never wrapped).
+   On desktop keep a single row and let the brand tagline wrap instead; below 1024px the existing
+   wrap fallback (and the 760px mobile menu layout) is left untouched. */
+@media (min-width: 1024px) {
+  .landing-page .header-inner { flex-wrap: nowrap; }
+  .landing-page .brand, .landing-page .brand-name { min-width: 0; }
+  .landing-page .main-nav a { white-space: nowrap; }
+  .landing-page .header-actions { flex-shrink: 0; }
+}
 .landing-page .button { min-height: 46px; display: inline-flex; justify-content: center; align-items: center; gap: 9px; padding: 0 20px; border-radius: 999px; text-decoration: none; font-size: 13px; font-weight: 700; border: 1px solid transparent; cursor: pointer; transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
 .landing-page .button:hover { transform: translateY(-2px); }
 .landing-page .button-primary { color: var(--on-forest); background: var(--forest); box-shadow: 0 8px 18px rgba(45,68,55,.14); }
