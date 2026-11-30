@@ -1,17 +1,16 @@
 /* Ported prototype auth screen (#959). Every selector is scoped to .auth-screen
-   so none of this leaks into the app shell on other routes. The palette mirrors
-   the landing palette in features/landing/landing.css; those variables are
-   scoped to .landing-page and cannot be inherited here without editing the
-   landing page, which is out of scope for this issue. */
+   so none of this leaks into the app shell on other routes. The private palette
+   aliases the shared theme tokens so /login and /signup honour Light, Dark and
+   System instead of carrying a second, light-only palette. */
 .auth-screen {
-  --paper: #f5f1e8;
-  --surface: #fffdf8;
-  --ink: #25352e;
-  --muted: #626f65;
-  --forest: #405847;
-  --forest-deep: #2d4437;
-  --clay: #a05a3c;
-  --line: #e3dbce;
+  --paper: var(--caregiver-background);
+  --surface: var(--caregiver-surface);
+  --ink: var(--caregiver-ink);
+  --muted: var(--caregiver-muted);
+  --forest: var(--caregiver-primary);
+  --forest-deep: var(--caregiver-primary);
+  --clay: var(--caregiver-warning);
+  --line: var(--caregiver-border);
   min-height: 100svh;
   display: grid;
   grid-template-columns: minmax(360px, .92fr) minmax(480px, 1.08fr);
@@ -37,7 +36,7 @@
 .auth-screen .auth-language-toggle:hover { background: var(--surface); }
 .auth-screen .auth-form-wrap { width: min(100%, 440px); margin: auto; padding-block: 46px; }
 .auth-screen .auth-brand { display: inline-flex; align-items: center; gap: 11px; margin-bottom: 38px; color: var(--ink); text-decoration: none; }
-.auth-screen .auth-brand .brand-mark { width: 42px; height: 42px; display: grid; place-items: center; color: var(--forest); border: 1.4px solid #9bab91; border-radius: 15px 15px 15px 5px; transform: rotate(-5deg); background: #f8f7ef; }
+.auth-screen .auth-brand .brand-mark { width: 42px; height: 42px; display: grid; place-items: center; color: var(--forest); border: 1.4px solid var(--caregiver-border); border-radius: 15px 15px 15px 5px; transform: rotate(-5deg); background: var(--caregiver-surface); }
 .auth-screen .auth-brand .brand-mark svg { transform: rotate(5deg); }
 .auth-screen .auth-brand .brand-name { display: flex; flex-direction: column; line-height: 1.15; }
 .auth-screen .auth-brand .brand-name strong { font-size: 15px; letter-spacing: -.35px; }
@@ -50,13 +49,12 @@
 
 .auth-screen .auth-form { display: grid; gap: 10px; }
 .auth-screen .auth-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 10px; min-width: 0; }
-.auth-screen .auth-field > label { grid-column: 1; grid-row: 1; color: #4f5f52; font-size: 11px; font-weight: 700; }
-.auth-screen .auth-field > input,
-.auth-screen .auth-field .auth-password-row > input { grid-column: 1 / -1; grid-row: 2; width: 100%; min-width: 0; min-height: 50px; padding: 0 15px; border: 1px solid #dcd7cb; border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; outline: none; }
-.auth-screen .auth-field input:focus { border-color: #80937e; box-shadow: 0 0 0 3px rgba(128,147,126,.18); }
-.auth-screen .auth-field input::placeholder { color: #a1a79d; }
-.auth-screen .auth-field input[aria-invalid='true'] { border-color: #a33231; }
-.auth-screen .auth-field input[readonly] { background: #f2f4ed; }
+.auth-screen .auth-field > label { grid-column: 1; grid-row: 1; color: var(--muted); font-size: 11px; font-weight: 700; }
+.auth-screen .auth-form .auth-field .auth-input { grid-column: 1 / -1; grid-row: 2; width: 100%; min-width: 0; min-height: 50px; padding: 0 15px; border: 1px solid var(--color-outline); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; outline: none; }
+.auth-screen .auth-field .auth-input:focus { border-color: var(--color-outline); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-outline) 25%, transparent); }
+.auth-screen .auth-field .auth-input::placeholder { color: var(--muted); }
+.auth-screen .auth-field .auth-input[aria-invalid='true'] { border-color: var(--caregiver-danger); }
+.auth-screen .auth-field .auth-input[readonly] { background: var(--color-surface-variant); color: var(--ink); }
 /* display:contents keeps the real DOM (and therefore tab) order — input, then
    the show/hide button — while placing the button beside the label visually. */
 .auth-screen .auth-password-row { display: contents; }
@@ -64,23 +62,23 @@
 .auth-screen .auth-field > .field-error { grid-column: 1 / -1; grid-row: 3; margin: 0; }
 
 .auth-screen .auth-submit { width: 100%; min-height: 46px; margin-top: 14px; border: 0; border-radius: 999px; background: var(--forest); color: var(--surface); font-size: 13px; font-weight: 700; box-shadow: 0 8px 18px rgba(45,68,55,.14); }
-.auth-screen .auth-submit:hover { background: var(--forest-deep); box-shadow: 0 12px 22px rgba(45,68,55,.18); }
+.auth-screen .auth-submit:hover { background: color-mix(in srgb, var(--forest) 82%, var(--caregiver-ink)); box-shadow: 0 12px 22px rgba(45,68,55,.18); }
 .auth-screen .auth-submit:disabled { opacity: .8; cursor: wait; }
-.auth-screen .auth-submit .spinner { width: 18px; height: 18px; border-color: #a5baa4; border-top-color: white; }
-.auth-screen .auth-status { min-height: 0; margin: 0; color: #8b513e; font-size: 11px; line-height: 1.7; }
-.auth-screen .auth-status:not(:empty) { padding: 10px 12px; border-radius: 10px; background: #f4e5db; }
+.auth-screen .auth-submit .spinner { width: 18px; height: 18px; border-color: color-mix(in srgb, var(--surface) 35%, transparent); border-top-color: var(--surface); }
+.auth-screen .auth-status { min-height: 0; margin: 0; color: var(--caregiver-warning); font-size: 11px; line-height: 1.7; }
+.auth-screen .auth-status:not(:empty) { padding: 10px 12px; border-radius: 10px; background: var(--caregiver-warning-container); }
 .auth-screen .auth-progress { font-size: 11px; color: var(--muted); }
 .auth-screen .auth-progress:empty { display: none; }
 .auth-screen .auth-session-note { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
 .auth-screen .auth-session-note .icon { margin-top: 2px; flex-shrink: 0; }
-.auth-screen .notice { margin: 0; padding: 10px 12px; border-radius: 10px; background: #f4e5db; color: #8b513e; font-size: 11px; line-height: 1.7; }
-.auth-screen .auth-error { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid #e7d4c6; border-radius: 10px; background: #f4e5db; color: #8b2929; }
+.auth-screen .notice { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--caregiver-warning-container); color: var(--caregiver-warning); font-size: 11px; line-height: 1.7; }
+.auth-screen .auth-error { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--caregiver-danger-border); border-radius: 10px; background: var(--caregiver-danger-container); color: var(--caregiver-danger); }
 .auth-screen .auth-error p { margin: 0; font-size: 11px; line-height: 1.7; }
 .auth-screen .auth-error .icon { flex-shrink: 0; margin-top: 2px; }
 .auth-screen .auth-switch { margin: 23px 0 0; color: var(--muted); text-align: center; font-size: 11px; }
 .auth-screen .auth-switch a { color: var(--forest); font-weight: 800; text-decoration: none; }
 .auth-screen .auth-switch a:hover { text-decoration: underline; }
-.auth-screen .auth-footnote { margin: 14px 0 0; color: #8a9287; text-align: center; font-size: 9px; }
+.auth-screen .auth-footnote { margin: 14px 0 0; color: var(--muted); text-align: center; font-size: 9px; }
 
 :lang(ar) .auth-screen .auth-visual-copy,
 :lang(ar) .auth-screen .auth-main { text-align: right; }

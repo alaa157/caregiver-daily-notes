@@ -10,13 +10,12 @@ const tokensCss = read('docs/design-system/tokens.css').replace(/\/\*[\s\S]*?\*\
 
 const HEX = /#[0-9a-fA-F]{3,8}/g;
 /** Recorded counts for stylesheets this issue does not change; the guard stops growth.
- * Re-recorded after the auth-screen (#959) and landing-page (#958) ports, which
- * intentionally carry their own palette literals. */
+ * The auth screen now aliases theme tokens; only the photo-panel overlay literals
+ * (and the ported-issue number in its comment) remain. */
 const baselineHexCounts: Record<string, number> = {
   'ai/ai-settings.css': 2,
-  'auth/auth.css': 29,
-  'history/history.css': 6,
-  'landing/landing.css': 87,
+  'auth/auth.css': 4,
+  'history/history.css': 6,  'landing/landing.css': 87,
   'notes/notes.css': 43,
   'plans/plans.css': 0,
   'recipients/recipients.css': 0,

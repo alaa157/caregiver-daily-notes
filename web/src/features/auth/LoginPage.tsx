@@ -79,7 +79,7 @@ export function LoginPage() {
         {error && <div ref={errorRef} className="auth-error" role="alert" tabIndex={-1}><Icon name="alert-circle" size={20} /><p>{t(error)}</p></div>}
         <div className="auth-field">
           <label htmlFor="auth-email">{t('authEmail')}</label>
-          <input ref={emailRef} id="auth-email" name="email" type="email" autoComplete="username" inputMode="email" dir="ltr"
+          <input ref={emailRef} id="auth-email" name="email" className="auth-input" type="email" autoComplete="username" inputMode="email" dir="ltr"
             autoCapitalize="none" spellCheck={false} required value={email} readOnly={pending}
             placeholder={t('authEmailPlaceholder')}
             aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'auth-email-error' : undefined}
@@ -89,7 +89,7 @@ export function LoginPage() {
         <div className="auth-field">
           <label htmlFor="auth-password">{t('authPassword')}</label>
           <div className="auth-password-row">
-            <input ref={passwordRef} id="auth-password" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password"
+            <input ref={passwordRef} id="auth-password" name="password" className="auth-input" type={showPassword ? 'text' : 'password'} autoComplete="current-password"
               required value={password} readOnly={pending} dir="ltr" placeholder={t('authPasswordPlaceholder')}
               aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? 'auth-password-error' : undefined}
               onChange={(event) => { setPassword(event.target.value); setErrors((current) => ({ ...current, password: undefined })); }} />
