@@ -2,6 +2,7 @@ import type { RefObject } from 'react';
 import { Link } from 'react-router-dom';
 import type { Language } from '../../i18n/translations';
 import type { LandingCopy } from './landingCopy';
+import { ThemeSegment } from './ThemeSegment';
 
 interface LandingHeaderProps {
   c: LandingCopy;
@@ -23,7 +24,7 @@ function BrandMark() {
         <path d="M48 80a32 32 0 0 1-30-21" />
         <path d="M16 48a32 32 0 0 1 21-30" />
       </g>
-      <circle cx="48" cy="48" r="6.4" fill="#C77F68" stroke="none" />
+      <circle cx="48" cy="48" r="6.4" fill="var(--clay)" stroke="none" />
     </svg>
   );
 }
@@ -53,6 +54,7 @@ export function LandingHeader({
           <a href="#languages" onClick={closeMenu}>{c.navLanguages}</a>
         </nav>
         <div className="header-actions">
+          <ThemeSegment compact />
           <button
             aria-label={c.switchAria}
             className="language-toggle"

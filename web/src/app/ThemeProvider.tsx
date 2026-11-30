@@ -23,12 +23,13 @@ export function applyThemeColor(resolved: ResolvedTheme) {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
+function parseMode(value: string | null): ThemeMode {
+  return value === 'system' || value === 'light' || value === 'dark' ? value : 'system';
+}
+
 function readStoredMode(): ThemeMode {
   try {
-    const storedMode = window.localStorage.getItem(STORAGE_KEY);
-    if (storedMode === 'system' || storedMode === 'light' || storedMode === 'dark') {
-      return storedMode;
-    }
+    return parseMode(window.localStorage.getItem(STORAGE_KEY));
   } catch {
     // Storage may be unavailable; system mode remains the in-memory default.
   }
@@ -48,6 +49,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const setMode = (nextMode: ThemeMode) => {
     setModeState(nextMode);
+    if (nextMode === 'system') setSystemTheme(getSystemTheme());
     try {
       window.localStorage.setItem(STORAGE_KEY, nextMode);
     } catch {
@@ -73,8 +75,17 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const handleChange = (event: MediaQueryListEvent) => updateResolvedTheme(event.matches);
 
     updateResolvedTheme(mediaQuery.matches);
-    mediaQuery.addEventListener('change', handleChange);
-    return () => mediaQuery.removeEventListener('change', handleChange);
+    if (typeof mediaQuery.addEventListener === 'function') {
+      mediaQuery.addEventListener('change', handleChange);
+      return () => mediaQuery.removeEventListener('change', handleChange);
+    }
+    const legacyQuery = mediaQuery as MediaQueryList & {
+      addListener: (listener: (event: MediaQueryListEvent) => void) => void;
+      removeListener: (listener: (event: MediaQueryListEvent) => void) => void;
+    };
+    if (typeof legacyQuery.addListener !== 'function') return;
+    legacyQuery.addListener(handleChange);
+    return () => legacyQuery.removeListener(handleChange);
   }, [mode]);
 
   // Keep mobile browser chrome in sync with the resolved theme on every switch,
@@ -82,6 +93,17 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     applyThemeColor(mode === 'system' ? systemTheme : mode);
   }, [mode, systemTheme]);
+
+  useLayoutEffect(() => {
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key !== STORAGE_KEY) return;
+      const nextMode = parseMode(event.newValue);
+      setModeState(nextMode);
+      if (nextMode === 'system') setSystemTheme(getSystemTheme());
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
 
   return (
     <ThemeContext.Provider value={{ mode, setMode, resolvedTheme: mode === 'system' ? systemTheme : mode }}>
