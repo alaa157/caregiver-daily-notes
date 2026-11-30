@@ -44,14 +44,28 @@ async function serveSyntheticRecords(page: Page) {
   });
 }
 
-// The persistent appearance combobox moved from the public header into the
-// workspace account menu; it is hidden until the <details> panel is opened.
-async function openWorkspaceAppearance(page: Page, name: string) {
-  const account = page.locator('.app-account');
-  if (!(await account.evaluate((element) => (element as HTMLDetailsElement).open))) {
-    await account.locator('summary').click();
-  }
-  return page.getByRole('combobox', { name });
+// The shared compact theme button sits directly in the dashboard top bar; it opens
+// a menu of three explicit choices (no account-menu detour, no native select).
+const themeText = {
+  en: { button: 'Appearance', light: 'Light', dark: 'Dark', system: 'System' },
+  ar: { button: 'المظهر', light: 'فاتح', dark: 'داكن', system: 'النظام' },
+} as const;
+type ThemeChoice = 'light' | 'dark' | 'system';
+
+async function openThemeMenu(page: Page, language: 'en' | 'ar') {
+  await page.getByRole('button', { name: themeText[language].button, exact: true }).click();
+  await expect(page.getByRole('menu')).toBeVisible();
+}
+async function chooseTheme(page: Page, language: 'en' | 'ar', choice: ThemeChoice) {
+  await openThemeMenu(page, language);
+  await page.getByRole('menuitemradio', { name: themeText[language][choice], exact: true }).click();
+  await expect(page.getByRole('menu')).toHaveCount(0);
+}
+async function expectActiveTheme(page: Page, language: 'en' | 'ar', choice: ThemeChoice) {
+  await openThemeMenu(page, language);
+  await expect(page.getByRole('menuitemradio', { name: themeText[language][choice], exact: true })).toHaveAttribute('aria-checked', 'true');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toHaveCount(0);
 }
 async function serveEmptyWorkspace(page: Page) {
   await page.route('**/api/**', (route) => {
@@ -72,23 +86,21 @@ for (const language of ['en', 'ar'] as const) {
     }, { locale: language, token: testToken() });
     await serveEmptyWorkspace(page);
     await page.goto('/app');
-    let appearance = await openWorkspaceAppearance(page, ar ? 'المظهر' : 'Appearance');
-    await expect(appearance).toHaveValue('system');
-    await appearance.selectOption('light');
+    await expectActiveTheme(page, language, 'system');
+    await chooseTheme(page, language, 'light');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     expect(await page.locator('html').evaluate((element) => getComputedStyle(element).colorScheme)).toBe('light');
     // Navigate via the account panel's Settings link: the sidebar collapses
     // into a drawer on small screens, but the account panel is always reachable.
+    await page.locator('.app-account > summary').click();
     await page.locator('.app-account-panel').getByRole('link', { name: ar ? 'الإعدادات' : 'Settings', exact: true }).click();
-    appearance = await openWorkspaceAppearance(page, ar ? 'المظهر' : 'Appearance');
-    await expect(appearance).toHaveValue('light');
+    await expectActiveTheme(page, language, 'light');
     await page.reload();
-    appearance = await openWorkspaceAppearance(page, ar ? 'المظهر' : 'Appearance');
-    await expect(appearance).toHaveValue('light');
+    await expectActiveTheme(page, language, 'light');
     expect(await page.evaluate(() => localStorage.getItem('caregiver-theme-mode'))).toBe('light');
-    await appearance.selectOption('dark');
+    await chooseTheme(page, language, 'dark');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await appearance.selectOption('system');
+    await chooseTheme(page, language, 'system');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'system');
   });
 
@@ -160,9 +172,8 @@ test('system appearance follows live OS changes while explicit themes remain sel
   await serveEmptyWorkspace(page);
   await page.goto('/app');
 
-  const appearance = await openWorkspaceAppearance(page, 'Appearance');
   const root = page.locator('html');
-  await expect(appearance).toHaveValue('system');
+  await expectActiveTheme(page, 'en', 'system');
   await expect(root).toHaveAttribute('data-theme', 'system');
   await expect.poll(() => root.evaluate((element) => getComputedStyle(element).colorScheme)).toBe('light');
   const consoleErrors: string[] = [];
@@ -172,28 +183,28 @@ test('system appearance follows live OS changes while explicit themes remain sel
 
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect.poll(() => root.evaluate((element) => getComputedStyle(element).colorScheme)).toBe('dark');
-  await expect(appearance).toHaveValue('system');
+  await expectActiveTheme(page, 'en', 'system');
   await expect(root).toHaveAttribute('data-theme', 'system');
 
   await page.emulateMedia({ colorScheme: 'light' });
   await expect.poll(() => root.evaluate((element) => getComputedStyle(element).colorScheme)).toBe('light');
-  await expect(appearance).toHaveValue('system');
+  await expectActiveTheme(page, 'en', 'system');
 
-  await appearance.selectOption('light');
+  await chooseTheme(page, 'en', 'light');
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect.poll(() => root.evaluate((element) => getComputedStyle(element).colorScheme)).toBe('light');
-  await expect(appearance).toHaveValue('light');
+  await expectActiveTheme(page, 'en', 'light');
 
-  await appearance.selectOption('dark');
+  await chooseTheme(page, 'en', 'dark');
   await page.emulateMedia({ colorScheme: 'light' });
   await expect.poll(() => root.evaluate((element) => getComputedStyle(element).colorScheme)).toBe('dark');
-  await expect(appearance).toHaveValue('dark');
+  await expectActiveTheme(page, 'en', 'dark');
 
-  await appearance.selectOption('system');
+  await chooseTheme(page, 'en', 'system');
   await expect.poll(() => root.evaluate((element) => getComputedStyle(element).colorScheme)).toBe('light');
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect.poll(() => root.evaluate((element) => getComputedStyle(element).colorScheme)).toBe('dark');
-  await expect(appearance).toHaveValue('system');
+  await expectActiveTheme(page, 'en', 'system');
   expect(await page.evaluate(() => localStorage.getItem('caregiver-theme-mode'))).toBe('system');
   expect(consoleErrors).toEqual([]);
 });

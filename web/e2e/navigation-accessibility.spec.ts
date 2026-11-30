@@ -69,14 +69,24 @@ for (const language of ['en', 'ar'] as const) {
       await expect(navigation.getByRole('link', { name: destination.name, exact: true })).toHaveAttribute('aria-current', 'page');
     }
 
-    // Appearance and sign-out now live in the workspace account menu.
-    await page.locator('.app-account > summary').click();
-    const appearance = page.getByRole('combobox', { name: labels.appearance, exact: true });
-    await expect(appearance).toBeVisible();
-    await appearance.focus();
-    await expect(appearance).toBeFocused();
+    // Theme selection is a compact button directly in the top bar (no account-menu
+    // detour); it opens a menu of explicit choices that closes with Escape.
+    const themeButton = page.getByRole('button', { name: labels.appearance, exact: true });
+    await expect(themeButton).toBeVisible();
+    await themeButton.focus();
+    await expect(themeButton).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menu')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(themeButton).toBeFocused();
     await page.keyboard.press('ArrowDown');
-    await expect(appearance).toHaveValue('light');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(themeButton).toBeFocused();
+    // Sign-out stays in the workspace account menu.
+    await page.locator('.app-account > summary').click();
     const signOut = page.getByRole('button', { name: labels.signOut, exact: true });
     await expect(signOut).toBeVisible();
     await signOut.focus();
