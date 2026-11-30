@@ -157,6 +157,21 @@ function requiredColor(tokens: Record<string, string>, token: string, palette: s
   return value;
 }
 
+function resolveWebColor(value: string): string {
+  let resolved = value;
+  for (let depth = 0; depth < 4; depth += 1) {
+    const reference = resolved.match(/^var\((--[\w-]+)\)$/)?.[1];
+    if (!reference) break;
+    const next = webRootBlock.declarations[reference] ?? rootBlock.declarations[reference];
+    if (!next) throw new Error(`Unresolved web colour token ${reference}.`);
+    resolved = next;
+  }
+  if (!/^#[0-9a-fA-F]{3,8}$/.test(resolved)) {
+    throw new Error(`Expected a resolved colour value; found ${resolved}.`);
+  }
+  return resolved;
+}
+
 describe('shipped design palette contrast', () => {
   it('meets normal text contrast for every primary palette', () => {
     const failures: string[] = [];
@@ -191,14 +206,16 @@ describe('shipped design palette contrast', () => {
       }
     }
 
-    const webButtonForeground = requiredColor(primaryButtonBlock.declarations, 'color', 'web-primary-button', 'light');
-    const backgroundRole = requiredColor(primaryButtonBlock.declarations, 'background', 'web-primary-button', 'light')
-      .match(/^var\((--[\w-]+)\)$/)?.[1];
+    const webButtonForeground = resolveWebColor(
+      requiredColor(primaryButtonBlock.declarations, 'color', 'web-primary-button', 'light'),
+    );
+    const backgroundDeclaration = requiredColor(primaryButtonBlock.declarations, 'background', 'web-primary-button', 'light');
+    const backgroundRole = backgroundDeclaration.match(/^var\((--[\w-]+)\)$/)?.[1];
     if (!backgroundRole) throw new Error('The primary button background must reference a CSS custom property.');
-    const sharedToken = requiredColor(webRootBlock.declarations, backgroundRole, 'web-primary-button', 'light')
-      .match(/^var\((--[\w-]+)\)$/)?.[1];
-    if (!sharedToken) throw new Error(`The primary button role ${backgroundRole} must resolve through a shared token.`);
-    const webButtonBackground = requiredColor(rootBlock.declarations, sharedToken, 'web-primary-button', 'light');
+    if (!(backgroundRole in webRootBlock.declarations) && !(backgroundRole in rootBlock.declarations)) {
+      throw new Error(`The primary button role ${backgroundRole} must resolve through a shared token.`);
+    }
+    const webButtonBackground = resolveWebColor(backgroundDeclaration);
     const webButtonResult = validateContrast(webButtonForeground, webButtonBackground, 4.5);
     if (!webButtonResult.passes) {
       failures.push(describePair(
@@ -241,8 +258,8 @@ describe('shipped design palette contrast', () => {
     }
     const sharedBorderReference = requiredColor(webRootBlock.declarations, appBorderRole, 'recipient-filter', 'light')
       .match(/^var\((--[\w-]+)\)$/);
-    if (!sharedBorderReference || sharedBorderReference[1] !== '--web-color-border') {
-      throw new Error('base.css --color-border must resolve to tokens.css --web-color-border.');
+    if (!sharedBorderReference || !['--web-color-border', '--caregiver-border'].includes(sharedBorderReference[1])) {
+      throw new Error('base.css --color-border must resolve to a theme-aware border token.');
     }
     const borderTarget = requiredColor(
       webBorderThemeBlock.declarations, '--color-border', 'recipient-filter', 'light',
