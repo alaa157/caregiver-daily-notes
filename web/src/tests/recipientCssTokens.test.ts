@@ -15,10 +15,10 @@ const HEX = /#[0-9a-fA-F]{3,8}/g;
 const baselineHexCounts: Record<string, number> = {
   'ai/ai-settings.css': 2,
   'auth/auth.css': 29,
-  'history/history.css': 9,
+  'history/history.css': 6,
   'landing/landing.css': 87,
-  'notes/notes.css': 51,
-  'plans/plans.css': 13,
+  'notes/notes.css': 43,
+  'plans/plans.css': 0,
   'recipients/recipients.css': 0,
 };
 
