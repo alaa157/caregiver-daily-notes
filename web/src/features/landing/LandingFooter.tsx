@@ -22,7 +22,7 @@ export function LandingFooter({ c, language, onLanguageToggle }: {
                 <path d="M48 80a32 32 0 0 1-30-21" />
                 <path d="M16 48a32 32 0 0 1 21-30" />
               </g>
-              <circle cx="48" cy="48" r="6.4" fill="#C77F68" stroke="none" />
+              <circle cx="48" cy="48" r="6.4" fill="var(--clay)" stroke="none" />
             </svg>
             <span lang={language}>{c.brand}</span>
           </div>
