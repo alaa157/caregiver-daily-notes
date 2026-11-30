@@ -6,8 +6,8 @@ import { useI18n } from '../i18n/I18nProvider';
 import { useApiClient } from '../lib/api';
 import { useLocalToday } from '../lib/localToday';
 import { Icon } from './Icon';
+import { ThemeMenuButton } from './ThemeMenuButton';
 import { useAuth } from '../features/auth/AuthProvider';
-import { useTheme, type ThemeMode } from '../app/ThemeProvider';
 import { ByokProvider } from '../features/ai/ByokContext';
 import './AppShell.css';
 
@@ -42,7 +42,6 @@ function isAppRoute(pathname: string) {
 export function AppShell({ children }: { children: ReactNode }) {
   const { t, language, setLanguage } = useI18n();
   const auth = useAuth();
-  const { mode, setMode } = useTheme();
   const location = useLocation();
   const pathname = normalizePathname(location.pathname);
   const previousPath = useRef(pathname);
@@ -103,14 +102,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="brand-text"><span>{t('brand')}</span><span className="brand-tagline">{t('brandTagline')}</span></span>
           </Link>
           <div className="nav-utilities">
-            <div className="appearance-control">
-              <Icon name={mode === 'system' ? 'monitor' : mode === 'dark' ? 'moon' : 'sun'} size={17} />
-              <select aria-label={t('appearance')} value={mode} onChange={(event) => setMode(event.target.value as ThemeMode)}>
-                <option value="system">{t('themeSystem')}</option>
-                <option value="light">{t('themeLight')}</option>
-                <option value="dark">{t('themeDark')}</option>
-              </select>
-            </div>
+            <ThemeMenuButton />
             <button type="button" className="language-toggle" lang={nextLanguage} dir={nextLanguage === 'ar' ? 'rtl' : 'ltr'}
               aria-label={t(language === 'ar' ? 'switchToEnglish' : 'switchToArabic')}
               onClick={() => setLanguage(nextLanguage)}>
@@ -158,7 +150,6 @@ export function AppShell({ children }: { children: ReactNode }) {
 export function AppLayout() {
   const { t, language, setLanguage } = useI18n();
   const auth = useAuth();
-  const { mode, setMode } = useTheme();
   const client = useApiClient();
   const recipientsApi = useMemo(() => createRecipientsApi(client), [client]);
   const location = useLocation();
@@ -358,6 +349,7 @@ export function AppLayout() {
             <button type="button" onClick={() => setRecipientRevision((revision) => revision + 1)}>{t('retry')}</button>
           </span>}
         </div>}
+        <ThemeMenuButton className="app-theme-menu" />
         <button type="button" className="language-toggle app-language-toggle" lang={nextLanguage} dir={nextLanguage === 'ar' ? 'rtl' : 'ltr'}
           aria-label={t(language === 'ar' ? 'switchToEnglish' : 'switchToArabic')} onClick={() => setLanguage(nextLanguage)}>
           <Icon name="globe" />{t('switchLanguage')}
@@ -365,12 +357,6 @@ export function AppLayout() {
         <details ref={accountRef} className="app-account">
           <summary aria-label={t('appAccountMenu')}><Icon name="user" /><span>{t('appAccountMenu')}</span></summary>
           <div className="app-account-panel">
-            <label htmlFor="app-appearance">{t('appearance')}</label>
-            <select id="app-appearance" value={mode} onChange={(event) => setMode(event.target.value as ThemeMode)}>
-              <option value="system">{t('themeSystem')}</option>
-              <option value="light">{t('themeLight')}</option>
-              <option value="dark">{t('themeDark')}</option>
-            </select>
             <Link to="/app/settings" aria-current={pathname === '/app/settings' ? 'page' : undefined}
               onClick={() => { if (accountRef.current) accountRef.current.open = false; }}>
               <Icon name="info" />{t('settingsNavigation')}

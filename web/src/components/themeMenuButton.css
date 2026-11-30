@@ -1,0 +1,100 @@
+/* Shared compact theme button (landing header, public shell, dashboard top bar).
+   The trigger is icon-only, so its footprint never depends on the language. */
+.theme-menu {
+  --theme-menu-size: 44px;
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.theme-menu__trigger {
+  display: inline-grid;
+  place-items: center;
+  width: var(--theme-menu-size);
+  height: var(--theme-menu-size);
+  padding: 0;
+  border: 1px solid var(--caregiver-border);
+  border-radius: var(--radius-pill);
+  background: var(--caregiver-surface);
+  color: var(--caregiver-ink);
+  cursor: pointer;
+}
+.theme-menu__trigger:hover { background: var(--ui-tint); }
+.theme-menu__trigger[aria-expanded='true'] { background: var(--caregiver-primary-soft); }
+
+/* Specificity beats the landing and shell `:focus-visible` rules so one ring wins. */
+.theme-menu .theme-menu__trigger:focus-visible,
+.theme-menu .theme-menu__item:focus-visible {
+  outline: 3px solid var(--color-outline);
+  outline-offset: 2px;
+}
+
+.theme-menu__popover {
+  position: absolute;
+  inset-block-start: calc(100% + 8px);
+  z-index: 30;
+  display: grid;
+  gap: 2px;
+  min-width: 11rem;
+  max-width: calc(100vw - 16px);
+  padding: 6px;
+  border: 1px solid var(--caregiver-border);
+  border-radius: var(--radius-card);
+  background: var(--caregiver-surface);
+  color: var(--caregiver-ink);
+  box-shadow: var(--ui-shadow);
+}
+/* Logical offsets keep the anchor on the correct physical side in RTL. */
+.theme-menu__popover[data-align='end'] { inset-inline-end: 0; }
+.theme-menu__popover[data-align='start'] { inset-inline-start: 0; }
+.theme-menu__popover:focus { outline: 0; }
+
+.theme-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--caregiver-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+.theme-menu__item:hover { background: var(--ui-tint); }
+.theme-menu__item[aria-checked='true'] { background: var(--caregiver-primary-soft); }
+.theme-menu__label { flex: 1 1 auto; min-width: 0; }
+/* The check always occupies its space so selecting never shifts the layout. */
+.theme-menu__check { visibility: hidden; }
+.theme-menu__item[aria-checked='true'] .theme-menu__check { visibility: visible; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-menu__trigger,
+  .theme-menu__item {
+    transition: background-color .15s var(--ease), border-color .15s var(--ease), transform .15s var(--ease);
+  }
+  .theme-menu__trigger:active { transform: scale(.94); }
+  .theme-menu__popover {
+    transform-origin: top center;
+    animation: theme-menu-in .14s var(--ease);
+  }
+}
+@keyframes theme-menu-in {
+  from { opacity: 0; transform: translateY(-4px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (forced-colors: active) {
+  .theme-menu__trigger,
+  .theme-menu__popover { border-color: ButtonText; background: Canvas; color: ButtonText; }
+  .theme-menu__item { color: ButtonText; }
+  .theme-menu__item[aria-checked='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .theme-menu__item:hover,
+  .theme-menu .theme-menu__item:focus-visible { background: Highlight; color: HighlightText; }
+}

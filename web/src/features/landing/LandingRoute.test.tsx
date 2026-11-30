@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { AuthProvider } from '../auth/AuthProvider';
@@ -25,7 +26,7 @@ describe('public landing page', () => {
     expect(container.querySelectorAll('main')).toHaveLength(1);
     expect(container.querySelector('main')).toHaveAttribute('id', 'main-content');
     expect(screen.getByRole('heading', { level: 1, name: /little details are the story of/i })).toBeInTheDocument();
-    expect(screen.getByRole('radiogroup', { name: 'Color theme' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Appearance' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'AI can assist. It does not take the wheel.' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /project demo — please read before using/i })).toBeInTheDocument();
     expect(screen.getByText(/capstone project using synthetic data only/i)).toBeInTheDocument();
@@ -41,6 +42,40 @@ describe('public landing page', () => {
     expect(url.pathname).toBe('/alaa157/caregiver-daily-notes/releases/download/apk-latest/app-minified.apk');
     expect(url.pathname).not.toMatch(/v\d|android-standalone/i);
   });
+  it('renders one compact shared theme button in the header, before the language toggle', () => {
+    const { container } = setup();
+    const actions = container.querySelector<HTMLElement>('.site-header .header-actions')!;
+
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Appearance' })).toHaveLength(1);
+    expect(container.querySelector('.theme-segment')).toBeNull();
+    const themeButton = within(actions).getByRole('button', { name: 'Appearance' });
+    expect(themeButton).toHaveClass('theme-menu__trigger');
+    expect(themeButton.textContent).toBe('');
+    expect(themeButton.compareDocumentPosition(headerToggle(container)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(actions).getByRole('link', { name: 'Sign in' })).toBeInTheDocument();
+  });
+
+  it('keeps the theme button identical in Arabic and mirrors nothing but language', () => {
+    const { container } = setup();
+    const english = screen.getByRole('button', { name: 'Appearance' }).innerHTML;
+    fireEvent.click(headerToggle(container));
+
+    expect(screen.getByRole('button', { name: 'المظهر' }).innerHTML).toBe(english);
+    expect(screen.getAllByRole('button', { name: 'المظهر' })).toHaveLength(1);
+  });
+
+  it('applies and persists a theme chosen from the header menu', async () => {
+    const user = userEvent.setup();
+    setup();
+    await user.click(screen.getByRole('button', { name: 'Appearance' }));
+    await user.click(screen.getByRole('menuitemradio', { name: 'Dark' }));
+
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(window.localStorage.getItem('caregiver-theme-mode')).toBe('dark');
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
   it('announces every new-tab link to assistive technology in English', () => {
     const { container } = setup();
 

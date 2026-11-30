@@ -2,7 +2,7 @@ import type { RefObject } from 'react';
 import { Link } from 'react-router-dom';
 import type { Language } from '../../i18n/translations';
 import type { LandingCopy } from './landingCopy';
-import { ThemeSegment } from './ThemeSegment';
+import { ThemeMenuButton } from '../../components/ThemeMenuButton';
 
 interface LandingHeaderProps {
   c: LandingCopy;
@@ -54,7 +54,7 @@ export function LandingHeader({
           <a href="#languages" onClick={closeMenu}>{c.navLanguages}</a>
         </nav>
         <div className="header-actions">
-          <ThemeSegment compact />
+          <ThemeMenuButton />
           <button
             aria-label={c.switchAria}
             className="language-toggle"
