@@ -51,7 +51,7 @@ Backend integration tests boot real Spring contexts against per-test in-memory H
 
 ### Manual API regression (Postman)
 
-The Postman collection in [`postman/`](postman/) exercises the REST API through real HTTP requests. GitHub Actions runs the non-BYOK folders with Newman against a fresh PostgreSQL service; the provider-key folder is skipped in CI. See the [Postman usage guide](postman/README.md). Use synthetic data only.
+The Postman collection in [`postman/`](postman/) exercises the REST API through real HTTP requests. GitHub Actions runs all 8 folders with Newman against a fresh PostgreSQL service. BYOK tests run in fail-closed mode with no provider key and must reject before contacting an external provider. See the [Postman usage guide](postman/README.md). Use synthetic data only.
 
 ## 4. Coverage (JaCoCo 0.8.12)
 
