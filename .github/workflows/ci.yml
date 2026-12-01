@@ -146,7 +146,7 @@ jobs:
           echo "Spring Boot API did not become ready."
           exit 1
 
-      - name: Run Postman API collection (excluding live BYOK folder)
+      - name: Run full Postman API collection (BYOK fail-closed mode; no provider key)
         run: |
           mkdir -p artifacts
           npx --yes newman@6 run docs/testing/postman/rafeek-api.postman_collection.json \
@@ -156,6 +156,7 @@ jobs:
             --folder "4 - Medications" \
             --folder "5 - Safety signals" \
             --folder "6 - Care plans" \
+            --folder "7 - AI (BYOK) - needs your own provider key" \
             --folder "8 - Security & authorization" \
             --reporters cli,json \
             --reporter-json-export artifacts/postman-api-report.json
