@@ -83,7 +83,7 @@
     },
     {
       "key": "byokProvider",
-      "value": "openrouter"
+      "value": "OPEN_ROUTER"
     },
     {
       "key": "byokModel",
@@ -2202,7 +2202,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status is 200', () => pm.response.to.have.status(200));",
-                  "pm.test('No body/content fields leak', () => pm.response.json().forEach(a => { pm.expect(a).to.not.have.property('freeText'); pm.expect(a).to.have.all.keys('id','kind','recipientId','createdAt'); }));"
+                  "pm.test('Activity exposes navigation metadata only', () => pm.response.json().forEach(a => { pm.expect(a).to.have.all.keys('id','noteId','kind','recipientId','createdAt'); ['freeText','body','content','observations'].forEach(field => pm.expect(a).not.to.have.property(field)); }));"
                 ]
               }
             }
@@ -2943,7 +2943,7 @@
               "query": [
                 {
                   "key": "periodEndInclusive",
-                  "value": "{{today}"
+                  "value": "{{today}}"
                 },
                 {
                   "key": "periodDays",
@@ -3240,8 +3240,16 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Key is never echoed back', () => pm.expect(pm.response.text()).to.not.include(pm.collectionVariables.get('byokApiKey') || '__none__'));"
+                  "const configuredKey = pm.collectionVariables.get('byokApiKey');",
+                  "if (configuredKey && configuredKey.trim()) {",
+                  "  pm.test('Configured provider connection responds successfully', () => pm.response.to.have.status(200));",
+                  "  pm.test('Key is never echoed back', () => pm.expect(pm.response.text()).to.not.include(configuredKey));",
+                  "} else {",
+                  "  pm.test('Missing BYOK key is rejected before any provider call', () => {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.json().errorCode).to.eql('invalid_key');",
+                  "  });",
+                  "}"
                 ]
               }
             }
