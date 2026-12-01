@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -40,7 +40,8 @@ describe('dashboard theme button', () => {
 
   it('shows the shared theme button in the top bar before the language switch, without opening the account menu', async () => {
     const { container } = renderApp('/app');
-    const bar = topbar(container);
+    // The dashboard is lazy-loaded inside Suspense; wait for its shell before querying it.
+    const bar = await waitFor(() => topbar(container));
     const themeButton = await within(bar).findByRole('button', { name: 'Appearance' });
     const language = within(bar).getByRole('button', { name: 'التغيير إلى العربية' });
 
@@ -89,7 +90,8 @@ describe('dashboard theme button', () => {
   it('renders the same compact button in Arabic with translated labels', async () => {
     const user = userEvent.setup();
     const { container } = renderApp('/app', 'ar');
-    const themeButton = await within(topbar(container)).findByRole('button', { name: 'المظهر' });
+    const bar = await waitFor(() => topbar(container));
+    const themeButton = await within(bar).findByRole('button', { name: 'المظهر' });
 
     expect(themeButton.textContent).toBe('');
     await user.click(themeButton);
