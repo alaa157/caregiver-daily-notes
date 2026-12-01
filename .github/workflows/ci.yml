@@ -87,6 +87,90 @@ jobs:
           name: backend-surefire-reports
           path: backend/target/surefire-reports/
 
+
+  postman-api:
+    name: Postman API regression (Newman + PostgreSQL)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: rafeek_postman
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d rafeek_postman"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Start Spring Boot API
+        env:
+          DATABASE_URL: jdbc:postgresql://127.0.0.1:5432/rafeek_postman
+          DATABASE_USERNAME: postgres
+          DATABASE_PASSWORD: postgres
+          JWT_SECRET: ci-only-rafeek-signing-secret-not-for-production-2026
+        run: |
+          nohup mvn -B -f backend/pom.xml spring-boot:run > /tmp/rafeek-postman-backend.log 2>&1 &
+          backend_pid=$!
+          echo "$backend_pid" > /tmp/rafeek-postman-backend.pid
+          for attempt in $(seq 1 90); do
+            status=$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/api/recipients || true)
+            if [ "$status" = "401" ]; then
+              echo "Spring Boot API is ready."
+              exit 0
+            fi
+            if ! kill -0 "$backend_pid" 2>/dev/null; then
+              cat /tmp/rafeek-postman-backend.log
+              exit 1
+            fi
+            sleep 2
+          done
+          cat /tmp/rafeek-postman-backend.log
+          echo "Spring Boot API did not become ready."
+          exit 1
+
+      - name: Run Postman API collection (excluding live BYOK folder)
+        run: |
+          mkdir -p artifacts
+          npx --yes newman@6 run docs/testing/postman/rafeek-api.postman_collection.json \
+            --folder "1 - Auth" \
+            --folder "2 - Recipients" \
+            --folder "3 - Daily notes" \
+            --folder "4 - Medications" \
+            --folder "5 - Safety signals" \
+            --folder "6 - Care plans" \
+            --folder "8 - Security & authorization" \
+            --reporters cli,json \
+            --reporter-json-export artifacts/postman-api-report.json
+
+      - name: Upload Postman report and backend startup log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: postman-api-regression-report
+          path: |
+            artifacts/postman-api-report.json
+            /tmp/rafeek-postman-backend.log
+          if-no-files-found: warn
+          retention-days: 7
+
   docker:
     needs: backend
     runs-on: ubuntu-latest
