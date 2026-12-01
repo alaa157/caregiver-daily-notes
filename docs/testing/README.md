@@ -48,6 +48,11 @@ Testing effort is weighted toward the failure modes that would harm a care recip
 
 Backend integration tests boot real Spring contexts against per-test in-memory H2 databases with Flyway migrations applied and `ddl-auto: validate` — no external database is required for `mvn test`.
 
+
+### Manual API regression (Postman)
+
+The Postman collection in [`postman/`](postman/) exercises the REST API through real HTTP requests. GitHub Actions runs the non-BYOK folders with Newman against a fresh PostgreSQL service; the provider-key folder is skipped in CI. See the [Postman usage guide](postman/README.md). Use synthetic data only.
+
 ## 4. Coverage (JaCoCo 0.8.12)
 
 Measured 2026-11-19 with the suite fully green (700/700, run 7):
