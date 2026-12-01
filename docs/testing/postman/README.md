@@ -16,11 +16,15 @@ The collection uses bearer authentication with `{{token}}` by default. Registrat
 
 Folders cover authentication, recipients, daily notes, medications, safety signals, care plans, optional AI/BYOK calls, and security/authorization.
 
-GitHub Actions runs the non-BYOK folders through Newman against a fresh PostgreSQL service and a real Spring Boot HTTP server. Folder 7 (**AI / BYOK**) is intentionally excluded from CI because its successful calls require a real provider key and may incur external usage charges. Run that folder manually only when you have configured your own local Postman variables:
+GitHub Actions runs all 8 folders through Newman against a fresh PostgreSQL service and a real Spring Boot HTTP server. Folder 7 runs in **fail-closed mode** in CI: with an empty `byokApiKey`, the API must reject the request as `400 invalid_key` before any external provider call. It does not make a paid/provider call.
 
-- `byokProvider` (default `openrouter`)
-- `byokModel` (default `openai/gpt-4o-mini`)
+To test a successful live provider connection manually, set these Postman collection variables locally:
+
+- `byokProvider` (use the backend identifier `OPEN_ROUTER`, not `openrouter`)
+- `byokModel` (for example `openai/gpt-4o-mini`)
 - `byokApiKey` (your own provider key)
+
+With a key configured, the connection-test request asserts HTTP 200 and verifies that the key is not echoed back. Never save the key in the repository.
 
 ## Safety
 
