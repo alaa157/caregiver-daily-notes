@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "7ec9a694-73a5-41e8-a629-ef980902efca",
     "name": "Rafeek (Caregiver Daily Notes) - API Tests",
-    "description": "Generated from the Spring Boot controllers and docs/api in alaa157/caregiver-daily-notes.\n\nHOW TO RUN\n1. Start the backend (mvn -f backend/pom.xml spring-boot:run). Default baseUrl is http://localhost:8080 - change the collection variable if different.\n2. Run the collection top to bottom (Collection Runner) - folders are ordered because later requests reuse IDs saved by earlier ones.\n3. Folder 7 needs a real provider key (set byokProvider, byokModel, byokApiKey). Skip it otherwise.\n\nSynthetic data only. Never use real care-recipient data.",
+    "description": "Generated from the Spring Boot controllers and docs/api in alaa157/caregiver-daily-notes.\n\nHOW TO RUN\n1. Start the backend (mvn -f backend/pom.xml spring-boot:run). Default baseUrl is http://localhost:8080 - change the collection variable if different.\n2. Run the full collection top to bottom (Collection Runner) - folder order matters because later requests reuse IDs saved by earlier ones.\n3. Folder 7 runs safe BYOK validation when byokApiKey is blank; it does not contact a provider. Set byokProvider=OPEN_ROUTER, byokModel, and byokApiKey to run the live provider connection test and AI generation.\n\nSynthetic data only. Never use real care-recipient data.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
