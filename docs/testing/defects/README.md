@@ -17,6 +17,7 @@ Defects found by the project's own testing, documented with evidence and repro. 
 | [DEF-011](def-011-session-datastore-singleton.md) | Major | android / session store | Session DataStore lacks a singleton registry — second graph in a process crashes (136 emulator tests) | fixed |
 | [DEF-012](def-012-rebrand-a11y.md) | Major | web / landing + auth | Rebrand palette below WCAG AA contrast; brand accessible name misses visible tagline (145+28 axe violations) | closed |
 | [DEF-013](def-013-theme-menu-test-lazy-race.md) | Minor | web / theme-menu unit test | Dashboard theme-menu test queried the lazy-loaded top bar before it rendered | fixed (CI verification pending) |
+| [DEF-014](def-014-postman-collection-contract-drift.md) | Minor | Postman / API regression | Collection mismatched activity schema, omitted required safety period filters, and used the wrong BYOK provider ID | fixed (CI verification pending) |
 
 ## Report template
 
