@@ -3413,7 +3413,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"summary\": {\n    \"recipientId\": \"{{recipientId}}\",\n    \"periodEndInclusive\": \"{{today}}\",\n    \"periodDays\": 5\n  },\n  \"credentials\": {\n    \"providerId\": \"{{byokProvider}}\",\n    \"model\": \"{{byokModel}}\",\n    \"apiKey\": \"{{byokApiKey}}\"\n  }\n}",
+              "raw": "{\n  \"summary\": {\n    \"recipientId\": \"{{recipientId}}\",\n    \"periodEndInclusive\": \"{{today}}\",\n    \"periodDays\": 5\n  },\n  \"credentials\": {\n    \"providerId\": \"{{byokProvider}}\",\n    \"model\": \"{{byokModel}}\",\n    \"apiKey\": \"ci-synthetic-not-a-real-provider-key\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
