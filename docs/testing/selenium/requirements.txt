@@ -1,0 +1,4 @@
+selenium==4.54.0
+pytest==9.2.0
+pytest-xdist==3.8.0
+bcrypt==5.0.0
