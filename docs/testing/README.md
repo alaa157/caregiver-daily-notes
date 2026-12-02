@@ -55,7 +55,7 @@ The Postman collection in [`postman/`](postman/) exercises the REST API through 
 
 ### Selenium regression for DEPI Task 9
 
-The Task 9 browser suite covers 27 caregiver workflows in English and Arabic across four viewport widths. Its guide includes a one-case replay and the recorded results for the pinned application revision. [Selenium suite and run instructions](selenium/README.md)
+The Java 21 suite runs 27 JUnit 5 scenarios with Selenium WebDriver in English and Arabic across four viewport widths. It includes a live MT-14 retry demonstration and the recorded results for the pinned Task 9 application. [Java Selenium suite and run instructions](selenium/README.md)
 
 ## 4. Coverage (JaCoCo 0.8.12)
 

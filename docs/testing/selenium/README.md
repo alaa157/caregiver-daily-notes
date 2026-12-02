@@ -1,32 +1,54 @@
-# Selenium regression tests for DEPI Task 9
+# Caregiver Daily Notes · Java Selenium tests
 
-This suite covers 27 Caregiver Daily Notes browser scenarios, MT-01 through MT-27. Each case runs in English and Arabic at widths of 1280, 768, 390 and 320 CSS pixels. The viewport height is 840 pixels. The launcher downloads the Task 9 application revision used for the recorded run. [Application revision](https://github.com/alaa157/caregiver-daily-notes/commit/30b01f08bc51c8da2ed11bbc89dba1f3a73dfbe7) · [Task 9 pull request](https://github.com/alaa157/caregiver-daily-notes/pull/62)
+This Maven project runs 27 JUnit 5 browser scenarios against the DEPI Task 9 application. Selenium drives Chrome in English and Arabic at four viewport widths (1280, 768, 390 and 320 CSS pixels). All profiles use a height of 840 pixels. The application revision is pinned so the tests and their recorded results can be reproduced. [Task 9 application revision](https://github.com/alaa157/caregiver-daily-notes/commit/30b01f08bc51c8da2ed11bbc89dba1f3a73dfbe7) · [Task 9 PR](https://github.com/alaa157/caregiver-daily-notes/pull/62)
 
-## Run the suite
+## Run on Windows
 
-Start from `docs/testing/selenium/` with Python 3.12 or later. On Windows, double-click `Run-Selenium.cmd` or run `py run.py`. On macOS and Linux, run `python3 run.py`. The first run needs internet access for the pinned source, build tools and dependencies. The launcher starts the web frontend and Spring Boot backend against a disposable H2 database with synthetic accounts and a local AI provider.
+Install a Java 21 **JDK**, Node.js 20 or later with npm, and Chrome. In a terminal, `java -version`, `javac -version` and `npm --version` should work. Open the folder containing this suite's `pom.xml`. In the Caregiver Daily Notes repository, the folder is `docs/testing/selenium`.
 
-To run only the Arabic 320-pixel retry scenario on Windows, use the following command. On macOS or Linux, use `python3` in place of `py`.
+Double-click **Run-Selenium.cmd**, or run it from PowerShell.
 
-```sh
-py run.py --profiles ar-320 --workers 1 -k mt14
+```powershell
+.\Run-Selenium.cmd
 ```
 
-The full suite uses two browser workers by default. Each run saves JUnit XML, an execution CSV and a JSON summary in a new directory under `runs/`. To use an existing checkout of the pinned Task 9 revision, pass `--repo PATH` to the launcher.
+To run just the Arabic 320-pixel safe-retry case, use the Maven wrapper in that same folder.
 
-## Recorded result
+```powershell
+.\mvnw.cmd "-Dtest=NotesTest#mt14LostConfirmationAndRetry" "-Dqa.profiles=ar-320" test
+```
 
-On 30 November 2026, all 216 executions passed on the pinned Task 9 revision using Chrome Headless Shell on Linux. The summary records the revision, language and viewport combinations, outcome counts, and tool versions. [Recorded run summary](evidence/run.json)
+## Run on Linux or macOS
+
+With JDK 21, Node.js 20 or later, npm, Chrome and unzip available, run the wrapper from the folder containing `pom.xml`.
+
+```sh
+./mvnw test
+```
+
+The first run downloads Maven, the pinned application and build dependencies. The build caches the application under `.qa-cache/`. Each test run starts Spring Boot with a disposable H2 database and a Java HTTP server that supplies deterministic AI responses. Each scenario gets an isolated browser origin. The local application, test provider and browsers shut down at the end of the run.
+
+To supply an installed browser and a matching ChromeDriver explicitly, set `QA_CHROME_BINARY` and `QA_CHROMEDRIVER` to their executable paths. An existing Maven installation can also run the suite with `mvn test`.
 
 ## Coverage
 
-| Test module | Cases | Workflows |
+| Test class | Cases | What the browser verifies |
 | --- | --- | --- |
-| [Access](tests/test_access.py) | MT-01–09 | Sign-in, session handling, recipient lifecycle and account isolation |
-| [Daily notes and history](tests/test_notes.py) | MT-10–18 | Bilingual notes, corrections, safe retries, duplicate prevention, filters and pagination |
-| [Summaries and plans](tests/test_summaries_plans.py) | MT-19–24 | Evidence, provider failure, disclaimers, plan decisions, medication fields and version history |
-| [Caregiver workflows](tests/test_workflows.py) | MT-25–27 | Language switching, keyboard focus and the full caregiver journey |
+| [AccessTest](src/test/java/qa/AccessTest.java) | MT-01–09 | Protected routes, login, session expiry, recipient changes and separation between caregivers |
+| [NotesTest](src/test/java/qa/NotesTest.java) | MT-10–18 | Note fields, bilingual text, corrections, safe retries, duplicate prevention and paginated history |
+| [PlansTest](src/test/java/qa/PlansTest.java) | MT-19–24 | Summary evidence, provider failure, disclaimers, plan decisions, medication fields and version history |
+| [WorkflowTest](src/test/java/qa/WorkflowTest.java) | MT-25–27 | Language switching with a draft, keyboard focus and the complete caregiver journey |
 
-## Interactive Arabic demo
+## Results
 
-MT-14 simulates a lost confirmation after the server saves a note. The caregiver retries, and the test verifies that the history contains exactly one note. After the first launcher run, use `py Demo-MT14.py` on Windows or `python3 Demo-MT14.py` on macOS or Linux. The script opens a local page that lets you advance through the scenario. [Demo script](Demo-MT14.py)
+The Java run on 2 December 2026 passed all 216 executions on the pinned Task 9 revision. [Recorded Java run](evidence/run.json)
+
+Maven creates a new folder under `target/selenium-runs/` for each run. The `junit/` subfolder holds Surefire reports with individual assertions and failures. After a successful run, `executions.csv` records each case, language, width and duration, and `run.json` records totals and the runtime versions. [Java report exporter](src/test/java/qa/RunReport.java)
+
+## Present MT-14 live
+
+MT-14 checks that retrying a note after losing its save confirmation creates exactly one record. To present it, run the following in PowerShell with regular Chrome. Click **التالي** in the browser to advance through the Arabic walkthrough.
+
+```powershell
+.\mvnw.cmd "-Dtest=NotesTest#mt14LostConfirmationAndRetry" "-Dqa.profiles=ar-320" "-Dqa.demo=true" test
+```
