@@ -53,6 +53,10 @@ Backend integration tests boot real Spring contexts against per-test in-memory H
 
 The Postman collection in [`postman/`](postman/) exercises the REST API through real HTTP requests. GitHub Actions runs all 8 folders with Newman against a fresh PostgreSQL service. BYOK tests run in fail-closed mode with no provider key and must reject before contacting an external provider. See the [Postman usage guide](postman/README.md). Use synthetic data only.
 
+### Selenium regression for DEPI Task 9
+
+The Java 21 suite runs 27 JUnit 5 scenarios with Selenium WebDriver in English and Arabic across four viewport widths. It includes a live MT-14 retry demonstration and the recorded results for the pinned Task 9 application. [Java Selenium suite and run instructions](selenium/README.md)
+
 ## 4. Coverage (JaCoCo 0.8.12)
 
 Measured 2026-11-19 with the suite fully green (700/700, run 7):
