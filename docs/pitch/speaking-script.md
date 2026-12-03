@@ -44,8 +44,6 @@ We’ll focus on Java in the next section because it connects the application lo
 
 ---
 
-## ACT II — ALAA SHEHATA / EBRAHIM AHMED (slides 7–11)
-
 ### [SLIDE 7 — application architecture · 0:35]
 
 “This is the path we will follow in the live demo: the React web client sends a request through the REST API. The Java Spring Boot backend authenticates the caregiver, validates the request, applies ownership and business rules, then reads or writes PostgreSQL.

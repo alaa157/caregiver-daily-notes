@@ -141,6 +141,7 @@ for i,block in enumerate(slides,1):
     text=text[:start]+block+"\n\n"+text[nxt:]
 text=text.replace("<title>Rafeek — رفيق · Startup Pitch Deck · DEPI Capstone</title>",
                   "<title>Rafeek — رفيق · DEPI Software Testing Capstone</title>")
+text=text.replace("DEPI Software Testing Capstone 2026</title>","DEPI Software Testing Capstone</title>")
 html_path.write_text(text)
 print("Updated HTML opening slides 1–6.")
 
