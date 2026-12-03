@@ -48,15 +48,15 @@ The 30-minute allocation includes speaker handoffs and live tool interaction. Ke
 
 ## Slide 02 — Team & supervision
 
-**Speaker:** Alaa Shehata · **Time:** 0:35
+**Speaker:** Alaa Shehata · **Time:** 1:15
 
-“I’m Alaa Shehata, project lead. Ebrahim focused on the daily-notes backend and its validation and history contracts. Mahmoud built the React and TypeScript caregiver experience, including accessibility and RTL. Mohamed worked on authentication, security, care plans and audit logging. Our supervisor is Mina Yonan, and our training partner is GlobalKnowledge. Our official DEPI group code is ONL5_SWD6_S2.”
+“I’m Alaa Shehata, project lead. Ebrahim focused on the daily-notes backend and its validation and history contracts. Mahmoud built the React and TypeScript caregiver experience, including accessibility and RTL. Mohamed worked on authentication, security, care plans and audit logging. Our supervisor is Mina Yonan, and our training partner is GlobalKnowledge. Our official DEPI group code is ONL5_SWD6_S2. We also used GitHub as our shared development workspace: branches, pull requests, issues and reviews let us coordinate work, track changes and stay on the same page.”
 
 **Team contributions:** Alaa Shehata — project lead and maintainer; Ebrahim Ahmed — backend engineering; Mahmoud Hewidy — frontend engineering; Mohamed Hemdan — backend and security.
 
 ## Slide 03 — The problem
 
-**Speaker:** Alaa Shehata · **Time:** 0:40
+**Speaker:** Alaa Shehata · **Time:** 1:00
 
 “Everyday care creates a continuous stream of small observations. But those details can be scattered across notes, messages and memory. When a caregiver hands over to someone else, context may be incomplete. And when entries are inconsistent or silently overwritten, it becomes difficult to reconstruct the history. We are not claiming a measured prevalence rate here; we are describing the documentation problem our system is designed to address.”
 
@@ -64,7 +64,7 @@ The 30-minute allocation includes speaker handoffs and live tool interaction. Ke
 
 ## Slide 04 — The solution
 
-**Speaker:** Alaa Shehata · **Time:** 0:45
+**Speaker:** Alaa Shehata · **Time:** 1:00
 
 “Rafeek is built around one repeatable cycle. A caregiver records observations in structured fields and their own words. The original record is preserved, while corrections are appended and remain traceable. The caregiver can then retrieve a recipient’s history by date and review the changes. The goal is a clearer record for the next handover, while keeping the caregiver in control.”
 
@@ -72,7 +72,7 @@ The 30-minute allocation includes speaker handoffs and live tool interaction. Ke
 
 ## Slide 05 — Core capabilities
 
-**Speaker:** Alaa Shehata · **Time:** 0:45
+**Speaker:** Alaa Shehata · **Time:** 1:00
 
 “The core workflow is supported by six capabilities. Caregivers can capture the main daily observations, record in Arabic or English, and search a recipient-specific timeline. The original record is retained when corrections are added. Medication tracking is recorded as medication and intake events. Deterministic backend rules can surface safety cues for caregiver review; they are not a diagnosis or a substitute for clinical judgement.”
 
@@ -80,7 +80,7 @@ The 30-minute allocation includes speaker handoffs and live tool interaction. Ke
 
 ## Slide 06 — Technology stack
 
-**Speaker:** Alaa Shehata · **Time:** 0:45
+**Speaker:** Alaa Shehata · **Time:** 1:00
 
 “The main backend is built with Java 21 and Spring Boot 3.3.4. Spring Security and JWT handle authentication; Spring Data JPA and Hibernate handle persistence; PostgreSQL stores the backend records, with Flyway managing schema changes. Maven builds the project, JUnit 5 runs the tests, and JaCoCo measures coverage. The web client is React and TypeScript and talks to the backend through the REST API. The Android application is Kotlin and Jetpack Compose, with a standalone local-first Room database. We’ll focus on Java in the next section because it connects the application logic, database layer and backend testing.”
 
