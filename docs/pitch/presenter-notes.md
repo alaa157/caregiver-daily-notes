@@ -1,106 +1,73 @@
-# Rafeek — Pitch Deck Presenter Notes
+# Rafeek — DEPI Presentation Presenter Notes
 
-**DEPI Software Testing Track · Capstone 2026 · 15 slides · ~14:00 + Q&A**
+**DEPI Software Testing Track · Capstone 2026 · 15 slides (opening section revised)**
 
-Companion to `rafeek-pitch-deck.html` (press **N** in the deck for the live notes panel) and `rafeek-pitch-deck.pdf`.
+Companion to rafeek-pitch-deck.html and rafeek-pitch-deck.pptx. Press **N** in the browser deck for speaker notes.
 
 ## Run of show
 
 | # | Slide | Speaker | Time |
 |---|---|---|---|
-| 01 | The Opening | Alaa Shehata | 0:45 |
-| 02 | The Problem | Alaa Shehata | 0:50 |
-| 03 | The Solution | Alaa Shehata | 1:00 |
-| 04 | The Product Journey | Mahmoud Hewidy | 1:00 |
-| 05 | The Web Experience | Mahmoud Hewidy | 0:50 |
-| 06 | The Android Experience | Mahmoud Hewidy | 1:00 |
-| 07 | Bilingual by Design | Mahmoud Hewidy | 0:50 |
-| 08 | System Architecture | Ebrahim Ahmed | 1:10 |
-| 09 | Backend Engineering & Data | Ebrahim Ahmed | 0:50 |
-| 10 | Data Integrity & Safety | Ebrahim Ahmed | 1:10 |
-| 11 | The Software Testing Strategy | Mohamed Hemdan | 1:00 |
-| 12 | Quality Evidence | Mohamed Hemdan | 1:00 |
-| 13 | Defects & AI Evaluation | Mohamed Hemdan | 1:00 |
-| 14 | Business Value & Adoption | Alaa Shehata | 0:50 |
-| 15 | The Team & the Close | Shared close · led by Mohamed Hemdan | 0:45 |
+| 01 | Cover & introduction | Alaa Shehata | 0:30 |
+| 02 | Team & supervision | Alaa Shehata | 0:35 |
+| 03 | The problem | Alaa Shehata | 0:40 |
+| 04 | The solution | Alaa Shehata | 0:45 |
+| 05 | Core capabilities | Alaa Shehata | 0:45 |
+| 06 | Technology stack | Alaa Shehata | 0:45 |
 
-Total scripted runtime: **14:00** (target 12–15 min). Q&A follows slide 15.
-
-Speaker blocks: **Alaa Shehata** 1–3 & 14 · **Mahmoud Hewidy** 4–7 · **Ebrahim Ahmed** 8–10 · **Mohamed Hemdan** 11–13 + shared close (15). Hand-offs are scripted at the end of slides 3, 7, 10, 13, 14.
+Opening section runtime: **4:00**. Slides 07–15 will be redesigned in the next pass so the complete deck follows this visual system.
 
 ---
 
-## Slide 01 — The Opening
+## Slide 01 — Cover & introduction
+
+**Speaker:** Alaa Shehata · **Time:** 0:30
+
+“Good morning. We are presenting Rafeek — رفيق — a bilingual daily-care documentation and continuity platform built as our DEPI Software Testing capstone. Rafeek means companion: the goal is to help caregivers keep everyday observations together, so important context is easier to review and hand over.”
+
+**Takeaway:** Rafeek keeps daily care observations in one consistent record.
+
+## Slide 02 — Team & supervision
+
+**Speaker:** Alaa Shehata · **Time:** 0:35
+
+“I’m Alaa Shehata, project lead. Ebrahim focused on the daily-notes backend and its validation and history contracts. Mahmoud built the React and TypeScript caregiver experience, including accessibility and RTL. Mohamed worked on authentication, security, care plans and audit logging. Our supervisor is Mina Yonan, and our training partner is GlobalKnowledge. The official group code will be added once confirmed.”
+
+**Team contributions:** Alaa Shehata — project lead and maintainer; Ebrahim Ahmed — backend engineering; Mahmoud Hewidy — frontend engineering; Mohamed Hemdan — backend and security.
+
+## Slide 03 — The problem
+
+**Speaker:** Alaa Shehata · **Time:** 0:40
+
+“Everyday care creates a continuous stream of small observations. But those details can be scattered across notes, messages and memory. When a caregiver hands over to someone else, context may be incomplete. And when entries are inconsistent or silently overwritten, it becomes difficult to reconstruct the history. We are not claiming a measured prevalence rate here; we are describing the documentation problem our system is designed to address.”
+
+**Takeaway:** Fragmented records make continuity harder.
+
+## Slide 04 — The solution
 
 **Speaker:** Alaa Shehata · **Time:** 0:45
 
-OPENING — 0:45. "Good morning. Care doesn't happen in appointments — it happens in hundreds of small moments every day: a meal eaten, a night slept badly, a dose missed, a fall nobody wrote down. I'm Alaa Shehata, project lead of Rafeek — رفيق, Arabic for 'companion'. Rafeek is a bilingual platform that keeps those moments together, so the people providing care never lose the thread. Over the next fourteen minutes we'll show you the product, the engineering behind it, and the testing evidence that proves it works — because this is a software-testing capstone, and quality is our headline feature."
+“Rafeek is built around one repeatable cycle. A caregiver records observations in structured fields and their own words. The original record is preserved, while corrections are appended and remain traceable. The caregiver can then retrieve a recipient’s history by date and review the changes. The goal is a clearer record for the next handover, while keeping the caregiver in control.”
 
-**Takeaway:** Rafeek turns scattered daily care moments into a record you can trust.
+**Takeaway:** One record, with a history that can be reviewed.
 
-**Transition:** "Let me start with the problem we kept seeing." → slide 2 (Alaa continues).
+## Slide 05 — Core capabilities
 
----
+**Speaker:** Alaa Shehata · **Time:** 0:45
 
-## Slide 02 — The Problem
+“The core workflow is supported by six capabilities. Caregivers can capture the main daily observations, record in Arabic or English, and search a recipient-specific timeline. The original record is retained when corrections are added. Medication tracking is recorded as medication and intake events. Deterministic backend rules can surface safety cues for caregiver review; they are not a diagnosis or a substitute for clinical judgement.”
 
-**Speaker:** Alaa Shehata · **Time:** 0:50
+**Takeaway:** Rafeek connects capture, history and review.
 
-PROBLEM — 0:50. "None of these are hypothetical failures — they're the default state of informal care documentation. A daughter caring for her mother writes in a notebook; the professional caregiver sends voice notes; the agency keeps a binder. When information lives in five places, the history of a person's care effectively doesn't exist. And note what we deliberately did NOT do here: no invented prevalence statistics, no fabricated survey numbers. The problem is observable in how care actually works, and our answer had to respect that — structure without stripping away the caregiver's own words."
+## Slide 06 — Technology stack
 
-**Term:** 'care continuity' = the same understanding of a person's situation following them across days, shifts, and caregivers.
+**Speaker:** Alaa Shehata · **Time:** 0:45
 
-**Takeaway:** When documentation fragments, the person's history disappears.
+“The main backend is built with Java 21 and Spring Boot 3.3.4. Spring Security and JWT handle authentication; Spring Data JPA and Hibernate handle persistence; PostgreSQL stores the backend records, with Flyway managing schema changes. Maven builds the project, JUnit 5 runs the tests, and JaCoCo measures coverage. The web client is React and TypeScript and talks to the backend through the REST API. The Android application is Kotlin and Jetpack Compose, with a standalone local-first Room database. We’ll focus on Java in the next section because it connects the application logic, database layer and backend testing.”
 
-**Transition:** "So we built one place where the pieces gather — literally our brand idea. Here's the solution." → slide 3 (Alaa continues).
+**Takeaway:** Java / Spring Boot is the connected backend core.
 
----
-
-## Slide 03 — The Solution
-
-**Speaker:** Alaa Shehata · **Time:** 1:00
-
-SOLUTION — 1:00. "Our brand mark is called The Gather: four arc-fragments around a shared centre. That's the product thesis. Separate observations — a mood, a meal, a night's sleep, a medication — only become a picture when they're held together. Rafeek does four things at once: it structures the day, it preserves the history immutably, it works natively in Arabic and English, and it adds AI assistance that stays on a leash — summaries grounded in the actual notes, plans that a human must accept, edit, or dismiss. One positioning point matters for this panel: Rafeek is care-support documentation. It does not diagnose, it does not monitor medically, and it never gives medical advice."
-
-**Takeaway:** The Gather is the architecture — fragments in, a trustworthy picture out.
-
-**Transition:** "That's the idea. Mahmoud will now walk you through the actual product, step by step." → slide 4 (hand to Mahmoud Hewidy).
-
----
-
-## Slide 04 — The Product Journey
-
-**Speaker:** Mahmoud Hewidy · **Time:** 1:00
-
-JOURNEY — 1:00. "Thanks, Alaa. I'm Mahmoud Hewidy, I build the web frontend, and this is the loop a caregiver actually lives in. You add a person — say, your mother. Each day you record one structured note: mood, appetite, sleep, mobility, whether medication was taken, a pain score from zero to ten, whether a fall happened, and your own words — up to twenty thousand characters, in either language. The moment you save, the original is locked. If something was wrong, you don't edit history — you append a correction, and the app replays the effective state from the full chain. Then, when you want the bigger picture, you request a summary over seven, fourteen, or thirty days, and review a suggested plan. Notice the design decision underneath: uncertainty is a value. 'Not recorded' and 'unknown' are different, and neither is guessed away."
-
-**Takeaway:** One note a day becomes a history you can replay.
-
-**Transition:** "Let me show you where this lives on the web." → slide 5 (Mahmoud continues).
-
----
-
-## Slide 05 — The Web Experience
-
-**Speaker:** Mahmoud Hewidy · **Time:** 0:50
-
-WEB — 0:50. "The web client is React 18 with TypeScript — a single workspace, not a collection of pages. On the left, the navigation you see here is the app's real navigation: Overview, Recipients, Notes, Summaries, Plans. The context bar carries the selected date and recipient everywhere, so you never wonder whose record you're looking at. Two engineering points I care about as the frontend owner: first, accessibility is checked, not claimed — axe-core runs in every Playwright viewport project. Second, sessions are tab-scoped: the JWT sits in sessionStorage, not localStorage, so closing the tab ends the session. And everything you'll see in the evidence slides — the 1,086 web unit tests — tests this workspace's actual contracts."
-
-**Takeaway:** One workspace, real structure, checked accessibility.
-
-**Transition:** "Care doesn't only happen where there's a desk. Here's the Android side." → slide 6 (Mahmoud continues).
-
----
-
-## Slide 06 — The Android Experience
-
-**Speaker:** Mahmoud Hewidy · **Time:** 1:00
-
-ANDROID — 1:00. "The Android app is native — Kotlin 2.0 and Jetpack Compose — and it makes a deliberately different architectural choice from the web. The official release is standalone and local-first: accounts live on the device, each account gets its own Room database, and notes, plans and summaries are stored on-device. No backend is required. That matters in real caregiving: the documentation works in a home with no reliable connection. AI is still available, but through the caregiver's own provider key, stored encrypted in the Android Keystore — never in plain storage, never shared between accounts. For this evaluation there's an offline demo with synthetic data: long-press the logo on the login screen. One distinction to keep clear: web equals connected workspace; Android equals independent device record. Same rules, different execution path."
-
-**Takeaway:** The record survives without a network — and keys never leave the Keystore.
-
-**Transition:** "Both apps share one more non-negotiable: language." → slide 7 (Mahmoud continues).
+**Transition:** “Next, we move into the main Java classes and how they work together.”
 
 ---
 
