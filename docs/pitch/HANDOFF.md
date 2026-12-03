@@ -11,9 +11,11 @@
 
 **Working base commit before continuation edits:** `b18daa7`
 
+**Continuation commit pushed:** `7e9050d`
+
 **Pull request:** [#1128 — Rework DEPI presentation opening](https://github.com/alaa157/caregiver-daily-notes/pull/1128)
 
-**PR status at last recorded check:** open; not merged. Recheck before pushing any updates.
+**PR status:** updated on branch `docs/depi-presentation-opening`; PR #1128 remains open and unmerged.
 
 **Tooling constraint:** Do not use Canva. Continue editing the source files in this repository. The live API demo uses Postman desktop Collection Runner.
 
@@ -24,7 +26,7 @@
 
 The presentation now contains **19 slides**. Slides 1–6 are the approved opening and remain visually unchanged apart from the corrected total-slide footer (19). Slides 7–19 are the new continuation: architecture, Java class relationships, a live DailyNoteService code handoff, database overview and ERD, testing strategy, JaCoCo evidence, four live testing demonstrations, a defect/manual-retest report, and the web application demo.
 
-The editable deck, browser deck, notes and script are in the existing presentation branch working tree. Continuation edits are currently local and uncommitted; do not assume they have been pushed to PR #1128.
+The editable deck, browser deck, notes, script and presentation assets are committed and pushed to branch `docs/depi-presentation-opening` in commit `7e9050d`. PR #1128 remains open for review.
 
 ### Current presentation files
 
@@ -340,7 +342,7 @@ This remains a suggested split; confirm with the team before final rehearsal.
 
 ## 10. Pull request and continuation checklist
 
-Current work is based on the docs/depi-presentation-opening branch. The continuation edits are local and uncommitted at this point; do not assume they have been pushed to PR #1128.
+Current work is on `docs/depi-presentation-opening`, latest continuation commit `7e9050d`, pushed to PR #1128. The PR remains open; do not merge unless the user explicitly asks.
 
 ### Next review checklist
 
@@ -354,6 +356,6 @@ Current work is based on the docs/depi-presentation-opening branch. The continua
 - [ ] Recheck all test counts, dates and revision caveats before rehearsal.
 - [ ] Prepare synthetic accounts and disposable databases; keep credentials and provider keys off-screen.
 - [ ] Re-export the PDF and compressed PDF only after final visual review of the 19-slide deck.
-- [ ] Run git diff --check, inspect the diff, then commit/push to PR #1128 only when ready. Keep the PR open until the user reviews it.
+- [ ] Review the pushed continuation in PR #1128 and request team feedback. Keep the PR open until the user approves; do not merge without explicit instruction.
 
 **Presentation principle:** make slides show structure and evidence; let the speakers explain the reasoning and leave the deck for the real code and test tools. Keep the diagrams selective, the API demo in Postman desktop UI, and every testing claim reproducible.
