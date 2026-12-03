@@ -4,6 +4,7 @@
 - **Component:** `backend/.../ai/PlanSuggestionService.java`, `StrictJsonParser`
 - **Environment:** Spring Boot backend, OpenRouter provider, models `openai/gpt-4o-mini`, `openai/gpt-6.2-sol`, `anthropic/claude-sonnet-5`
 - **Discovered:** 2026-11-18/19, backend log `plan_generation_failed reason=invalid_model_output` reproduced across all three models.
+- **Issue / fix:** [#1100](https://github.com/alaa157/caregiver-daily-notes/issues/1100) · [`42b589af`](https://github.com/alaa157/caregiver-daily-notes/commit/42b589af), [`d70795fc`](https://github.com/alaa157/caregiver-daily-notes/commit/d70795fc)
 
 ## Repro
 

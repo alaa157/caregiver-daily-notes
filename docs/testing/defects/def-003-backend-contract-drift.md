@@ -4,6 +4,7 @@
 - **Component:** backend test suites + `docs/api/daily-notes.md`
 - **Environment:** OpenJDK 21, H2 integration contexts
 - **Discovered:** 2026-11-19, first full suite run after DEF-001 unblocked the integration layer
+- **Issue / fix:** [#1097](https://github.com/alaa157/caregiver-daily-notes/issues/1097) · [`8326f6ab`](https://github.com/alaa157/caregiver-daily-notes/commit/8326f6ab)
 
 ## Expected vs actual
 

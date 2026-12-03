@@ -4,6 +4,7 @@
 - **Component:** `android/.../ai/OpenAiCompatibleLlmClient.kt` (+ Gemini/Anthropic clients), `AiRecovery`, AI settings
 - **Environment:** Rafeek standalone/demo APK (run 22), Revyl cloud Android device, OpenRouter provider
 - **Discovered:** 2026-11-18, AI settings "Check setup" reported `Your AI key was rejected` with a verified-valid OpenRouter key.
+- **Issue / fix:** [#1101](https://github.com/alaa157/caregiver-daily-notes/issues/1101) · [`d08720b7`](https://github.com/alaa157/caregiver-daily-notes/commit/d08720b7)
 
 ## Investigation
 

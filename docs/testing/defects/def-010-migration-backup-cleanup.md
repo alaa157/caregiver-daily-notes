@@ -4,6 +4,7 @@
 - **Component:** `android/.../data/accounts/LegacyDataMigrator.kt` (`backupFiles()`)
 - **Environment:** Android JVM suite (Robolectric), `LegacyDataMigratorTest`
 - **Discovered:** 2026-11-19, first full JVM suite execution after the import (`backupSurvivesSuccessAndIsDeletedOnNextLaunch` fails: `assertFalse(backup.exists())`)
+- **Issue / fix:** [#1104](https://github.com/alaa157/caregiver-daily-notes/issues/1104) · [`69ab2e02`](https://github.com/alaa157/caregiver-daily-notes/commit/69ab2e02)
 
 ## Root cause
 

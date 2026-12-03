@@ -1147,6 +1147,70 @@
               }
             }
           ]
+        },
+        {
+          "name": "Deactivate recipient - legacy alias archives",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recipients/{{recipientId}}/deactivate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recipients",
+                "{{recipientId}}",
+                "deactivate"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('ARCHIVED', () => pm.expect(pm.response.json().lifecycleStatus).to.eql('ARCHIVED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restore recipient after deactivate",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recipients/{{recipientId}}/restore",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recipients",
+                "{{recipientId}}",
+                "restore"
+              ],
+              "query": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('ACTIVE again', () => pm.expect(pm.response.json().lifecycleStatus).to.eql('ACTIVE'));"
+                ]
+              }
+            }
+          ]
         }
       ],
       "description": "Recipient lifecycle: create, read, update, care details, archive/restore, idempotency."
@@ -3189,6 +3253,53 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edit-and-accept - expectedVersion 0 rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/recipients/{{recipientId}}/plans/{{planId2}}/edit-and-accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recipients",
+                "{{recipientId}}",
+                "plans",
+                "{{planId2}}",
+                "edit-and-accept"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"expectedVersion\": 0,\n  \"changes\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));"
                 ]
               }
             }

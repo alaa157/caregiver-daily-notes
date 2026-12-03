@@ -4,6 +4,7 @@
 - **Component:** `backend/.../ai/ChatCompletionsLlmClient.java`
 - **Environment:** JUnit 5, any JVM
 - **Discovered:** 2026-11-19, `ChatCompletionsLlmClientTest.nonOpenAiRequestBodies_remainByteForByteUnchanged` failed in one full-suite run and passed in the next with no code change between them.
+- **Issue / fix:** [#1099](https://github.com/alaa157/caregiver-daily-notes/issues/1099) · [`8b3df8fa`](https://github.com/alaa157/caregiver-daily-notes/commit/8b3df8fa)
 
 ## Root cause
 

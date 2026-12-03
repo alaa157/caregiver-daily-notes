@@ -4,6 +4,7 @@
 - **Component:** `android/.../ai/models/OpenAiCompatibleModelListSource.kt`, `ModelListHttp.kt`
 - **Environment:** Android JVM suite (Robolectric + MockWebServer), all providers OpenAI / xAI / OpenRouter
 - **Discovered:** 2026-11-19, first full JVM suite execution after the import (14 failures in `OpenAiCompatibleModelListSourceTest`, all `Failed(reasonCode=invalid_key)`)
+- **Issue / fix:** [#1103](https://github.com/alaa157/caregiver-daily-notes/issues/1103) · [`69ab2e02`](https://github.com/alaa157/caregiver-daily-notes/commit/69ab2e02)
 
 ## Root cause
 

@@ -4,6 +4,7 @@
 - **Component:** `docs/testing/postman/rafeek-api.postman_collection.json`
 - **Environment:** Newman 6 against Spring Boot and disposable PostgreSQL 16 in GitHub Actions run 46663271870 (2026-12-01)
 - **Discovered:** 2026-12-01 during the first CI execution of the Postman collection
+- **Issue / fix:** [#1130](https://github.com/alaa157/caregiver-daily-notes/issues/1130) · [`756a8077`](https://github.com/alaa157/caregiver-daily-notes/commit/756a8077), [`57a1945a`](https://github.com/alaa157/caregiver-daily-notes/commit/57a1945a), [`14c80d63`](https://github.com/alaa157/caregiver-daily-notes/commit/14c80d63), [`36616a66`](https://github.com/alaa157/caregiver-daily-notes/commit/36616a66) · [PR #1125](https://github.com/alaa157/caregiver-daily-notes/pull/1125)
 
 ## Evidence and root causes
 
@@ -24,6 +25,6 @@
 
 - Initial Newman run 46663271870 executed 86 requests and reported 2 failed assertions: the recent-activity key set and the acknowledgement-list HTTP status.
 - The BYOK provider-ID/default-key defects were identified by comparing Folder 7 against `ByokConnectionTestRequest` and `ProviderCredentials`.
-- A new CI run is required to verify the updated full 92-request collection and all other PR checks. No local-machine test runs are used for this change.
+- GitHub Actions run [46664296761](https://github.com/alaa157/caregiver-daily-notes/actions/runs/46664296761) on PR #1125: Newman executed 92 requests and 124 assertions with 0 failures against a fresh PostgreSQL service.
 
-**Status: fixed; CI verification pending.**
+**Status: fixed (verified).**
