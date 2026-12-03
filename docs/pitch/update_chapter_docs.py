@@ -13,18 +13,18 @@ run_block = """## Run of show — 30 minutes
 | 03 | The problem | Alaa Shehata | 1:00 |
 | 04 | The solution | Alaa Shehata | 1:00 |
 | 05 | Core capabilities | Alaa Shehata | 1:00 |
-| 06 | Technology stack | Alaa Shehata | 1:00 |
-| 07 | Application architecture | Alaa Shehata | 1:00 |
-| 08 | Testing strategy | Alaa Shehata | 1:15 |
-| 09 | Daily-note guarantees | Ebrahim Ahmed | 1:30 |
-| 10 | Safe-save workflow | Ebrahim Ahmed | 2:30 |
+| 06 | Technology stack | Mahmoud Hewidy | 1:00 |
+| 07 | Application architecture | Mahmoud Hewidy | 1:00 |
+| 08 | Testing strategy | Mahmoud Hewidy | 1:15 |
+| 09 | Java class diagram & OOP overview | Ebrahim Ahmed | 1:30 |
+| 10 | End-to-end system workflow | Ebrahim Ahmed | 2:30 |
 | 11 | Database overview | Mohamed Hemdan | 0:45 |
 | 12 | PostgreSQL ERD | Mohamed Hemdan | 1:15 |
 | 13 | Quality results & TDD approach | Alaa Shehata | 1:30 |
 | 14 | JUnit logic live demo | Mohamed Hemdan | 1:45 |
-| 15 | JUnit database integration live demo | Ebrahim Ahmed | 1:45 |
+| 15 | JUnit database integration demo | Ebrahim Ahmed | 1:45 |
 | 16 | API live demo — Postman desktop | Alaa Shehata | 2:15 |
-| 17 | Selenium live demo | Mahmoud Hewidy | 2:00 |
+| 17 | Selenium browser demo | Mahmoud Hewidy | 2:00 |
 | 18 | Defect register & formal PDF report | Mahmoud Hewidy | 2:00 |
 | 19 | Connected web application demo | Alaa Shehata | 4:15 |
 | 20 | Closing | Alaa Shehata | 0:30 |
@@ -32,42 +32,42 @@ run_block = """## Run of show — 30 minutes
 
 The 30-minute allocation includes speaker handoffs and live tool interaction. Keep audience Q&A after the timed presentation unless the event organiser has included it in the same slot.
 
-**Speaker allocation:** Alaa 16:30 · Ebrahim 5:45 · Mohamed 3:45 · Mahmoud 4:00.
+**Speaker allocation:** Alaa 13:15 · Mahmoud 7:15 · Ebrahim 5:45 · Mohamed 3:45.
 
-**Narrative order:** Alaa opens, explains the architecture and testing strategy; Ebrahim explains the user-facing guarantees around daily notes and safe retries; Mohamed explains the database and ERD; Alaa frames the quality evidence and test-first approach; the team demonstrates logic tests, database integration, API testing, browser testing and defect reporting; Alaa finishes with the live web workflow and close.
+**Narrative order:** Alaa opens on slides 1–5; Mahmoud presents technology, architecture and testing strategy on slides 6–8; Ebrahim explains the class diagram, OOP concepts, end-to-end system flow and safe-save behaviour on slides 9–10, then returns for database integration on slide 15; Mohamed explains the database and ERD on slides 11–12 and the JUnit logic demo on slide 14; Alaa returns for quality evidence, Postman, the web application demo and close; Mahmoud presents Selenium and defect reporting on slides 17–18.
 
 ---
 """
 
 notes_tail = r"""## Slide 07 — Application architecture
 
-**Speaker:** Alaa Shehata · **Time:** 1:00
+**Speaker:** Mahmoud Hewidy · **Time:** 1:00
 
-Explain the connected React / TypeScript → REST API → Java 21 / Spring Boot → PostgreSQL path, including authentication, validation, ownership, business rules and persistence. Explicitly distinguish the standalone Kotlin / Jetpack Compose / Room Android app.
+Explain the connected React / TypeScript → REST API → Java 21 / Spring Boot → PostgreSQL path. The backend authenticates the caregiver, validates the request, enforces recipient ownership and business rules, then reads or writes persistent records. Explicitly distinguish the standalone Kotlin / Jetpack Compose / Room Android app.
 
 ## Slide 08 — Testing strategy
 
-**Speaker:** Alaa Shehata · **Time:** 1:15
+**Speaker:** Mahmoud Hewidy · **Time:** 1:15
 
 Present risk-led testing: cross-caregiver access, duplicate writes, original-note integrity, persistence, deterministic signals and bilingual/responsive browser workflows. Map them to JUnit logic, JUnit integration, Postman API and Selenium browser testing. Hand over to Ebrahim.
 
-## Slide 09 — Daily-note guarantees
+## Slide 09 — Java class diagram and OOP overview
 
 **Speaker:** Ebrahim Ahmed · **Time:** 1:30
 
-Explain the three outcomes caregivers can rely on: the note belongs to the correct caregiver and recipient, retrying after a lost confirmation does not create a duplicate, and a correction appears separately while the original remains visible. Keep the explanation at product-behaviour level; do not open or explain source code.
+Use docs/pitch/assets/backend-class-diagram.png. Explain responsibilities: NoteController receives the REST request; DailyNoteService applies identity, validation, ownership and retry rules; DailyNoteRepository handles persistence; AuditService records an AuditEvent with the successful write. DailyNote is associated with caregiver and care recipient. Explain encapsulation (entity state is controlled), inheritance (DailyNote reuses ObservationColumns), and abstraction (the repository interface hides database details). This is an overview only: do not open the IDE or read source code.
 
-## Slide 10 — Safe-save workflow
+## Slide 10 — End-to-end system workflow
 
 **Speaker:** Ebrahim Ahmed · **Time:** 2:30
 
-Walk through the lost-confirmation scenario: a caregiver submits a daily note, the connection drops before confirmation, the caregiver retries, and the same saved record is returned without creating a duplicate. A later correction appears separately while the original remains intact. Explain the user-visible guarantee, not implementation details.
+Follow one daily note through the connected system: React client → REST API → authentication/controller → DailyNoteService → DailyNoteRepository → PostgreSQL. The service uses the authenticated caregiver identity, validates the request/date, checks recipient ownership, handles matching retries safely, and commits the note and audit event in one transaction. A later correction is a separate append-only history entry; the original remains intact. Android is a separate local-first Kotlin/Room application. Explain responsibilities and user-visible flow, not method bodies or source code.
 
 ## Slide 11 — Database overview
 
 **Speaker:** Mohamed Hemdan · **Time:** 0:45
 
-Explain PostgreSQL, JPA/Hibernate, Flyway, foreign keys, uniqueness and transactions. The full schema contains twelve tables. Frame the explanation around ownership and data integrity.
+Explain PostgreSQL, JPA/Hibernate, Flyway, foreign keys, uniqueness and transactions. The full schema contains twelve tables. Frame the explanation around ownership, consistency and record history.
 
 ## Slide 12 — PostgreSQL ERD
 
@@ -81,7 +81,7 @@ Use docs/pitch/assets/backend-postgresql-erd.png. Explain caregiver → recipien
 
 Report 700/700 backend JUnit tests passed with zero failures/errors. Explain JaCoCo values: 93.2% line, 92.5% instruction, 76.5% branch, 93.8% method and 99.5% class coverage. Postman CI: 95 requests, 95 scripts, 129 assertions and zero failures. Selenium 216 is a historical result from pinned revision 30b01f08…, not current-branch evidence.
 
-Connect the 700 backend tests to the test-first mindset introduced in the DEPI initiative classes. Explain the cycle as expected behaviour → test → implementation/change → regression run. Be precise: 700 is the accumulated backend regression suite, and the live JUnit examples are included in it. Do not claim every historical test was written before implementation.
+Connect the 700 backend tests to the test-first mindset introduced during DEPI training: expected behaviour → test → implementation/change → regression run. Be precise: 700 is the accumulated backend regression suite, and the live JUnit examples are included in it.
 
 ## Slide 14 — JUnit logic live demo
 
@@ -113,13 +113,13 @@ Use Postman desktop Collection Runner, not Newman, for the live demonstration. I
 
 **Speaker:** Mahmoud Hewidy · **Time:** 2:00
 
-The suite contains 27 scenarios across English/Arabic and four viewport widths (1280, 768, 390, 320). Run the documented MT-14 retry scenario in demo mode. The recorded 216 executions were against pinned earlier revision 30b01f08…, not the current branch.
+The suite contains 27 scenarios across English/Arabic and four viewport widths (1280, 768, 390, 320). Run the documented MT-14 retry scenario in demo mode. The recorded 216 executions were against pinned earlier revision 30b01f08…, not the current branch. Show browser behaviour and the test result, not source code.
 
 ## Slide 18 — Defect register and formal PDF
 
 **Speaker:** Mahmoud Hewidy · **Time:** 2:00
 
-Open docs/testing/rafeek-defects-report.pdf. It contains fourteen findings: twelve fixed and verified, two closed with limitations recorded. Show DEF-004 as a historical HTTP 500 on a typed correction when an observation was Not recorded. The fix canonicalised null states and was verified by 18/18 focused controller tests and the 700/700 backend suite. Explain the report structure. Do not stage the old failure or claim the manual checklist has been run.
+Open docs/testing/rafeek-defects-report.pdf. It contains fourteen findings: twelve fixed and verified, two closed with limitations recorded. Show DEF-004 as a historical HTTP 500 on a typed correction when an observation was Not recorded. The fix was verified by 18/18 focused controller tests and the 700/700 backend suite. Do not stage the old failure or claim the manual checklist has been run.
 
 ## Slide 19 — Connected web application demo
 
@@ -136,78 +136,78 @@ Deliver the closing line, thank the supervisor, training partner and teammates, 
 ## Rehearsal checklist
 
 - Rehearse to 30:00, including live tool interaction and handoffs; reserve Q&A separately unless scheduled otherwise.
-- Prepare the JUnit run configurations, Postman desktop, Selenium environment, defects PDF and web session before presenting. Show test results only; do not open or explain source code.
+- Prepare JUnit run configurations, Postman desktop, Selenium environment, defects PDF and web session before presenting. Show test results only; do not open or explain source code.
 - Use synthetic data only; never expose credentials, tokens or provider keys.
 - Do not count logic/integration demos on top of the 700 backend JUnit total.
 - Do not describe coverage as correctness or deterministic cues as clinical validation.
 - Keep the Selenium pinned-revision caveat and the difference between Newman CI and Postman desktop clear.
 """
 
-script_tail = r"""## ACT II — ALAA SHEHATA: TESTING STRATEGY (slides 7–8)
+script_tail = r"""### [SLIDE 7 — application architecture · 1:00]
 
-### [SLIDE 7 — application architecture · 1:00]
+**MAHMOUD:** “The caregiver uses the React and TypeScript client. It sends a request through the REST API. The Java 21 and Spring Boot backend authenticates the caregiver, checks the request and recipient ownership, applies the business rules, and reads or writes PostgreSQL.
 
-**ALAA:** “Before we look at the test evidence, let's understand where each part of Rafeek sits. The connected web application follows one path: the React and TypeScript client sends a request to the REST API; the Java 21 and Spring Boot backend authenticates the caregiver, validates the request, applies ownership and business rules, and reads or writes PostgreSQL.
-
-The Android application is a separate, local-first Kotlin and Jetpack Compose application using Room. It is not another online client connected to this Spring backend. For the web workflow and the backend tests we demonstrate today, follow the React → REST → Spring Boot → PostgreSQL path.”
+The Android application is separate. It is built with Kotlin and Jetpack Compose and stores data locally with Room. It is not another online client connected to this Spring backend. For the connected workflow, remember this path: React → REST API → Spring Boot → PostgreSQL.”
 
 ### [SLIDE 8 — testing strategy · 1:15]
 
-**ALAA:** “We approached testing by asking what must never go wrong. A caregiver must not see another caregiver's records. A retry must not create a duplicate. A correction must not silently replace the original note. A repository change must not break persistence. And a browser workflow must remain usable in both English and Arabic, including smaller screens.
+**MAHMOUD:** “We chose our tests by starting with the risks. A caregiver must not see another caregiver's records. A retry must not create a duplicate. A correction must not silently replace the original note. Saved data must remain consistent, and the browser workflow must work in Arabic and English on different screen sizes.
 
-That gave us four complementary layers. JUnit tests the business rules and backend persistence. Postman tests the real HTTP contract, including authentication, validation and ownership. Selenium tests the experience through the browser. We did not choose tools first and then search for something to test; we started from the risks and chose the layer that could prove each guarantee.
+That is why we use several levels together. JUnit checks the backend rules and persistence. Postman checks the actual HTTP contract, including authentication, validation and ownership. Selenium checks the browser experience from the user's point of view.
 
-I'll hand over to Ebrahim, who will explain the guarantees a caregiver should be able to trust when saving and correcting a daily note.”
-
----
-
-## ACT III — EBRAHIM AHMED: DAILY-NOTE EXPERIENCE (slides 9–10)
-
-### [SLIDE 9 — daily-note guarantees · 1:30]
-
-**EBRAHIM:** “Thank you, Alaa. My part focused on the daily-note experience and keeping its history reliable. From a caregiver's point of view, there are three guarantees that matter.
-
-First, the note must belong to the correct caregiver and recipient. Second, if the confirmation is lost and the caregiver retries, the same save must not create a duplicate. Third, when a correction is needed, it should appear separately while the original note remains available.
-
-These are the outcomes the user can see and trust. They are also important behaviours we deliberately test.”
-
-### [SLIDE 10 — safe-save workflow · 2:30]
-
-**EBRAHIM:** “Imagine a caregiver has finished writing a daily observation and presses Save. Before the confirmation appears, the connection drops. The caregiver cannot tell whether the note was saved, so they try again.
-
-The expected outcome is simple: if the first save already succeeded, the retry should return that same record. It should not create a second copy. The caregiver sees one note in the history, not two.
-
-Later, if the caregiver needs to add a correction, the correction appears as a separate entry. The original stays intact, so anyone reviewing the history can distinguish what was first recorded from what was added afterward.
-
-So the promise is: the right note belongs to the right person, a retry does not duplicate it, and the history stays clear. We verify these behaviours through our testing layers. I'll hand over to Mohamed to show how the database keeps the related records organised.”
+We also used boundary-value examples, state-transition checks and error-focused cases such as missing values and repeated requests. No single test level proves everything, so the layers complement each other. I'll hand over to Ebrahim to walk through the class diagram and how the complete system handles a daily note.”
 
 ---
 
-## ACT IV — MOHAMED HEMDAN: DATABASE AND ERD (slides 11–12)
+## ACT III — EBRAHIM AHMED: CLASS DESIGN AND END-TO-END SYSTEM (slides 9–10)
+
+### [SLIDE 9 — Java class diagram and OOP · 1:30]
+
+**EBRAHIM:** “This diagram is a map of the main classes involved in one daily note. We do not need to read every field or method; the important thing is to understand each responsibility and how the classes work together.
+
+The NoteController receives the REST request and passes the work to DailyNoteService. The service applies the business rules, such as identity, validation, recipient ownership and safe retries. It uses DailyNoteRepository to save or retrieve the note. AuditService records an AuditEvent with the successful change.
+
+The diagram also shows the relationships between Caregiver, CareRecipient and DailyNote. A caregiver owns their recipients, and the note is associated with the right caregiver and recipient.
+
+There are three object-oriented concepts here. Encapsulation keeps an object's state controlled behind its class. Inheritance lets DailyNote reuse shared observation fields through ObservationColumns. Abstraction means the repository interface hides the database details from the service. These ideas help separate responsibilities and make the system easier to maintain and test.”
+
+### [SLIDE 10 — end-to-end system workflow · 2:30]
+
+**EBRAHIM:** “Now let's follow the whole system rather than an individual class. The caregiver starts in the React web client. The request reaches the REST API, then the backend identifies the signed-in caregiver before it processes the note.
+
+The service validates the request and date, checks that the selected recipient belongs to that caregiver, and then saves the note. The note and its audit event are committed together, so the record and its history stay consistent.
+
+There is also a safe-retry guarantee. Suppose the save succeeded but the confirmation was lost. When the caregiver repeats the same request, the system returns the already-saved result rather than creating a duplicate. If the new request conflicts with a different payload, it is rejected instead of silently changing the record.
+
+A later correction is recorded separately. The original note remains available, and the history shows the additional information as a separate entry.
+
+So the complete web path is React → REST API → Java and Spring Boot → PostgreSQL, with authentication, ownership, validation, persistence and audit along the way. The Android app is a separate local-first Kotlin and Room application. That's the overall system behaviour we want to preserve.”
+
+---
+
+## ACT IV — MOHAMED HEMDAN: DATABASE AND LOGIC TEST (slides 11–12, 14)
 
 ### [SLIDE 11 — database overview · 0:45]
 
-**MOHAMED:** “My main contribution was on the backend and security side, including authentication, authorisation, care plans and audit logging. I'll explain the database from the perspective of ownership and data integrity.
+**MOHAMED:** “PostgreSQL is the relational database for the connected web application. JPA and Hibernate map the application's data to relational tables, while Flyway manages schema changes as versioned migrations.
 
-PostgreSQL is the relational store for the connected web application. Spring Data JPA and Hibernate map Java entities to tables. Flyway manages versioned migrations, so schema changes are applied in a controlled and repeatable way. Foreign keys, uniqueness constraints and transactions protect the relationships and prevent inconsistent writes.
+Foreign keys preserve relationships. Uniqueness constraints prevent duplicate records where the business rules require uniqueness. Transactions keep related changes together.
 
-The complete backend schema has twelve tables. The next slide focuses on nine core tables so the relationships are readable.”
+The full backend schema contains twelve tables. The next slide focuses on nine core tables so that the most important ownership and history relationships are easy to follow.”
 
 ### [SLIDE 12 — PostgreSQL ERD · 1:15]
 
-**MOHAMED:** “Start with the caregiver. A caregiver owns care recipients, and the records beneath those recipients remain scoped to that caregiver. Each recipient has daily notes, care-plan versions and medication records.
+**MOHAMED:** “Start with the caregiver. A caregiver owns care recipients, and the records underneath those recipients remain scoped to that caregiver. Each recipient can have daily notes, care-plan versions and medication records.
 
-A daily note represents the original record for a recipient and date. Later changes are represented separately through addenda and correction batches and events. That is important because a correction should be traceable rather than silently rewriting the original.
+The daily note is the original record for a recipient and date. Later corrections are represented through separate addenda and correction batches and events. That is important because a correction should be traceable instead of silently overwriting the original.
 
-Medication intake events connect back to the medication, recipient and caregiver. They retain the reported intake state and the time it occurred. The database also keeps verification state separate from the reported intake state.
+Medication intake events link to the medication, recipient and caregiver. They retain the reported intake state and the time it occurred. Verification state is kept separately from the reported intake state.
 
-This presentation diagram shows nine core tables. The full schema contains twelve; audit_events, safety_acknowledgements and recipient_create_requests are omitted here to keep the diagram focused. The key point is that ownership and history are enforced by the data model, not left only to the user interface.”
-
-**[RETURN TO THE DECK — ALAA TAKES THE QUALITY RESULTS.]**
+This presentation diagram shows nine core tables. The full schema contains twelve; audit_events, safety_acknowledgements and recipient_create_requests are omitted here to keep the picture readable.”
 
 ---
 
-## ACT V — ALAA SHEHATA: QUALITY RESULTS AND TEST-FIRST PRACTICE (slide 13)
+## ACT V — ALAA SHEHATA: QUALITY EVIDENCE AND LIVE DEMONSTRATIONS (slides 13, 16, 19–20)
 
 ### [SLIDE 13 — quality results · 1:30]
 
@@ -215,75 +215,57 @@ This presentation diagram shows nine core tables. The full schema contains twelv
 
 The backend JUnit suite recorded 700 tests passed, with zero failures and zero errors. JaCoCo measured 93.2 percent line coverage, 92.5 percent instruction coverage, 76.5 percent branch coverage, 93.8 percent method coverage and 99.5 percent class coverage. The expanded Postman collection passed 95 requests and 129 assertions in its dedicated CI run. The Selenium figure is 216 executions across eight language and viewport profiles, but that result belongs to a pinned earlier application revision, not the current presentation branch.
 
-I also want to explain why the backend test count is substantial. During the DEPI initiative classes, we were introduced to test-driven development: define the expected behaviour, express it in a test, implement or adjust the code, and keep that test as a regression check. We carried that test-first mindset into Rafeek, especially around risky behaviour such as ownership, duplicate requests, corrections, medication events and safety rules.
+During DEPI training, we learned the test-first mindset: define expected behaviour, express it in a test, implement or adjust the solution, and keep the test as a regression check. We applied that mindset to risky behaviours such as ownership, duplicate requests, corrections, medication events and safety rules. The 700 tests are the accumulated backend regression suite; the examples we demonstrate are already included in that total.
 
-The 700 tests are the accumulated backend regression suite. They are not 700 unrelated features, and we do not add the logic and integration demo counts on top of 700 because those examples are already part of the suite. The value is that a change can be checked against a growing set of expected behaviours instead of relying only on a manual happy-path check.
-
-Coverage tells us which code was exercised. It does not by itself prove correctness or clinical validity. The next four demonstrations show what some of those tests actually check.”
-
----
-
-## ACT VI — LIVE TESTING DEMONSTRATIONS (slides 14–18)
+Coverage tells us which code was exercised. It does not by itself prove correctness or clinical validity.”
 
 ### [SLIDE 14 — JUnit logic live demo · 1:45]
 
-**MOHAMED — LEAVE THE SLIDES AND RUN THE PREPARED TEST SCENARIO. DO NOT OPEN SOURCE FILES.**
+**MOHAMED — RUN THE PREPARED TEST SCENARIO. DO NOT OPEN SOURCE FILES.**
 
 Private presenter run command (keep off the projected screen):
 
 mvn -f backend/pom.xml -Dtest=SafetySignalEvaluatorTest test
 
-**MOHAMED:** “I'll show a focused test of the configured safety rules. We will look at the result, then explain the situations it covers.
-
-For the pain threshold, the test checks one value below the configured limit, the value at the limit, and one above it: 6, 7 and 8 when the limit is 7. The expected signal should appear at the limit and above it, not below it.
-
-Another case checks repeated missed-medication reports. Two reports on the same date count as one date; separate dates are what matter. We also distinguish explicit values from information that is missing.
+**MOHAMED:** “For the pain threshold, the test checks one value below the configured limit, the value at the limit, and one above it: 6, 7 and 8 when the limit is 7. Another case checks repeated missed-medication reports: two reports on the same date count as one date; separate dates are what matter. We also distinguish explicit values from information that is missing.
 
 This demonstrates boundary analysis and input categories. These are configured rules to support caregiver review, not a diagnosis and not clinically validated thresholds.”
 
-**[SHOW THE PASSING TEST SUMMARY ONLY, THEN RETURN TO THE SLIDES.]**
+**[SHOW THE PASSING TEST SUMMARY ONLY.]**
 
 ### [SLIDE 15 — JUnit database integration live demo · 1:45]
 
-**EBRAHIM — LEAVE THE SLIDES AND RUN THE PREPARED TEST SCENARIO. DO NOT OPEN SOURCE FILES.**
+**EBRAHIM — RUN THE PREPARED TEST SCENARIO. DO NOT OPEN SOURCE FILES.**
 
 Private presenter run command (keep off the projected screen):
 
 mvn -f backend/pom.xml -Dtest=MedicationIntakeEventRepositoryTest test
 
-**EBRAHIM:** “This example checks that a medication event keeps the right information after it is saved and retrieved.
+**EBRAHIM:** “This example checks that a medication event keeps the right information after it is saved and retrieved. We verify that the event still points to the correct caregiver, recipient and medication, and that intake status, verification status and recorded time are preserved.
 
-We verify that the event still points to the correct caregiver, recipient and medication. We also check that the intake status, verification status and recorded time are preserved. The important result is that the information we saved is the information we can retrieve later.
+This is database integration testing using an isolated test database, not production data. We can explain what the result proves without opening the implementation.”
 
-This is database integration testing: we are checking the real save-and-retrieve outcome using an isolated test database, not production data. We do not need to inspect the implementation to explain what the result proves.”
-
-**[SHOW THE PASSING TEST SUMMARY ONLY, THEN RETURN TO THE SLIDES.]**
+**[SHOW THE PASSING TEST SUMMARY ONLY.]**
 
 ### [SLIDE 16 — API testing with Postman · 2:15]
 
-**ALAA — LEAVE THE DECK. USE POSTMAN DESKTOP COLLECTION RUNNER.**
+**ALAA — USE POSTMAN DESKTOP COLLECTION RUNNER.**
 
-**ALAA:** “Now I'll move one layer outward and test the HTTP API through Postman. The difference is that we are no longer calling a Java method directly; we are sending requests through the actual API boundary.
+**ALAA:** “Now I'll test the HTTP API through Postman. We import the Rafeek collection, set its baseUrl to the local backend origin, and run the eight folders in their documented order.
 
-We import the Rafeek collection, set its baseUrl to the local backend origin, and run the eight folders in their documented order. The requests create and reuse tokens and resource IDs, so we do not reorder them. The collection covers authentication, recipients, daily notes, medications, safety signals, care plans, the optional BYOK path and security checks.
+A passing API test does not always mean HTTP 200. Missing authentication can correctly return 401. An ownership violation can correctly return 404. A conflict or invalid payload can return 409 or 422. The test passes when the response matches the documented contract.
 
-A passing API test does not always mean HTTP 200. For example, a request that should be rejected for missing authentication may correctly return 401. An ownership violation may correctly return 404. A conflict or invalid payload may return 409 or 422. The test passes when the actual response matches the contract.
+We use synthetic caregiver accounts and a disposable database. The dedicated 3 December CI run passed 95 requests, 95 scripts and 129 assertions with zero failures. That is the Newman CI result, not a claim about the live Postman run in this room. We will report what Collection Runner actually shows.”
 
-Watch the caregiver-isolation checks: a second synthetic caregiver must not be able to read or modify the first caregiver's records. We use a disposable database and synthetic data only. The CI workflow runs the collection headlessly with Newman; this presentation demonstration is the Postman desktop Collection Runner.”
+**[RUN THE COLLECTION OR SHOW THE PREPARED RUN SUMMARY.]**
 
-**Live evidence note:** The dedicated 3 December CI Postman job passed 95 requests, 95 test scripts and 129 assertions with zero failures. That is the CI result, not a claim about the live run in this room. Report the result actually shown by Collection Runner.
+### [SLIDE 17 — Selenium browser demo · 2:00]
 
-**[RUN THE COLLECTION OR SHOW THE PREPARED RUN SUMMARY, THEN RETURN TO THE DECK.]**
+**MAHMOUD — RUN THE PREPARED SELENIUM SCENARIO.**
 
-### [SLIDE 17 — Selenium browser live demo · 2:00]
+**MAHMOUD:** “Selenium lets us check the browser workflow from the user's point of view. The suite contains 27 scenarios across English and Arabic and four viewport widths: 1280, 768, 390 and 320 CSS pixels. That gives us eight language-and-viewport profiles.
 
-**MAHMOUD — LEAVE THE DECK.**
-
-**MAHMOUD:** “I worked on the React and TypeScript caregiver experience, including the bilingual interface, accessibility and right-to-left behaviour. Selenium gives us a way to check that the browser experience works as a user would encounter it.
-
-The Java Selenium suite contains 27 scenarios. It runs across English and Arabic and four viewport widths: 1280, 768, 390 and 320 CSS pixels. That gives us eight language-and-viewport profiles.
-
-For the live demonstration, we will run the MT-14 lost-confirmation-and-retry scenario. Watch how the browser handles the retry instead of accidentally creating a duplicate action.”
+For the demonstration, we'll run the MT-14 lost-confirmation-and-retry scenario. Watch how the browser handles the retry without accidentally creating a duplicate.”
 
 Run from docs/testing/selenium.
 
@@ -297,7 +279,7 @@ Linux/macOS:
 
 The historical 216-pass result was recorded against pinned application revision 30b01f08… on 2 December. Do not describe it as a current-branch run.
 
-**[SHOW THE BROWSER ACTION AND THE JUNIT/SUREFIRE RESULT, THEN RETURN TO THE DECK.]**
+**[SHOW THE BROWSER ACTION AND TEST RESULT.]**
 
 ### [SLIDE 18 — defect register and formal PDF report · 2:00]
 
@@ -309,29 +291,23 @@ docs/testing/rafeek-defects-report.pdf
 
 **MAHMOUD:** “Testing is not only about showing green results. We also need to record failures clearly so another developer can understand the problem, reproduce it, and verify the fix.
 
-The report contains fourteen documented findings. Twelve are marked fixed and verified; two are marked closed with their remaining limitations recorded. The distinction matters: closed does not automatically mean fixed.
+The report contains fourteen documented findings. Twelve are marked fixed and verified; two are marked closed with their remaining limitations recorded. Closed does not automatically mean fixed.
 
-Let's look at DEF-004 as an example. A typed correction on a note containing a Not recorded observation previously caused an HTTP 500 response. The report records the affected component, setup, reproduction steps, expected and actual behaviour, evidence, root cause, fix and verification. The fix canonicalised null observation states, and it was verified by 18 out of 18 focused controller tests and the 700-test backend suite.
+Let's look at DEF-004 as a historical example. A typed correction on a note containing a Not recorded observation previously caused an HTTP 500 response. The fix was verified by 18 out of 18 focused controller tests and the 700-test backend suite.
 
-We are showing the historical report, not pretending the old failure still exists. The purpose of the PDF is to make the defect and its resolution traceable. The other reports document issues found across backend, Android, web and API testing.”
+We are showing the historical report, not pretending the old failure still exists. The purpose of the PDF is to make the defect and its resolution traceable.”
 
-**[POINT OUT THE REPORT STRUCTURE AND STATUS; DO NOT STAGE THE OLD FAILURE.]**
-
----
-
-## ACT VII — ALAA SHEHATA: CONNECTED WEB APPLICATION DEMO (slide 19)
+**[SHOW THE REPORT STRUCTURE AND STATUS; DO NOT STAGE THE OLD FAILURE.]**
 
 ### [SLIDE 19 — live web application demo · 4:15]
 
-**ALAA — LEAVE THE DECK AND OPEN THE PREPARED WEB APPLICATION.**
+**ALAA — OPEN THE PREPARED WEB APPLICATION.**
 
-**ALAA:** “We have looked at the architecture, implementation and tests. Now I'll bring those pieces together in the application itself. This is the connected web client, following the React → REST API → Spring Boot → PostgreSQL path we showed earlier.
+**ALAA:** “We have looked at the architecture, class relationships and test evidence. Now I'll bring those pieces together in the application itself. This is the connected web client following the React → REST API → Spring Boot → PostgreSQL path.
 
 I'll use a prepared synthetic caregiver and recipient. First, I sign in. Then I select the recipient and create a short daily note using synthetic observations. I save it, return to the recipient history and retrieve the note.
 
-Now I'll add a correction. The important part is what happens next: when I reopen the history, the original daily note is still there. The correction appears separately, with its own traceable history. We are not silently rewriting what was originally recorded.
-
-That is the central promise of Rafeek: caregivers can record what they observed, retrieve the history and add context later without losing the original record.”
+Now I'll add a correction. When I reopen the history, the original daily note is still there. The correction appears separately, with its own traceable history. We are not silently rewriting what was originally recorded.”
 
 **Live sequence and timing:**
 1. Sign in with the prepared synthetic caregiver — 0:30.
@@ -341,11 +317,11 @@ That is the central promise of Rafeek: caregivers can record what they observed,
 5. Add a correction — 0:45.
 6. Reopen the original and show the separate correction event — 0:45.
 
-Avoid external AI-provider calls. Keep the session, recipient and browser ready before the presentation. If the live environment fails, do not invent a successful result or expose secrets; explain the issue and use the prepared synthetic screenshots to finish the explanation.
+Avoid external AI-provider calls. Keep the session, recipient and browser ready before the presentation. If the live environment fails, be transparent and use the prepared synthetic screenshots.
 
 ---
 
-## ACT VIII — ALAA SHEHATA: CLOSE (slide 20)
+## ACT VI — ALAA SHEHATA: CLOSE (slide 20)
 
 ### [SLIDE 20 — closing · 0:30]
 
@@ -361,21 +337,16 @@ Pause, make eye contact and leave the closing slide visible.
 
 ## Final delivery checklist
 
-- Target runtime is exactly **30:00**, including the live demonstrations and speaker handoffs; Q&A is after the timed presentation unless the organiser says otherwise.
-- Alaa presents slides 1–8, the quality-results slide 13, Postman slide 16, the web demo slide 19 and the close.
-- Ebrahim presents the daily-note guarantees and safe-save scenario, then returns for the database integration result.
-- Mohamed presents the database overview and ERD, then the JUnit logic demonstration.
-- Mahmoud presents Selenium and the formal defects PDF.
-- Mention GitHub collaboration on slide 2: branches, pull requests, issues and reviews helped the team stay aligned.
-- Explain the 700 tests as an accumulated backend JUnit regression suite and connect the test-first practice to the DEPI initiative classes. Do not double-count the live logic and integration examples.
-- The latest JaCoCo figures are 93.2% line, 92.5% instruction, 76.5% branch, 93.8% method and 99.5% class coverage.
-- The latest dedicated Postman CI job passed 95 requests, 95 scripts and 129 assertions. This is CI evidence, not the live desktop run.
-- Selenium's 216 executions belong to a pinned earlier revision, not the current presentation branch.
-- Keep the Postman demo in the desktop Collection Runner; distinguish it from Newman in CI.
+- Target runtime is exactly **30:00**, including live demonstrations and handoffs.
+- Alaa presents slides 1–5, 13, 16, 19 and 20.
+- Mahmoud Hewidy presents slides 6–8, 17 and 18.
+- Ebrahim Ahmed presents slides 9, 10 and 15.
+- Mohamed Hemdan presents slides 11, 12 and 14.
+- Explain the 700 tests as an accumulated backend JUnit regression suite; do not double-count the live logic and integration examples.
+- Keep coverage provenance, Selenium pinned-revision caveat and Newman-versus-Postman distinction clear.
 - Use synthetic data only. Never display real care-recipient data, passwords, tokens or provider keys.
 - Do not describe deterministic safety cues as diagnosis or clinically validated medical thresholds.
 - DEF-004 is a historical fixed defect. Show the PDF; do not stage the old HTTP 500."""
-
 def main():
     notes_path = PITCH / "presenter-notes.md"
     notes = notes_path.read_text(encoding="utf-8")
@@ -395,7 +366,9 @@ def main():
     start = script.find("### [SLIDE 7")
     if start < 0:
         raise RuntimeError("Could not find Slide 7 in speaking-script.md")
-    script_path.write_text(script[:start] + script_tail.lstrip(), encoding="utf-8")
+    prefix = script[:start]
+    prefix = re.sub(r"\n## ACT II — ALAA SHEHATA: TESTING STRATEGY \(slides 7–8\)\s*$", "", prefix)
+    script_path.write_text(prefix.rstrip() + "\n\n" + script_tail.lstrip(), encoding="utf-8")
     print("Updated presenter notes and speaking script for slides 1–20.")
 
 if __name__ == "__main__":

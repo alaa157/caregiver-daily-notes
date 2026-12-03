@@ -100,7 +100,7 @@ r'''<!-- ================= SLIDE 05 · CAPABILITIES ================= -->
   <div class="notes">CAPABILITIES — 1:00. “The core workflow is supported by six capabilities. Caregivers can capture the main daily observations, record in Arabic or English, and search a recipient-specific timeline. The original record is retained when corrections are added. Medication tracking is recorded as medication and intake events. Deterministic backend rules can surface safety cues for caregiver review; they are not a diagnosis or a substitute for clinical judgement.” TAKEAWAY: Rafeek connects capture, history and review. TRANSITION: “Now let’s look at the technology behind the connected backend.”</div>
 </section></div>''',
 r'''<!-- ================= SLIDE 06 · TECHNOLOGY STACK ================= -->
-<div class="frame" id="f6"><section class="slide" data-speaker="Alaa Shehata" data-time="1:00">
+<div class="frame" id="f6"><section class="slide" data-speaker="Mahmoud Hewidy" data-time="1:00">
   <div class="pad">
     <div class="kicker">Technology stack</div>
     <h1 class="head" style="font-size:72px">Java is the foundation of the <em>connected backend.</em></h1>
@@ -126,8 +126,8 @@ r'''<!-- ================= SLIDE 06 · TECHNOLOGY STACK ================= -->
     </div>
     <div style="display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px 28px;margin-top:28px;font-size:20px"><b style="color:var(--pine)">WEB</b><b>→ REST API → JAVA BACKEND → POSTGRESQL</b><span style="color:var(--muted)">Android runs independently with Room.</span></div>
   </div>
-  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Alaa Shehata</span><span>Technology</span><span class="num">06 / 20</span></div></div>
-  <div class="notes">TECHNOLOGY — 1:00. “The main backend is built with Java 21 and Spring Boot 3.3.4. Spring Security and JWT handle authentication; Spring Data JPA and Hibernate handle persistence; PostgreSQL stores the backend records, with Flyway managing schema changes. Maven builds the project, JUnit 5 runs the tests, and JaCoCo measures coverage. The web client is React and TypeScript and talks to the backend through the REST API. The Android application is Kotlin and Jetpack Compose, with a standalone local-first Room database. Next, we’ll follow the daily-note experience, then look at the database and the evidence that verifies its behaviour.” TAKEAWAY: Java / Spring Boot is the connected backend core. TRANSITION: “Next, we follow the daily-note experience and the guarantees that keep its history reliable.”</div>
+  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Mahmoud Hewidy</span><span>Technology</span><span class="num">06 / 20</span></div></div>
+  <div class="notes">TECHNOLOGY — 1:00. “The main backend is built with Java 21 and Spring Boot 3.3.4. Spring Security and JWT handle authentication; Spring Data JPA and Hibernate handle persistence; PostgreSQL stores the backend records, with Flyway managing schema changes. Maven builds the project, JUnit 5 runs the tests, and JaCoCo measures coverage. The web client is React and TypeScript and talks to the backend through the REST API. The Android application is Kotlin and Jetpack Compose, with a standalone local-first Room database. Next, we’ll follow the application architecture and testing strategy.” TAKEAWAY: Java / Spring Boot is the connected backend core. TRANSITION: “Next, we follow the application architecture and testing strategy.”</div>
 </section></div>'''
 ]
 
@@ -165,9 +165,9 @@ Companion to rafeek-pitch-deck.html and rafeek-pitch-deck.pptx. Press **N** in t
 | 03 | The problem | Alaa Shehata | 1:00 |
 | 04 | The solution | Alaa Shehata | 1:00 |
 | 05 | Core capabilities | Alaa Shehata | 1:00 |
-| 06 | Technology stack | Alaa Shehata | 1:00 |
+| 06 | Technology stack | Mahmoud Hewidy | 1:00 |
 
-Opening section runtime: **4:00**. Slides 07–19 form the technical continuation; slide 20 is the dedicated closing and Q&A slide.
+Alaa opens on slides 1–5. Mahmoud takes slides 6–8; Ebrahim presents slides 9–10 and returns on slide 15; Mohamed presents slides 11–12 and slide 14; Mahmoud presents slides 17–18. Alaa returns on slides 13, 16, 19 and 20.
 
 ---
 
@@ -213,9 +213,9 @@ Opening section runtime: **4:00**. Slides 07–19 form the technical continuatio
 
 ## Slide 06 — Technology stack
 
-**Speaker:** Alaa Shehata · **Time:** 1:00
+**Speaker:** Mahmoud Hewidy · **Time:** 1:00
 
-“The main backend is built with Java 21 and Spring Boot 3.3.4. Spring Security and JWT handle authentication; Spring Data JPA and Hibernate handle persistence; PostgreSQL stores the backend records, with Flyway managing schema changes. Maven builds the project, JUnit 5 runs the tests, and JaCoCo measures coverage. The web client is React and TypeScript and talks to the backend through the REST API. The Android application is Kotlin and Jetpack Compose, with a standalone local-first Room database. Next, we’ll follow the daily-note experience, then look at the database and the evidence that verifies its behaviour.”
+“The main backend is built with Java 21 and Spring Boot 3.3.4. Spring Security and JWT handle authentication; Spring Data JPA and Hibernate handle persistence; PostgreSQL stores the backend records, with Flyway managing schema changes. Maven builds the project, JUnit 5 runs the tests, and JaCoCo measures coverage. The web client is React and TypeScript and talks to the backend through the REST API. The Android application is Kotlin and Jetpack Compose, with a standalone local-first Room database. Next, we’ll follow the application architecture and testing strategy.”
 
 **Takeaway:** Java / Spring Boot is the connected backend core.
 
@@ -234,7 +234,7 @@ script_head="""# Rafeek — DEPI Four-Speaker Presentation Script
 
 **Software Testing Track · Capstone**
 
-## Opening section — Alaa Shehata (slides 1–6)
+## Opening section — Alaa Shehata (slides 1–5)
 
 ### [SLIDE 1 — cover · 0:30]
 
@@ -266,13 +266,15 @@ The core workflow is supported by six capabilities. Caregivers can capture the m
 
 Deterministic backend rules can surface safety cues for caregiver review; they are not a diagnosis or a substitute for clinical judgement.
 
+## ACT II — MAHMOUD HEWIDY: TECHNOLOGY, ARCHITECTURE AND TESTING (slides 6–8)
+
 ### [SLIDE 6 — technology stack · 1:00]
 
-The main backend is built with Java 21 and Spring Boot 3.3.4. Spring Security and JWT handle authentication; Spring Data JPA and Hibernate handle persistence; PostgreSQL stores the backend records, with Flyway managing schema changes. Maven builds the project, JUnit 5 runs the tests, and JaCoCo measures coverage.
+**MAHMOUD:** “The main backend is built with Java 21 and Spring Boot 3.3.4. Spring Security and JWT handle authentication; Spring Data JPA and Hibernate handle persistence; PostgreSQL stores the backend records, with Flyway managing schema changes. Maven builds the project, JUnit 5 runs the tests, and JaCoCo measures coverage.
 
 The web client is React and TypeScript and talks to the backend through the REST API. The Android application is Kotlin and Jetpack Compose, with a standalone local-first Room database.
 
-Next, we’ll follow the daily-note experience, then look at the database and the evidence that verifies its behaviour.
+Next, we’ll follow the application architecture and testing strategy.
 
 ---
 

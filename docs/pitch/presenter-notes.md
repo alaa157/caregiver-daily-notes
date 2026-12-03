@@ -13,18 +13,18 @@ Companion to rafeek-pitch-deck.html and rafeek-pitch-deck.pptx. Press **N** in t
 | 03 | The problem | Alaa Shehata | 1:00 |
 | 04 | The solution | Alaa Shehata | 1:00 |
 | 05 | Core capabilities | Alaa Shehata | 1:00 |
-| 06 | Technology stack | Alaa Shehata | 1:00 |
-| 07 | Application architecture | Alaa Shehata | 1:00 |
-| 08 | Testing strategy | Alaa Shehata | 1:15 |
-| 09 | Daily-note guarantees | Ebrahim Ahmed | 1:30 |
-| 10 | Safe-save workflow | Ebrahim Ahmed | 2:30 |
+| 06 | Technology stack | Mahmoud Hewidy | 1:00 |
+| 07 | Application architecture | Mahmoud Hewidy | 1:00 |
+| 08 | Testing strategy | Mahmoud Hewidy | 1:15 |
+| 09 | Java class diagram & OOP overview | Ebrahim Ahmed | 1:30 |
+| 10 | End-to-end system workflow | Ebrahim Ahmed | 2:30 |
 | 11 | Database overview | Mohamed Hemdan | 0:45 |
 | 12 | PostgreSQL ERD | Mohamed Hemdan | 1:15 |
 | 13 | Quality results & TDD approach | Alaa Shehata | 1:30 |
 | 14 | JUnit logic live demo | Mohamed Hemdan | 1:45 |
-| 15 | JUnit database integration live demo | Ebrahim Ahmed | 1:45 |
+| 15 | JUnit database integration demo | Ebrahim Ahmed | 1:45 |
 | 16 | API live demo — Postman desktop | Alaa Shehata | 2:15 |
-| 17 | Selenium live demo | Mahmoud Hewidy | 2:00 |
+| 17 | Selenium browser demo | Mahmoud Hewidy | 2:00 |
 | 18 | Defect register & formal PDF report | Mahmoud Hewidy | 2:00 |
 | 19 | Connected web application demo | Alaa Shehata | 4:15 |
 | 20 | Closing | Alaa Shehata | 0:30 |
@@ -32,9 +32,9 @@ Companion to rafeek-pitch-deck.html and rafeek-pitch-deck.pptx. Press **N** in t
 
 The 30-minute allocation includes speaker handoffs and live tool interaction. Keep audience Q&A after the timed presentation unless the event organiser has included it in the same slot.
 
-**Speaker allocation:** Alaa 16:30 · Ebrahim 5:45 · Mohamed 3:45 · Mahmoud 4:00.
+**Speaker allocation:** Alaa 13:15 · Mahmoud 7:15 · Ebrahim 5:45 · Mohamed 3:45.
 
-**Narrative order:** Alaa opens, explains the architecture and testing strategy; Ebrahim explains the user-facing guarantees around daily notes and safe retries; Mohamed explains the database and ERD; Alaa frames the quality evidence and test-first approach; the team demonstrates logic tests, database integration, API testing, browser testing and defect reporting; Alaa finishes with the live web workflow and close.
+**Narrative order:** Alaa opens on slides 1–5; Mahmoud presents technology, architecture and testing strategy on slides 6–8; Ebrahim explains the class diagram, OOP concepts, end-to-end system flow and safe-save behaviour on slides 9–10, then returns for database integration on slide 15; Mohamed explains the database and ERD on slides 11–12 and the JUnit logic demo on slide 14; Alaa returns for quality evidence, Postman, the web application demo and close; Mahmoud presents Selenium and defect reporting on slides 17–18.
 
 ---
 
@@ -82,9 +82,9 @@ The 30-minute allocation includes speaker handoffs and live tool interaction. Ke
 
 ## Slide 06 — Technology stack
 
-**Speaker:** Alaa Shehata · **Time:** 1:00
+**Speaker:** Mahmoud Hewidy · **Time:** 1:00
 
-“The main backend is built with Java 21 and Spring Boot 3.3.4. Spring Security and JWT handle authentication; Spring Data JPA and Hibernate handle persistence; PostgreSQL stores the backend records, with Flyway managing schema changes. Maven builds the project, JUnit 5 runs the tests, and JaCoCo measures coverage. The web client is React and TypeScript and talks to the backend through the REST API. The Android application is Kotlin and Jetpack Compose, with a standalone local-first Room database. Next, we’ll follow the daily-note experience, then look at the database and the evidence that verifies its behaviour.”
+“The main backend is built with Java 21 and Spring Boot 3.3.4. Spring Security and JWT handle authentication; Spring Data JPA and Hibernate handle persistence; PostgreSQL stores the backend records, with Flyway managing schema changes. Maven builds the project, JUnit 5 runs the tests, and JaCoCo measures coverage. The web client is React and TypeScript and talks to the backend through the REST API. The Android application is Kotlin and Jetpack Compose, with a standalone local-first Room database. Next, we’ll follow the application architecture and testing strategy.”
 
 **Takeaway:** Java / Spring Boot is the connected backend core.
 
@@ -94,33 +94,33 @@ The 30-minute allocation includes speaker handoffs and live tool interaction. Ke
 
 ## Slide 07 — Application architecture
 
-**Speaker:** Alaa Shehata · **Time:** 1:00
+**Speaker:** Mahmoud Hewidy · **Time:** 1:00
 
-Explain the connected React / TypeScript → REST API → Java 21 / Spring Boot → PostgreSQL path, including authentication, validation, ownership, business rules and persistence. Explicitly distinguish the standalone Kotlin / Jetpack Compose / Room Android app.
+Explain the connected React / TypeScript → REST API → Java 21 / Spring Boot → PostgreSQL path. The backend authenticates the caregiver, validates the request, enforces recipient ownership and business rules, then reads or writes persistent records. Explicitly distinguish the standalone Kotlin / Jetpack Compose / Room Android app.
 
 ## Slide 08 — Testing strategy
 
-**Speaker:** Alaa Shehata · **Time:** 1:15
+**Speaker:** Mahmoud Hewidy · **Time:** 1:15
 
 Present risk-led testing: cross-caregiver access, duplicate writes, original-note integrity, persistence, deterministic signals and bilingual/responsive browser workflows. Map them to JUnit logic, JUnit integration, Postman API and Selenium browser testing. Hand over to Ebrahim.
 
-## Slide 09 — Daily-note guarantees
+## Slide 09 — Java class diagram and OOP overview
 
 **Speaker:** Ebrahim Ahmed · **Time:** 1:30
 
-Explain the three outcomes caregivers can rely on: the note belongs to the correct caregiver and recipient, retrying after a lost confirmation does not create a duplicate, and a correction appears separately while the original remains visible. Keep the explanation at product-behaviour level; do not open or explain source code.
+Use docs/pitch/assets/backend-class-diagram.png. Explain responsibilities: NoteController receives the REST request; DailyNoteService applies identity, validation, ownership and retry rules; DailyNoteRepository handles persistence; AuditService records an AuditEvent with the successful write. DailyNote is associated with caregiver and care recipient. Explain encapsulation (entity state is controlled), inheritance (DailyNote reuses ObservationColumns), and abstraction (the repository interface hides database details). This is an overview only: do not open the IDE or read source code.
 
-## Slide 10 — Safe-save workflow
+## Slide 10 — End-to-end system workflow
 
 **Speaker:** Ebrahim Ahmed · **Time:** 2:30
 
-Walk through the lost-confirmation scenario: a caregiver submits a daily note, the connection drops before confirmation, the caregiver retries, and the same saved record is returned without creating a duplicate. A later correction appears separately while the original remains intact. Explain the user-visible guarantee, not implementation details.
+Follow one daily note through the connected system: React client → REST API → authentication/controller → DailyNoteService → DailyNoteRepository → PostgreSQL. The service uses the authenticated caregiver identity, validates the request/date, checks recipient ownership, handles matching retries safely, and commits the note and audit event in one transaction. A later correction is a separate append-only history entry; the original remains intact. Android is a separate local-first Kotlin/Room application. Explain responsibilities and user-visible flow, not method bodies or source code.
 
 ## Slide 11 — Database overview
 
 **Speaker:** Mohamed Hemdan · **Time:** 0:45
 
-Explain PostgreSQL, JPA/Hibernate, Flyway, foreign keys, uniqueness and transactions. The full schema contains twelve tables. Frame the explanation around ownership and data integrity.
+Explain PostgreSQL, JPA/Hibernate, Flyway, foreign keys, uniqueness and transactions. The full schema contains twelve tables. Frame the explanation around ownership, consistency and record history.
 
 ## Slide 12 — PostgreSQL ERD
 
@@ -134,7 +134,7 @@ Use docs/pitch/assets/backend-postgresql-erd.png. Explain caregiver → recipien
 
 Report 700/700 backend JUnit tests passed with zero failures/errors. Explain JaCoCo values: 93.2% line, 92.5% instruction, 76.5% branch, 93.8% method and 99.5% class coverage. Postman CI: 95 requests, 95 scripts, 129 assertions and zero failures. Selenium 216 is a historical result from pinned revision 30b01f08…, not current-branch evidence.
 
-Connect the 700 backend tests to the test-first mindset introduced in the DEPI initiative classes. Explain the cycle as expected behaviour → test → implementation/change → regression run. Be precise: 700 is the accumulated backend regression suite, and the live JUnit examples are included in it. Do not claim every historical test was written before implementation.
+Connect the 700 backend tests to the test-first mindset introduced during DEPI training: expected behaviour → test → implementation/change → regression run. Be precise: 700 is the accumulated backend regression suite, and the live JUnit examples are included in it.
 
 ## Slide 14 — JUnit logic live demo
 
@@ -166,13 +166,13 @@ Use Postman desktop Collection Runner, not Newman, for the live demonstration. I
 
 **Speaker:** Mahmoud Hewidy · **Time:** 2:00
 
-The suite contains 27 scenarios across English/Arabic and four viewport widths (1280, 768, 390, 320). Run the documented MT-14 retry scenario in demo mode. The recorded 216 executions were against pinned earlier revision 30b01f08…, not the current branch.
+The suite contains 27 scenarios across English/Arabic and four viewport widths (1280, 768, 390, 320). Run the documented MT-14 retry scenario in demo mode. The recorded 216 executions were against pinned earlier revision 30b01f08…, not the current branch. Show browser behaviour and the test result, not source code.
 
 ## Slide 18 — Defect register and formal PDF
 
 **Speaker:** Mahmoud Hewidy · **Time:** 2:00
 
-Open docs/testing/rafeek-defects-report.pdf. It contains fourteen findings: twelve fixed and verified, two closed with limitations recorded. Show DEF-004 as a historical HTTP 500 on a typed correction when an observation was Not recorded. The fix canonicalised null states and was verified by 18/18 focused controller tests and the 700/700 backend suite. Explain the report structure. Do not stage the old failure or claim the manual checklist has been run.
+Open docs/testing/rafeek-defects-report.pdf. It contains fourteen findings: twelve fixed and verified, two closed with limitations recorded. Show DEF-004 as a historical HTTP 500 on a typed correction when an observation was Not recorded. The fix was verified by 18/18 focused controller tests and the 700/700 backend suite. Do not stage the old failure or claim the manual checklist has been run.
 
 ## Slide 19 — Connected web application demo
 
@@ -189,7 +189,7 @@ Deliver the closing line, thank the supervisor, training partner and teammates, 
 ## Rehearsal checklist
 
 - Rehearse to 30:00, including live tool interaction and handoffs; reserve Q&A separately unless scheduled otherwise.
-- Prepare the JUnit run configurations, Postman desktop, Selenium environment, defects PDF and web session before presenting. Show test results only; do not open or explain source code.
+- Prepare JUnit run configurations, Postman desktop, Selenium environment, defects PDF and web session before presenting. Show test results only; do not open or explain source code.
 - Use synthetic data only; never expose credentials, tokens or provider keys.
 - Do not count logic/integration demos on top of the 700 backend JUnit total.
 - Do not describe coverage as correctness or deterministic cues as clinical validation.

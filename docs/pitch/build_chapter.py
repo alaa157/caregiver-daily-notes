@@ -162,40 +162,56 @@ def add_slides(prs):
         2.62,5.29,9.50,.42,10.3,WHITE,True,PP_ALIGN.CENTER)
     footer(s,8,"Testing approach")
 
-    # 09 — DAILY-NOTE GUARANTEES (audience-facing; no code walkthrough)
+    # 09 — JAVA CLASS DIAGRAM AND OOP OVERVIEW (no IDE/source-code walkthrough)
     s=prs.slides.add_slide(blank); bg(s)
-    header(s,"Daily-note guarantees","A trustworthy note protects three things.",
-           "Focus on what the caregiver can rely on — not the implementation.")
-    guarantees=[
-      ("01","RIGHT OWNER","Each note belongs to the correct caregiver and recipient."),
-      ("02","NO DUPLICATE","A retry after a lost confirmation does not create another note."),
-      ("03","TRACEABLE HISTORY","A correction appears separately while the original stays visible.")
+    header(s,"Java class diagram","The classes behind one daily note.",
+           "A high-level map of responsibilities, relationships and object-oriented design.")
+    image_fit(s,ASSETS/"backend-class-diagram.png",.42,1.92,8.15,4.83)
+    rect(s,8.78,2.02,3.84,4.68,SOFT,SOFT,True)
+    txt(s,"FOLLOW ONE REQUEST",9.02,2.26,3.30,.22,8.8,PINE,True)
+    roles=[
+      ("CONTROLLER","Receives the REST request."),
+      ("SERVICE","Applies identity, validation and ownership rules."),
+      ("REPOSITORY","Reads and saves the note."),
+      ("AUDIT SERVICE","Records the event with the successful change.")
     ]
-    for i,(n,h,b) in enumerate(guarantees):
-        x=.78+i*4.16
-        card(s,x,2.68,3.78,2.55,n,h,b,SOFT if i==1 else WHITE)
-    rect(s,.82,5.72,11.70,.70,DARK,DARK,True)
-    txt(s,"THE PROMISE: the right record, saved once, with a history that stays clear.",
-        1.04,5.91,11.24,.28,10.2,WHITE,True,PP_ALIGN.CENTER)
-    footer(s,9,"Daily-note guarantees")
+    for i,(h,b) in enumerate(roles):
+        yy=2.65+i*.56
+        txt(s,h,9.02,yy,3.25,.18,7.5,CLAY,True)
+        txt(s,b,9.02,yy+.19,3.28,.30,8.0,INK,False,valign=MSO_ANCHOR.TOP)
+    rule(s,9.02,4.98,12.36,4.98,BORDER,.8)
+    txt(s,"THREE OOP IDEAS",9.02,5.10,3.25,.22,8.8,PINE,True)
+    oop=[
+      ("ENCAPSULATION","Entity state stays controlled."),
+      ("INHERITANCE","DailyNote reuses shared observation fields."),
+      ("ABSTRACTION","The repository interface hides database details.")
+    ]
+    for i,(h,b) in enumerate(oop):
+        yy=5.39+i*.38
+        txt(s,h,9.02,yy,1.23,.18,7.1,CLAY,True)
+        txt(s,b,10.28,yy,2.08,.27,7.35,INK,False,valign=MSO_ANCHOR.TOP)
+    footer(s,9,"Java class diagram")
 
-    # 10 — SAFE SAVE WORKFLOW (user-facing scenario; no source-code walkthrough)
+    # 10 — END-TO-END DAILY NOTE FLOW (conceptual overview; no code display)
     s=prs.slides.add_slide(blank); bg(s,SOFT)
-    header(s,"Reliable save workflow","What happens when the confirmation is lost?",
-           "A caregiver can retry without creating a second daily note.")
-    steps=[
-      ("01","WRITE","The caregiver submits a daily observation."),
-      ("02","NO CONFIRMATION","The connection drops before the result appears."),
-      ("03","RETRY","The caregiver repeats the same save action."),
-      ("04","SAME RECORD","The saved note is returned; no duplicate is created.")
+    header(s,"How the system protects a daily note","From caregiver action to a reliable record.",
+           "The full path connects the web client, backend responsibilities, database and audit history.")
+    stages=[
+      ("01","WEB REQUEST","React sends the caregiver's note through the REST API."),
+      ("02","IDENTITY","The signed-in caregiver is established by authentication."),
+      ("03","VALIDATION & OWNERSHIP","The request and recipient relationship are checked."),
+      ("04","SAVE & AUDIT","The note and its audit event are committed together."),
+      ("05","SAFE RETRY","A matching retry returns the saved result, not a duplicate."),
+      ("06","TRACEABLE CORRECTION","A later correction is separate; the original remains intact.")
     ]
-    for i,(n,h,b) in enumerate(steps):
-        x=.70+i*3.15
-        card(s,x,2.72,2.82,2.24,n,h,b,WHITE if i in (0,3) else SOFT)
-    rect(s,.82,5.62,11.70,.72,DARK,DARK,True)
-    txt(s,"LATER CORRECTION: shown separately in history; the original note remains intact.",
-        1.03,5.83,11.26,.28,10.0,WHITE,True,PP_ALIGN.CENTER)
-    footer(s,10,"Safe-save workflow")
+    for i,(n,h,b) in enumerate(stages):
+        col=i%3; row=i//3
+        x=.72+col*4.14; y=2.26+row*1.60
+        card(s,x,y,3.78,1.34,n,h,b,WHITE if i in (0,3,5) else PALE)
+    rect(s,.82,5.76,11.70,.58,DARK,DARK,True)
+    txt(s,"WEB: React → REST API → Java / Spring Boot → PostgreSQL  ·  ANDROID: standalone Kotlin / Room app",
+        1.02,5.91,11.28,.24,9.0,WHITE,True,PP_ALIGN.CENTER)
+    footer(s,10,"System workflow")
 
     # 11 — DATABASE OVERVIEW
     s=prs.slides.add_slide(blank); bg(s)
@@ -304,7 +320,7 @@ def add_slides(prs):
       "Run the collection in Postman's Collection Runner — in the desktop UI.",
       "Open Postman, select the Rafeek API collection, set the local base URL, then run the folders in order.",
       "Requests, HTTP status codes, test-script checks and assertions; include authentication and caregiver-isolation cases.",
-      "Mohamed Hemdan","Postman API")
+      "Alaa Shehata","Postman API")
 
     # 17 — SELENIUM LIVE
     s=prs.slides.add_slide(blank)
@@ -340,6 +356,7 @@ def add_slides(prs):
         txt(s,b,x+.20,5.42,3.40,.40,8.5,MUTED,False,valign=MSO_ANCHOR.TOP)
     txt(s,"Formal PDF: docs/testing/rafeek-defects-report.pdf  ·  Register: docs/pitch/assets/defect-register.csv",
         .70,6.16,11.95,.22,8.0,PINE,True,PP_ALIGN.CENTER)
+    txt(s,"Presenter: Mahmoud Hewidy",9.0,6.66,3.4,.20,8.5,MUTED,True,PP_ALIGN.RIGHT)
     footer(s,18,"Defect report")
 
     # 19 — LIVE WEB DEMO

@@ -15,18 +15,21 @@
 
 The repository contains a **20-slide DEPI Software Testing capstone presentation** for Rafeek (رفيق). The presentation now has a **30-minute, four-speaker run of show** that includes the live testing demonstrations and connected web application demo.
 
-The current working branch for this revision is `docs/script-v2`. It contains the 30-minute script and the follow-up that replaces the Java class diagram / IDE walkthrough with caregiver-facing daily-note guarantees and safe-save behaviour. Do not reset, force-push, merge or open a PR without the user's direction.
+The current working branch for this revision is `docs/script-v2`. Slide 9 restores the Java class diagram and OOP overview, slide 10 gives the end-to-end system workflow, and the IDE/source-code walkthrough is removed. Final speaker split: Alaa 1–5, 13, 16, 19–20; Mahmoud 6–8, 17–18; Ebrahim 9–10, 15; Mohamed 11–12, 14.
 
 ### Current presentation flow
 
-- **Slides 1–8 — Alaa:** opening, team and GitHub collaboration, product problem/solution, capabilities, stack, architecture and testing strategy.
-- **Slides 9–10 — Ebrahim:** caregiver-facing daily-note guarantees and a safe-save / lost-confirmation scenario; no code walkthrough.
-- **Slides 11–12 — Mohamed Hemdan:** database overview and PostgreSQL ERD.
-- **Slide 13 — Alaa:** quality evidence and the test-first/TDD approach introduced during DEPI training sessions.
-- **Slides 14–18 — live evidence:** Hemdan runs JUnit logic; Ebrahim runs the database integration test; Alaa runs Postman desktop Collection Runner; Mahmoud runs Selenium and presents the formal defects PDF.
+- **Slides 1–5 — Alaa:** opening, team and GitHub collaboration, problem/solution and core capabilities.
+- **Slides 6–8 — Mahmoud Hewidy:** technology stack, connected application architecture and risk-led testing strategy.
+- **Slides 9–10 — Ebrahim Ahmed:** Java class diagram and OOP overview, followed by the complete daily-note system workflow. Explain controller/service/repository/audit responsibilities, encapsulation, inheritance and abstraction. No IDE or source-code walkthrough.
+- **Slides 11–12 — Mohamed Hemdan:** PostgreSQL database overview and ERD.
+- **Slide 13 — Alaa:** quality evidence and the test-first/TDD approach.
+- **Slides 14–15 — Mohamed / Ebrahim:** JUnit logic demo, then database integration demo.
+- **Slide 16 — Alaa:** Postman desktop Collection Runner.
+- **Slides 17–18 — Mahmoud:** Selenium browser demo and formal defects PDF walkthrough.
 - **Slides 19–20 — Alaa:** connected web application demo and close.
 
-The browser presentation and the source build/update scripts have been reordered to match this sequence. Slide 13's browser version now shows the latest Postman CI result, and slide 18 directs the presenter to the formal defects PDF rather than a manual-retest demonstration.
+The speaker split and slide timing are identical across the HTML deck, PowerPoint, presenter notes and English/Egyptian Arabic scripts. Total time remains 30:00.
 
 ### Important build/export state
 
@@ -39,7 +42,7 @@ The **HTML presentation, English and Egyptian Arabic scripts, and presenter note
 - Current follow-up: `docs/script-v2`; no PR created for this revision yet.
 
 Useful links:
-- [Current code-free presentation revision](https://github.com/alaa157/caregiver-daily-notes/tree/docs/script-v2)
+- [Current class-diagram and system-overview presentation revision](https://github.com/alaa157/caregiver-daily-notes/tree/docs/script-v2)
 - [Merged PR #1128 — presentation opening](https://github.com/alaa157/caregiver-daily-notes/pull/1128)
 - [Merged PR #1131 — dedicated closing slide](https://github.com/alaa157/caregiver-daily-notes/pull/1131)
 - [Main branch](https://github.com/alaa157/caregiver-daily-notes/tree/main)
@@ -182,7 +185,7 @@ The planned **30:00** includes speaker handoffs and live tool interaction. Q&A s
 | 7 | Application architecture | Alaa Shehata | 1:00 | Connected web path versus separate local-first Android app |
 | 8 | Testing strategy | Alaa Shehata | 1:15 | Risk-led testing across JUnit, Postman and Selenium |
 | 9 | Daily-note guarantees | Ebrahim Ahmed | 1:30 | Correct ownership, no duplicate saves and traceable history |
-| 10 | Safe-save workflow | Ebrahim Ahmed | 2:30 | Lost confirmation, safe retry, one saved note and separate correction |
+| 10 | End-to-end system workflow | Ebrahim Ahmed | 2:30 | Lost confirmation, safe retry, one saved note and separate correction |
 | 11 | Database overview | Mohamed Hemdan | 0:45 | PostgreSQL, JPA/Hibernate, Flyway and integrity |
 | 12 | PostgreSQL ERD | Mohamed Hemdan | 1:15 | Nine core tables and important ownership/history relationships |
 | 13 | Quality results & TDD approach | Alaa Shehata | 1:30 | 700 backend tests, coverage and the test-first approach |
@@ -194,11 +197,11 @@ The planned **30:00** includes speaker handoffs and live tool interaction. Q&A s
 | 19 | Connected web application demo | Alaa Shehata | 4:15 | Show note creation, history and separately traceable correction |
 | 20 | Closing | Alaa Shehata | 0:30 | Deliver the product close and invite questions |
 
-**Speaker allocation:** Alaa 16:30 · Ebrahim 5:45 · Mohamed Hemdan 3:45 · Mahmoud Hewidy 4:00.
+**Speaker allocation:** Alaa 13:15 · Mahmoud Hewidy 7:15 · Ebrahim Ahmed 5:45 · Mohamed Hemdan 3:45.
 
 ## 6. Slide content and presenter handoffs
 
-### Slides 1–6 — Alaa: opening and project framing
+### Slides 1–5 — Alaa: opening and project framing
 
 **1. Cover & introduction**
 Introduce Rafeek (رفيق) as a bilingual daily-care documentation and continuity platform.
@@ -224,21 +227,24 @@ Daily observations, Arabic and English, recipient history, traceable corrections
 **6. Technology stack**
 Java 21 / Spring Boot backend, Spring Security / JWT, JPA/Hibernate, PostgreSQL, Flyway, Maven, JUnit and JaCoCo. React/TypeScript is the connected web client. Kotlin/Jetpack Compose with Room is the separate local-first Android app.
 
-### Slides 7–8 — Alaa: architecture and testing strategy
+### Slides 6–8 — Mahmoud Hewidy: technology, architecture and testing strategy
+
+**6. Technology stack**
+Explain Java/Spring Boot, Spring Security/JWT, JPA/Hibernate, PostgreSQL/Flyway, Maven/JUnit/JaCoCo, React/TypeScript and the standalone Kotlin/Room Android app.
 
 **7. Application architecture**
 Show React → REST API → Spring Boot → PostgreSQL. Android remains separate and local-first; do not depict it as a second connected client to the Spring backend.
 
 **8. Testing strategy**
-Alaa explains the risks that drove test selection: cross-caregiver access, duplicate writes, silent edits, persistence failures, deterministic signal behaviour and bilingual/responsive browser workflows. Map the risks to JUnit logic, JUnit integration, Postman API and Selenium browser tests. Hand over to Ebrahim.
+Mahmoud explains the risks that drove test selection: cross-caregiver access, duplicate writes, silent edits, persistence failures, deterministic signal behaviour and bilingual/responsive browser workflows. Map the risks to JUnit logic, JUnit integration, Postman API and Selenium browser tests. Hand over to Ebrahim.
 
-### Slides 9–10 — Ebrahim: daily-note experience and guarantees
+### Slides 9–10 — Ebrahim Ahmed: class diagram, OOP and end-to-end system
 
-**9. Daily-note guarantees**
-Ebrahim explains three user-visible promises: a note belongs to the correct caregiver and recipient; a retry after a lost confirmation does not create a duplicate; and a correction appears separately while the original remains visible. Keep the explanation focused on product behaviour, not internal design.
+**9. Java class diagram and OOP overview**
+Use docs/pitch/assets/backend-class-diagram.png. Explain NoteController → DailyNoteService → DailyNoteRepository, plus AuditService/AuditEvent. Describe Caregiver, CareRecipient and DailyNote ownership relationships. Explain encapsulation (controlled entity state), inheritance (DailyNote reuses ObservationColumns) and abstraction (repository interface hides persistence details). This is a conceptual diagram overview; no IDE or source-code walkthrough.
 
-**10. Safe-save workflow**
-Walk through the caregiver scenario: the user submits a daily note, the connection drops before confirmation, and the user retries. The same saved record is returned without creating a second copy. A later correction is shown separately while the original remains intact. Do not open the IDE or explain implementation/source code.
+**10. End-to-end system workflow**
+Follow React → REST API → authentication/controller → DailyNoteService → DailyNoteRepository → PostgreSQL. Explain identity, validation, recipient ownership, transactional note+audit persistence, safe retry and separate traceable corrections. Android remains a standalone local-first Kotlin/Room app.
 
 ### Slides 11–12 — Mohamed Hemdan: database and ERD
 
@@ -326,7 +332,7 @@ Return to the dedicated closing slide. Deliver: “Care should never get lost in
 - Class diagram: docs/pitch/assets/backend-class-diagram.puml, .svg, .png
 - PostgreSQL ERD: docs/pitch/assets/backend-postgresql-erd.puml, .svg, .png
 
-The PostgreSQL ERD remains part of the presentation. The Java class diagram is retained as an engineering reference only and is not shown or explained in the talk. Do not introduce AI components or AI tables into the ERD.
+The PostgreSQL ERD remains part of the presentation. The Java class diagram is shown and explained at overview level on slide 9; no IDE/source-code walkthrough is included. Do not introduce AI components or AI tables into the ERD.
 
 ### Defect documentation
 
@@ -454,7 +460,7 @@ Use pdfinfo to verify both PDFs have 20 pages. Inspect the actual rendered pages
 ### Completed in this branch
 
 - The speaking script and presenter notes have been rewritten for a 30:00 run of show and the requested four-speaker sequence.
-- The browser deck follows the 20-slide sequence: slides 1–8 Alaa, slides 9–10 Ebrahim's caregiver-facing daily-note guarantees / safe-save workflow, slides 11–12 Mohamed's database section, slide 13 quality results, slides 14–18 live testing/defect evidence, slide 19 web demo, slide 20 close.
+- The browser deck follows the 20-slide sequence: Alaa 1–5, 13, 16, 19–20; Mahmoud 6–8, 17–18; Ebrahim 9–10, 15; Mohamed 11–12, 14.
 - The browser deck and HTML update source carry the new speaker assignments and slide timings.
 - Slide 13 browser/source evidence now shows 95/95 Postman requests and 129 assertions.
 - Slide 18 browser/source wording points to docs/testing/rafeek-defects-report.pdf and no longer presents a manual retest.
@@ -489,12 +495,12 @@ The browser deck includes a slide counter, progress indicator, presenter/speaker
 
 ### Timing
 
-The new planned presentation runtime is **30:00**, including live demos and speaker handoffs. Q&A follows the 30-minute slot unless the organiser explicitly includes it. Per-speaker allocation: Alaa 16:30, Ebrahim 5:45, Mohamed Hemdan 3:45, Mahmoud Hewidy 4:00.
+The new planned presentation runtime is **30:00**, including live demos and speaker handoffs. Q&A follows the 30-minute slot unless the organiser explicitly includes it. Per-speaker allocation: Alaa 13:15, Mahmoud Hewidy 7:15, Ebrahim Ahmed 5:45, Mohamed Hemdan 3:45.
 
 ### Rehearsal checklist
 
 - [ ] Start with git status --short --branch; do not overwrite uncommitted user changes.
-- [ ] If slide content changes again, rebuild the PowerPoint using build_chapter.py; confirm slides 9–10 remain behavior-focused and no code walkthrough returns.
+- [ ] If slide content changes again, rebuild the PowerPoint using build_chapter.py; keep the Java class diagram/OOP overview on slide 9 and the whole-system flow on slide 10, with no IDE/source-code walkthrough.
 - [ ] Run update_chapter_html.py and update_chapter_docs.py; keep the generated outputs aligned with the sources.
 - [ ] Verify slide 13 shows 700/700 JUnit and 95/95 Postman with 129 assertions; dates remain in presenter notes, not on the slide.
 - [ ] Review slide 18 and confirm it points to docs/testing/rafeek-defects-report.pdf; do not claim a manual retest was executed.
@@ -521,8 +527,8 @@ The new planned presentation runtime is **30:00**, including live demos and spea
 - Do not claim that JaCoCo percentages and the 700 JUnit count came from the same execution snapshot.
 - Do not add logic and integration test counts to 700; they are represented within the overall backend suite.
 - Do not describe deterministic safety signals as diagnosis or clinically validated thresholds.
-- The Java class diagram is not part of the presentation; keep it as a non-presented engineering reference. Keep AI components out of the PostgreSQL ERD.
+- The Java class diagram is part of slide 9 and must remain in the presentation. Explain its class responsibilities and OOP concepts at overview level; do not turn it into an IDE/source-code walkthrough. Keep AI components out of the PostgreSQL ERD.
 - The official group code ONL5_SWD6_S2 is already in the build scripts, deck, HTML, PDFs and spoken notes. Keep it that way on rebuild.
 - Do not invent customers, adoption, market size, revenue, clinical outcomes or performance claims.
 
-**Presentation principle:** slides communicate user-facing behaviour and testing evidence; speakers explain the risks, expected outcomes and what each result proves — not source-code internals. Keep every claim traceable to a source, every demo reproducible and every record synthetic.
+**Presentation principle:** explain the complete system, architecture, class responsibilities, OOP concepts and test evidence at presentation level. Do not display or walk through source code in an IDE. Keep every claim traceable, every demo reproducible and every record synthetic.
