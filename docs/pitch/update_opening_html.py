@@ -81,7 +81,7 @@ r'''<!-- ================= SLIDE 04 · SOLUTION ================= -->
   <div class="notes">SOLUTION — 0:45. “Rafeek is built around one repeatable cycle. A caregiver records observations in structured fields and their own words. The original record is preserved, while corrections are appended and remain traceable. The caregiver can then retrieve a recipient’s history by date and review the changes. The goal is a clearer record for the next handover, while keeping the caregiver in control.” TAKEAWAY: One record, with a history that can be reviewed. TRANSITION: “Here are the main capabilities that make that possible.”</div>
 </section></div>''',
 r'''<!-- ================= SLIDE 05 · CAPABILITIES ================= -->
-<div class="frame" id="f5"><section class="slide soft" data-speaker="Alaa Shehata" data-time="0:45">
+<div class="frame" id="f5"><section class="slide soft" data-speaker="Alaa Shehata" data-time="1:00">
   <div class="pad">
     <div class="kicker">What the system offers</div>
     <h1 class="head" style="font-size:72px">A caregiver workspace built <em>around the daily record.</em></h1>
@@ -97,10 +97,10 @@ r'''<!-- ================= SLIDE 05 · CAPABILITIES ================= -->
     <p style="font-size:17px;color:var(--muted);margin-top:24px">Synthetic data only · care-support documentation · caregivers remain responsible for review and decisions.</p>
   </div>
   <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Alaa Shehata</span><span>Capabilities</span><span class="num">05 / 20</span></div></div>
-  <div class="notes">CAPABILITIES — 0:45. “The core workflow is supported by six capabilities. Caregivers can capture the main daily observations, record in Arabic or English, and search a recipient-specific timeline. The original record is retained when corrections are added. Medication tracking is recorded as medication and intake events. Deterministic backend rules can surface safety cues for caregiver review; they are not a diagnosis or a substitute for clinical judgement.” TAKEAWAY: Rafeek connects capture, history and review. TRANSITION: “Now let’s look at the technology behind the connected backend.”</div>
+  <div class="notes">CAPABILITIES — 1:00. “The core workflow is supported by six capabilities. Caregivers can capture the main daily observations, record in Arabic or English, and search a recipient-specific timeline. The original record is retained when corrections are added. Medication tracking is recorded as medication and intake events. Deterministic backend rules can surface safety cues for caregiver review; they are not a diagnosis or a substitute for clinical judgement.” TAKEAWAY: Rafeek connects capture, history and review. TRANSITION: “Now let’s look at the technology behind the connected backend.”</div>
 </section></div>''',
 r'''<!-- ================= SLIDE 06 · TECHNOLOGY STACK ================= -->
-<div class="frame" id="f6"><section class="slide" data-speaker="Alaa Shehata" data-time="0:45">
+<div class="frame" id="f6"><section class="slide" data-speaker="Alaa Shehata" data-time="1:00">
   <div class="pad">
     <div class="kicker">Technology stack</div>
     <h1 class="head" style="font-size:72px">Java is the foundation of the <em>connected backend.</em></h1>
