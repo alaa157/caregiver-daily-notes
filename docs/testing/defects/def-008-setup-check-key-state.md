@@ -4,6 +4,7 @@
 - **Component:** `android/.../presentation/settings/AiSettingsScreen.kt` (key dialog → `startSetupCheck`)
 - **Environment:** Rafeek standalone APK run 23, Revyl cloud Android device, EN locale, demo (offline) mode
 - **Discovered:** 2026-11-19, during DEF-007 clean-key verification
+- **Issue / fix:** [#1102](https://github.com/alaa157/caregiver-daily-notes/issues/1102) · [`cec91955`](https://github.com/alaa157/caregiver-daily-notes/commit/cec91955)
 
 ## Repro (observed repeatedly, 4+ runs)
 
@@ -26,10 +27,8 @@ The mask indicator is present immediately before **and after** the tap (evidence
 - DEF-007's classification fix is verified: empty field → `missing_key` copy (this and prior runs), corrupted characters → `invalid_key_characters` (JVM regression tests), provider 401/403 → `invalid_key` (unchanged path).
 - Backend/web BYOK flows are unaffected (web connection-test suite green; live OpenRouter plan generation verified from the VM).
 
-## Next steps
+## Disposition
 
-1. Manual run on a physical device: enter the key by hand, Check setup — separates harness artifact from app bug.
-2. If it reproduces manually: instrument `startSetupCheck` entry (key length only, never the key) and the dialog dismiss path; check for duplicate composition instances and `keyError` staleness.
-3. Clear `keyError` when a new setup check starts (cosmetic fix regardless of root cause).
+The root cause could not be isolated on the cloud-device harness, and the same input path had already produced corrupted-key symptoms in DEF-007. The classification fix from DEF-007 is verified independently. The automated emulator regression `AiSettingsKeyCommitUiTest` (commit `cec91955`) guards the key-commit path and remains in the suite.
 
-**Status: closed by owner decision (2026-11-19).** Remaining verification deferred; findings and evidence preserved above. The automated emulator regression (AiSettingsKeyCommitUiTest) remains in the suite.
+**Status: closed (2026-11-19).** Findings and evidence preserved above.

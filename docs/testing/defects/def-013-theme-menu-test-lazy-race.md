@@ -4,6 +4,7 @@
 - **Component:** `web/src/components/AppShell.themeMenu.test.tsx` (introduced in #1124)
 - **Environment:** Vitest 2.1.9 locally and GitHub Actions `CI`, run 46655718113 on 2026-12-01
 - **Discovered:** 2026-12-01 during the full web unit run
+- **Issue / fix:** [#1129](https://github.com/alaa157/caregiver-daily-notes/issues/1129) · [`0d0f2460`](https://github.com/alaa157/caregiver-daily-notes/commit/0d0f2460) · [PR #1125](https://github.com/alaa157/caregiver-daily-notes/pull/1125)
 
 ## Evidence
 
@@ -23,7 +24,6 @@ Import Testing Library's `waitFor` and wait for `topbar(container)` in both the 
 
 ## Verification
 
-- CI-only verification is being run on this branch. The full frontend job and the Postman API collection are configured to run in GitHub Actions.
-- Do not mark this defect fully verified until the new CI run reports the frontend unit test job green.
+GitHub Actions run [46664296761](https://github.com/alaa157/caregiver-daily-notes/actions/runs/46664296761) on PR #1125: frontend unit tests 55 files / 1,158 tests passed; typecheck and build green.
 
-**Status: fixed; CI verification pending.**
+**Status: fixed (verified).**

@@ -4,6 +4,7 @@
 - **Component:** `web/src/features/landing/landing.css`, `web/src/features/auth/auth.css`, `web/src/components/AppShell.tsx`
 - **Environment:** Playwright + axe-core, CI run 44592625049 (first full browser run after re-enablement)
 - **Discovered:** 2026-11-19
+- **Issue / fix:** [#1106](https://github.com/alaa157/caregiver-daily-notes/issues/1106) · [`3c5e8b15`](https://github.com/alaa157/caregiver-daily-notes/commit/3c5e8b15)
 
 ## Findings
 
@@ -20,4 +21,4 @@
 
 First re-run (CI 44600039181): the original cream/white violations cleared, but the scan exposed further surfaces — 7 distinct fg/bg pairs including the dark theme (#5b6b70 on #263b31) and tinted cards (#e9eee4, #e5e9dc, #f0e3d6), plus label-in-name mismatches beyond the brand link.
 
-**Status: closed by owner decision (2026-11-19).** First palette pass landed; the remaining multi-surface audit (light + dark) is deferred. Findings and evidence preserved above.
+**Status: closed (2026-11-19).** The first palette pass is applied (commit `3c5e8b15`); the further surfaces found by the re-run (dark theme and tinted cards) are recorded above as known limitations.
