@@ -46,8 +46,6 @@ We’ll focus on Java in the next section because it connects the application lo
 
 ## ACT II — ALAA SHEHATA / EBRAHIM AHMED (slides 7–11)
 
-## ACT II — ALAA SHEHATA / EBRAHIM AHMED (slides 7–11)
-
 ### [SLIDE 7 — application architecture · 0:35]
 
 “This is the path we will follow in the live demo: the React web client sends a request through the REST API. The Java Spring Boot backend authenticates the caregiver, validates the request, applies ownership and business rules, then reads or writes PostgreSQL.
@@ -90,7 +88,7 @@ JUnit logic tests verify deterministic rules. JUnit integration tests boot the S
 
 ### [SLIDE 13 — Quality results · 0:50]
 
-**MOHAMED:** “This is the backend coverage report from the latest run: 93.2 percent of lines, 92.5 percent of instructions, 76.5 percent of branches, 93.8 percent of methods and 99.5 percent of classes. Separately, the backend JUnit suite recorded 700 tests executed and 700 passed on 2 December. These are different evidence snapshots, so keep their dates in the presenter notes rather than implying they came from one run. Coverage measures exercised code; it isn't proof that every behaviour is correct.” The exact snapshot dates are in the presenter notes, not on the slide.
+**MOHAMED:** “These panels show separate pieces of evidence, not one combined score. The backend run passed all 700 tests, with zero failures or errors. The JaCoCo report records 93.2 percent line coverage and 92.5 percent instruction coverage; it also shows 76.5 percent branch, 93.8 percent method and 99.5 percent class coverage. The Postman figures on this slide come from the earlier 2 December snapshot: 92 requests and 124 assertions. The updated collection passed the dedicated 3 December CI Postman job: 95 requests, 95 test scripts and 129 assertions, with zero failures. Coverage tells us how much code was exercised; it does not prove that every behaviour is correct.”
 
 ### [SLIDE 14 — JUnit logic live demo · 0:45]
 
@@ -114,7 +112,7 @@ Explain that the test boots the JPA repository slice, applies Flyway migrations 
 
 “Now we'll test the API in a way a tester can inspect interactively. Open Postman, import the Rafeek collection, set the base URL to the local backend, then use Collection Runner. Keep the folders in order because later requests reuse tokens and resource IDs. Show authentication, recipients, daily notes and security. A request can pass by receiving the expected 401, 404, 409 or validation response. The caregiver-isolation test is especially important: another caregiver's record must not be exposed.”
 
-**For the live segment, use Postman Collection Runner in the desktop UI.** The recorded 2 December CI snapshot was 92 requests, 92 test scripts, 124 assertions and zero failures; label it as a historical CI result, not as the outcome of the live run. Use a disposable database and synthetic data. The BYOK folder is fail-closed without a provider key; do not configure a paid provider key.
+**For the live segment, use Postman Collection Runner in the desktop UI.** The figures visible on slide 13 are the earlier 2 December snapshot: 92 requests and 124 assertions. The expanded collection passed the dedicated 3 December CI Postman job: 95 requests, 95 test scripts and 129 assertions, with zero failures. This is CI evidence, not the live Collection Runner result; report the result actually produced during the presentation. Use a disposable database and synthetic data. The BYOK folder fails closed without a provider key; do not configure a paid provider key.
 
 ### [SLIDE 17 — Selenium live demo · 1:00]
 
