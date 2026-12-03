@@ -20,15 +20,16 @@ run_block = """## Run of show
 | 10 | Database overview | Ebrahim Ahmed | 0:35 |
 | 11 | PostgreSQL ERD | Ebrahim Ahmed | 0:40 |
 | 12 | Testing approach | Mohamed Hemdan | 0:50 |
-| 13 | JaCoCo results | Mohamed Hemdan | 0:40 |
+| 13 | Quality results | Mohamed Hemdan | 0:50 |
 | 14 | JUnit logic live demo | Mohamed Hemdan | 0:45 |
 | 15 | JUnit integration live demo | Ebrahim Ahmed | 0:45 |
 | 16 | API live demo — Postman | Mohamed Hemdan | 1:00 |
 | 17 | Selenium live demo | Mahmoud Hewidy | 1:00 |
 | 18 | Defect register + manual retest | Mohamed Hemdan | 1:15 |
-| 19 | Web application demo + close | Mahmoud / Alaa | 2:00 |
+| 19 | Web application demo | Mahmoud Hewidy | 2:00 |
+| 20 | Closing statement + Q&A | Alaa Shehata | 0:20 |
 
-Opening runtime: **4:00**. Continuation runtime: **11:40**. Planned deck runtime: **15:40**, excluding live setup delays and Q&A. Slides 14–17 are deliberate exits from the deck to the relevant tools; slide 18 is the report/manual-retest segment; slide 19 is the final web workflow.
+Opening runtime: **4:00**. Continuation runtime: **12:10**. Planned deck runtime: **16:10**, excluding live setup delays and Q&A. Slides 14–17 are deliberate exits from the deck to the relevant tools; slide 18 is the report/manual-retest segment; slide 19 is the final web workflow and slide 20 is the dedicated close.
 """
 
 notes_tail = r"""
@@ -180,9 +181,9 @@ If it passes, mark the manual test PASS. If it fails, capture the exact expected
 
 **Takeaway:** A useful report makes a finding reproducible, fixable and retestable.
 
-## Slide 19 — Web application demo and close
+## Slide 19 — Web application demo
 
-**Speaker:** Mahmoud Hewidy · Alaa Shehata closes · **Time:** 2:00
+**Speaker:** Mahmoud Hewidy · **Time:** 2:00
 
 Use the connected web app, not the standalone Android app, so the audience sees the React → REST → Spring Boot → PostgreSQL path.
 
@@ -196,9 +197,16 @@ Use synthetic data only:
 
 Avoid external AI-provider calls during the demo. Keep the prepared account and recipient ready before the presentation.
 
-**Close — Alaa:** “Rafeek is designed to make daily observations easier to capture, preserve and hand over. Care, recorded. Continuity, protected. Thank you — we're happy to take your questions.”
 
 ---
+
+## Slide 20 — Closing statement and Q&A
+
+**Speaker:** Alaa Shehata · **Time:** 0:20
+
+Return to the deck after the web application demo. Do not leave slide 19 on screen as the ending; advance to this dedicated closing slide.
+
+**Close — Alaa:** “Care should never get lost in the handover. Rafeek keeps daily observations clear, corrections traceable, and care teams connected through a shared record. Thank you — we're happy to take your questions.” Pause, make eye contact, and invite questions.
 
 ## Delivery reminders
 
@@ -307,9 +315,9 @@ Important: DEF-004 was discovered by backend testing, not by manual exploratory 
 
 ---
 
-## ACT IV — MAHMOUD HEWIDY / ALAA SHEHATA (slide 19)
+## ACT IV — MAHMOUD HEWIDY (slide 19)
 
-### [SLIDE 19 — live web application demo and close · 2:00]
+### [SLIDE 19 — live web application demo · 2:00]
 
 **MAHMOUD — LEAVE THE DECK.**
 
@@ -325,7 +333,17 @@ Use only prepared synthetic data:
 
 Avoid external AI-provider calls during the demo.
 
-**ALAA — CLOSE:** “Rafeek is designed to make daily observations easier to capture, preserve and hand over. Care, recorded. Continuity, protected. Thank you — we're happy to take your questions.”
+
+
+---
+
+## ACT V — ALAA SHEHATA (slide 20)
+
+### [SLIDE 20 — dedicated closing · 0:20]
+
+**ALAA:** “Care should never get lost in the handover. Rafeek keeps daily observations clear, corrections traceable, and care teams connected through a shared record. Thank you — we're happy to take your questions.”
+
+Pause after the final sentence. Look up, invite questions, and leave the closing slide on screen. Do not return to the workflow slide.
 
 ---
 
@@ -335,11 +353,12 @@ Avoid external AI-provider calls during the demo.
 |---|---:|
 | Opening · slides 1–6 | 4:00 |
 | Architecture, code, database · slides 7–11 | 3:25 |
-| Testing strategy + JaCoCo · slides 12–13 | 1:30 |
+| Testing strategy + quality results · slides 12–13 | 1:40 |
 | Four live testing demos · slides 14–17 | 3:30 |
 | Defect report + manual retest · slide 18 | 1:15 |
-| Web application demo + close · slide 19 | 2:00 |
-| **Planned total** | **15:40** |
+| Web application demo · slide 19 | 2:00 |
+| Closing statement + Q&A · slide 20 | 0:20 |
+| **Planned total** | **16:10** |
 
 - Keep the live tests preconfigured and the required terminals/windows open before presenting.
 - The API demo is Postman Collection Runner in the desktop UI. Use the Postman desktop app for this segment.
@@ -354,7 +373,7 @@ def main():
     notes_path = PITCH / "presenter-notes.md"
     notes = notes_path.read_text(encoding="utf-8")
     notes = re.sub(r"\*\*DEPI Software Testing Track · Capstone 2026 · .*?\*\*",
-                   "**DEPI Software Testing Track · Capstone 2026 · 19 slides**",
+                   "**DEPI Software Testing Track · Capstone 2026 · 20 slides**",
                    notes, count=1)
     notes = re.sub(r"## Run of show\n.*?\n---\n\n## Slide 01",
                    run_block + "\n---\n\n## Slide 01",
@@ -370,7 +389,7 @@ def main():
     if start < 0:
         raise RuntimeError("Could not find Slide 7 in speaking-script.md")
     script_path.write_text(script[:start] + script_tail.lstrip(), encoding="utf-8")
-    print("Updated presenter notes and speaking script for slides 1–19.")
+    print("Updated presenter notes and speaking script for slides 1–20.")
 
 if __name__ == "__main__":
     main()

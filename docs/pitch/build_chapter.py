@@ -74,7 +74,7 @@ def footer(slide,page,section,dark=False):
     logo = ASSETS/("logo-white.png" if dark else "logo-horizontal-en.png")
     slide.shapes.add_picture(str(logo), Inches(.67), Inches(7.02), width=Inches(1.34))
     txt(slide,section.upper(),9.25,7.04,2.55,.20,8,label_color,True,PP_ALIGN.RIGHT)
-    txt(slide,f"{page:02d} / 19",12.05,7.04,.62,.20,8.3,number_color,True,PP_ALIGN.RIGHT)
+    txt(slide,f"{page:02d} / 20",12.05,7.04,.62,.20,8.3,number_color,True,PP_ALIGN.RIGHT)
 
 def image_fit(slide,path,x,y,w,h):
     path=Path(path)
@@ -362,9 +362,35 @@ def add_slides(prs):
     txt(s,"THE PROOF",1.10,5.29,1.24,.22,8.5,PINE,True)
     txt(s,"The original note remains intact. The correction is separate, visible and traceable.",
         2.50,5.20,9.70,.38,11.4,INK,True,PP_ALIGN.CENTER)
-    txt(s,"Use prepared synthetic accounts and data only. Close: Care, recorded. Continuity, protected.",
+    txt(s,"Use prepared synthetic accounts and data only. No external provider calls.",
         .88,6.23,11.50,.30,9.4,"DCE5D6",False,PP_ALIGN.CENTER)
     footer(s,19,"Live application demo",dark=True)
+
+    # 20 — DEDICATED CLOSING SLIDE
+    # A real ending, visually distinct from the live demo that now remains on slide 19.
+    hero_src = ASSETS / "brand-family-photo-2.png"
+    hero_crop = ASSETS / "closing-hero.png"
+    with Image.open(hero_src) as source:
+        crop_w = int(source.height * (6.13 / 7.5))
+        left = 650
+        hero = source.crop((left, 0, left + crop_w, source.height))
+        hero.save(hero_crop)
+
+    s=prs.slides.add_slide(blank); bg(s,DARK)
+    image_fit(s,hero_crop,7.20,0,6.13,7.5)
+    rect(s,7.08,0,.12,7.5,CLAY,CLAY,False)
+    # Wordmark and editorial statement on the quiet side of the photograph.
+    s.shapes.add_picture(str(ASSETS / "logo-white.png"), Inches(.82), Inches(.62), width=Inches(2.05))
+    txt(s,"DEPI · SOFTWARE TESTING CAPSTONE · 2026",.86,1.55,5.65,.25,8.8,CLAY_LIGHT,True)
+    txt(s,"Care should never",.84,2.22,5.92,.58,28,WHITE,True,valign=MSO_ANCHOR.TOP)
+    txt(s,"get lost in the handover.",.84,2.88,5.98,.63,27,CLAY_LIGHT,True,valign=MSO_ANCHOR.TOP)
+    txt(s,"Rafeek keeps daily observations clear,\ncorrections traceable, and care teams\nconnected through a shared record.",
+        .87,3.80,5.35,1.05,13.2,"DCE5D6",False,valign=MSO_ANCHOR.TOP)
+    rule(s,.87,5.22,6.30,5.22,"547564",1)
+    txt(s,"THANK YOU",.87,5.54,2.60,.32,15,CLAY_LIGHT,True)
+    txt(s,"Questions & discussion",.87,5.99,4.30,.35,12.6,WHITE,False)
+    txt(s,"RA FEEK  ·  رفيق",.87,6.82,2.50,.22,8.7,"C3CFC5",True)
+    txt(s,"20 / 20",5.72,6.82,.52,.22,8.4,"C3CFC5",True,PP_ALIGN.RIGHT)
 
 def build():
     prs=Presentation(str(PPTX))
@@ -378,11 +404,11 @@ def build():
             if getattr(shape, "has_text_frame", False):
                 for paragraph in shape.text_frame.paragraphs:
                     for run in paragraph.runs:
-                        run.text = run.text.replace(" / 15", " / 19")
-    if len(prs.slides)!=19:
-        raise RuntimeError(f"Expected 19 slides after chapter build; found {len(prs.slides)}")
+                        run.text = run.text.replace(" / 15", " / 20").replace(" / 19", " / 20")
+    if len(prs.slides)!=20:
+        raise RuntimeError(f"Expected 20 slides after chapter build; found {len(prs.slides)}")
     prs.save(str(PPTX))
-    print(f"Updated {PPTX} — slides 1–6 preserved; continuation rebuilt as slides 7–19.")
+    print(f"Updated {PPTX} — slides 1–6 preserved; continuation rebuilt as slides 7–20.")
 
 if __name__=="__main__":
     build()
