@@ -24,7 +24,7 @@ r'''<!-- ================= SLIDE 01 · COVER ================= -->
   <div class="notes">OPENING — 0:30. “Good morning. We are presenting Rafeek — رفيق — a bilingual daily-care documentation and continuity platform built as our DEPI Software Testing capstone. Rafeek means companion: the goal is to help caregivers keep everyday observations together, so important context is easier to review and hand over.” TAKEAWAY: Rafeek keeps daily care observations in one consistent record. TRANSITION: “First, meet the team behind the system.”</div>
 </section></div>''',
 r'''<!-- ================= SLIDE 02 · TEAM ================= -->
-<div class="frame" id="f2"><section class="slide" data-speaker="Alaa Shehata" data-time="0:35">
+<div class="frame" id="f2"><section class="slide" data-speaker="Alaa Shehata" data-time="1:15">
   <div class="pad">
     <div class="kicker">Team &amp; supervision</div>
     <h1 class="head" style="font-size:70px">Four contributors. <em>One tested system.</em></h1>
@@ -42,10 +42,10 @@ r'''<!-- ================= SLIDE 02 · TEAM ================= -->
     </div>
   </div>
   <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Alaa Shehata</span><span>Team</span><span class="num">02 / 20</span></div></div>
-  <div class="notes">TEAM — 0:35. “I’m Alaa Shehata, project lead. Ebrahim focused on the daily-notes backend and its validation and history contracts. Mahmoud built the React and TypeScript caregiver experience, including accessibility and RTL. Mohamed worked on authentication, security, care plans and audit logging. Our supervisor is Mina Yonan, and our training partner is GlobalKnowledge. Our official DEPI group code is ONL5_SWD6_S2.” TAKEAWAY: Four distinct contributions across one integrated system. TRANSITION: “Now, what problem does Rafeek address?”</div>
+  <div class="notes">TEAM — 1:15. “I’m Alaa Shehata, project lead. Ebrahim focused on the daily-notes backend and its validation and history contracts. Mahmoud built the React and TypeScript caregiver experience, including accessibility and RTL. Mohamed worked on authentication, security, care plans and audit logging. Our supervisor is Mina Yonan, our training partner is GlobalKnowledge, and our official DEPI group code is ONL5_SWD6_S2. We also used GitHub as our shared development workspace: branches, pull requests, issues and reviews helped us coordinate work, track changes and stay on the same page.” TAKEAWAY: Four distinct contributions, coordinated through one shared repository and review workflow. TRANSITION: “Now, what problem does Rafeek address?”</div>
 </section></div>''',
 r'''<!-- ================= SLIDE 03 · PROBLEM ================= -->
-<div class="frame" id="f3"><section class="slide soft" data-speaker="Alaa Shehata" data-time="0:40">
+<div class="frame" id="f3"><section class="slide soft" data-speaker="Alaa Shehata" data-time="1:00">
   <div class="pad">
     <div class="kicker">The problem</div>
     <h1 class="head" style="font-size:70px">Care is continuous.<br><em>Documentation is fragmented.</em></h1>
@@ -61,7 +61,7 @@ r'''<!-- ================= SLIDE 03 · PROBLEM ================= -->
   <div class="notes">PROBLEM — 0:40. “Everyday care creates a continuous stream of small observations. But those details can be scattered across notes, messages and memory. When a caregiver hands over to someone else, context may be incomplete. And when entries are inconsistent or silently overwritten, it becomes difficult to reconstruct the history. We are not claiming a measured prevalence rate here; we are describing the documentation problem our system is designed to address.” TAKEAWAY: Fragmented records make continuity harder. TRANSITION: “Rafeek brings those observations into one place.”</div>
 </section></div>''',
 r'''<!-- ================= SLIDE 04 · SOLUTION ================= -->
-<div class="frame" id="f4"><section class="slide" data-speaker="Alaa Shehata" data-time="0:45">
+<div class="frame" id="f4"><section class="slide" data-speaker="Alaa Shehata" data-time="1:00">
   <div class="pad">
     <div class="kicker">The solution</div>
     <h1 class="head" style="font-size:72px">One structured record for <em>every care day.</em></h1>
@@ -81,7 +81,7 @@ r'''<!-- ================= SLIDE 04 · SOLUTION ================= -->
   <div class="notes">SOLUTION — 0:45. “Rafeek is built around one repeatable cycle. A caregiver records observations in structured fields and their own words. The original record is preserved, while corrections are appended and remain traceable. The caregiver can then retrieve a recipient’s history by date and review the changes. The goal is a clearer record for the next handover, while keeping the caregiver in control.” TAKEAWAY: One record, with a history that can be reviewed. TRANSITION: “Here are the main capabilities that make that possible.”</div>
 </section></div>''',
 r'''<!-- ================= SLIDE 05 · CAPABILITIES ================= -->
-<div class="frame" id="f5"><section class="slide soft" data-speaker="Alaa Shehata" data-time="0:45">
+<div class="frame" id="f5"><section class="slide soft" data-speaker="Alaa Shehata" data-time="1:00">
   <div class="pad">
     <div class="kicker">What the system offers</div>
     <h1 class="head" style="font-size:72px">A caregiver workspace built <em>around the daily record.</em></h1>
@@ -97,10 +97,10 @@ r'''<!-- ================= SLIDE 05 · CAPABILITIES ================= -->
     <p style="font-size:17px;color:var(--muted);margin-top:24px">Synthetic data only · care-support documentation · caregivers remain responsible for review and decisions.</p>
   </div>
   <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Alaa Shehata</span><span>Capabilities</span><span class="num">05 / 20</span></div></div>
-  <div class="notes">CAPABILITIES — 0:45. “The core workflow is supported by six capabilities. Caregivers can capture the main daily observations, record in Arabic or English, and search a recipient-specific timeline. The original record is retained when corrections are added. Medication tracking is recorded as medication and intake events. Deterministic backend rules can surface safety cues for caregiver review; they are not a diagnosis or a substitute for clinical judgement.” TAKEAWAY: Rafeek connects capture, history and review. TRANSITION: “Now let’s look at the technology behind the connected backend.”</div>
+  <div class="notes">CAPABILITIES — 1:00. “The core workflow is supported by six capabilities. Caregivers can capture the main daily observations, record in Arabic or English, and search a recipient-specific timeline. The original record is retained when corrections are added. Medication tracking is recorded as medication and intake events. Deterministic backend rules can surface safety cues for caregiver review; they are not a diagnosis or a substitute for clinical judgement.” TAKEAWAY: Rafeek connects capture, history and review. TRANSITION: “Now let’s look at the technology behind the connected backend.”</div>
 </section></div>''',
 r'''<!-- ================= SLIDE 06 · TECHNOLOGY STACK ================= -->
-<div class="frame" id="f6"><section class="slide" data-speaker="Alaa Shehata" data-time="0:45">
+<div class="frame" id="f6"><section class="slide" data-speaker="Alaa Shehata" data-time="1:00">
   <div class="pad">
     <div class="kicker">Technology stack</div>
     <h1 class="head" style="font-size:72px">Java is the foundation of the <em>connected backend.</em></h1>
