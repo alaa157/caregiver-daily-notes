@@ -3299,7 +3299,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 400', () => pm.response.to.have.status(400));"
+                  "pm.test('Status is 422', () => pm.response.to.have.status(422));"
                 ]
               }
             }
