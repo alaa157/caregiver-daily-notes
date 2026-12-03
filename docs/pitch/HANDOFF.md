@@ -17,7 +17,7 @@
 
 The repository contains a **19-slide DEPI Software Testing capstone presentation** for Rafeek (رفيق). The source deck, browser presentation, PDFs, speaker notes, speaking script, diagrams, defect register and manual regression checklist are all in **docs/pitch/**.
 
-The branch was clean after handoff commit **4003a6b**. The local branch head and **origin/docs/depi-presentation-opening** both resolved to the same SHA at the last check. This local branch does not show an upstream-tracking marker in git status; use explicit origin ref names for fetch/push operations.
+The local working tree was clean at the final check, and the local branch head matched **origin/docs/depi-presentation-opening**. Use `git log -1 --oneline` and `git ls-remote origin refs/heads/docs/depi-presentation-opening` to confirm the current tip. This local branch does not show an upstream-tracking marker in git status; use explicit origin ref names for fetch/push operations.
 
 ### Latest visual changes
 
@@ -38,21 +38,19 @@ At the latest GitHub check after pushing the handoff on 3 December 2026:
 | Merged | false |
 | Draft | false |
 | Head branch | docs/depi-presentation-opening |
-| Head SHA | 4003a6b84f44f06339840c5015e5018d90b81982 |
 | Base branch | main |
 | Base SHA recorded on PR | 05ea1a6e288b7ed2955f9c652e8defd233849f67 |
 | Current main SHA | 01ad4ecd09ad13032598d7b0fd50b8bae754a5f2 |
-| GitHub mergeable flag | unsettled: returned both true and false on consecutive reads; latest read was false |
-| Branch comparison | diverged: 6 commits ahead and 5 behind main |
+| GitHub mergeable flag | unsettled: returned both true and false on consecutive reads |
+| Branch comparison | diverged from current main; recalculate ahead/behind before any branch update |
 
-**Do not merge this PR without the user's explicit approval.** GitHub's mergeability field returned both true and false in consecutive reads; the latest read returned false. Treat mergeability as unsettled. The branch remains diverged from current main (6 commits ahead, 5 behind). A future maintainer must fetch both refs, inspect the changed files and review the divergence before deciding whether to update the branch. Do not reset the branch, force-push, retarget the PR or merge it without explicit approval.
+**Do not merge this PR without the user's explicit approval.** GitHub's mergeability field returned both true and false in consecutive reads. Treat mergeability as unsettled and check it again before any PR action. The branch remains diverged from current main; recalculate the ahead/behind counts before any branch update. A future maintainer must fetch both refs, inspect the changed files and review the divergence before deciding whether to update the branch. Do not reset the branch, force-push, retarget the PR or merge it without explicit approval.
 
 The GitHub combined-status query returned no status entries for HEAD; this is **not evidence that CI passed**. Check workflow runs and PR checks directly before making a CI claim.
 
 Useful links:
 - [PR #1128](https://github.com/alaa157/caregiver-daily-notes/pull/1128)
 - [Latest presentation-content commit](https://github.com/alaa157/caregiver-daily-notes/commit/8bf2ee6cd5e0afb53b79b2696f93d87ed2737571)
-- [Latest handoff commit](https://github.com/alaa157/caregiver-daily-notes/commit/4003a6b84f44f06339840c5015e5018d90b81982)
 - [Presentation branch](https://github.com/alaa157/caregiver-daily-notes/tree/docs/depi-presentation-opening)
 - [Main branch](https://github.com/alaa157/caregiver-daily-notes/tree/main)
 
@@ -599,7 +597,7 @@ The detailed slide 13 section in presenter-notes.md and the speaking script now 
 
 - [ ] Start with git status --short --branch; do not overwrite uncommitted user changes.
 - [ ] Fetch origin and inspect current PR #1128 status before any branch reconciliation.
-- [ ] Review the current PR mergeability and the branch divergence (six commits ahead and five behind current main); inspect the diff before deciding whether any branch update is necessary.
+- [ ] Review the current PR mergeability and the branch divergence; calculate fresh ahead/behind counts and inspect the diff before deciding whether any branch update is necessary.
 - [ ] Do not merge, force-push, close or retarget PR #1128 without explicit user approval.
 - [ ] Reconcile the slide 13 0:40/0:50 run-of-show inconsistency described above.
 - [ ] Review all 19 slides if any visual change affects shared helpers, footer spacing, typography or theme tokens.
