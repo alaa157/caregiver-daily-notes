@@ -223,7 +223,7 @@ The four contributors and responsibilities shown are:
 - Mahmoud Hewidy — Frontend Engineering; React/TypeScript workflows, accessibility and Arabic RTL experience.
 - Mohamed Hemdan — Backend & Security; authentication, JWT security, care plans and append-only audit logging.
 
-Supervisor: Mina Yonan. Training partner: GlobalKnowledge. The official DEPI group code is **ONL5_SWD6_S2**. The generated deck slide still says “To be confirmed” until the build scripts are updated; do not rebuild without changing it.
+Supervisor: Mina Yonan. Training partner: GlobalKnowledge. The official DEPI group code is **ONL5_SWD6_S2**. It is shown on slide 2 (cover card) in the PowerPoint, HTML deck and both PDFs, and in the spoken notes; the build scripts carry it, so rebuilds keep it.
 
 **3. The problem**
 Scattered observations, incomplete handovers and difficulty reconstructing a consistent history. Do not add invented prevalence statistics.
@@ -636,7 +636,7 @@ Slide 13 is labelled **Quality results · 0:50** in the slide notes, run of show
 - Do not add logic and integration test counts to 700; they are represented within the overall backend suite.
 - Do not describe deterministic safety signals as diagnosis or clinically validated thresholds.
 - Keep AI out of the Java class diagram and PostgreSQL ERD.
-- Use the official group code ONL5_SWD6_S2 on the team slide. The deck, HTML and build scripts still say “To be confirmed” and must be updated on the next rebuild.
+- The official group code ONL5_SWD6_S2 is already in the build scripts, deck, HTML, PDFs and spoken notes. Keep it that way on rebuild.
 - Do not invent customers, adoption, market size, revenue, clinical outcomes or performance claims.
 
 **Presentation principle:** slides communicate the system structure and evidence; speakers explain the reasoning and demonstrate the real code and test tools. Keep every claim traceable to a source, every demo reproducible and every record synthetic.

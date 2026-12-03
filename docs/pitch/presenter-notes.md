@@ -7,29 +7,15 @@ Companion to rafeek-pitch-deck.html and rafeek-pitch-deck.pptx. Press **N** in t
 ## Run of show
 
 | # | Slide | Speaker | Time |
-|---|---|---|---:|
+|---|---|---|---|
 | 01 | Cover & introduction | Alaa Shehata | 0:30 |
 | 02 | Team & supervision | Alaa Shehata | 0:35 |
 | 03 | The problem | Alaa Shehata | 0:40 |
 | 04 | The solution | Alaa Shehata | 0:45 |
 | 05 | Core capabilities | Alaa Shehata | 0:45 |
 | 06 | Technology stack | Alaa Shehata | 0:45 |
-| 07 | Application architecture | Alaa Shehata | 0:35 |
-| 08 | Java class diagram | Ebrahim Ahmed | 0:45 |
-| 09 | DailyNoteService + live IDE | Alaa Shehata | 0:50 |
-| 10 | Database overview | Ebrahim Ahmed | 0:35 |
-| 11 | PostgreSQL ERD | Ebrahim Ahmed | 0:40 |
-| 12 | Testing approach | Mohamed Hemdan | 0:50 |
-| 13 | Quality results | Mohamed Hemdan | 0:50 |
-| 14 | JUnit logic live demo | Mohamed Hemdan | 0:45 |
-| 15 | JUnit integration live demo | Ebrahim Ahmed | 0:45 |
-| 16 | API live demo — Postman | Mohamed Hemdan | 1:00 |
-| 17 | Selenium live demo | Mahmoud Hewidy | 1:00 |
-| 18 | Defect register + manual retest | Mohamed Hemdan | 1:15 |
-| 19 | Web application demo | Mahmoud Hewidy | 2:00 |
-| 20 | Closing statement + Q&A | Alaa Shehata | 0:20 |
 
-Opening runtime: **4:00**. Continuation runtime: **12:10**. Planned deck runtime: **16:10**, excluding live setup delays and Q&A. Slides 14–17 are deliberate exits from the deck to the relevant tools; slide 18 is the report/manual-retest segment; slide 19 is the final web workflow and slide 20 is the dedicated close.
+Opening section runtime: **4:00**. Slides 07–19 form the technical continuation; slide 20 is the dedicated closing and Q&A slide.
 
 ---
 

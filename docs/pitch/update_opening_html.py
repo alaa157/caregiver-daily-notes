@@ -38,11 +38,11 @@ r'''<!-- ================= SLIDE 02 · TEAM ================= -->
     <div style="display:flex;align-items:center;gap:52px;background:var(--soft);border:1px solid var(--border);border-radius:18px;padding:20px 28px;margin-top:26px">
       <div><div style="font-size:13px;color:var(--clay);font-weight:900;letter-spacing:.13em">SUPERVISOR</div><b style="font-size:22px">Mina Yonan</b></div>
       <div><div style="font-size:13px;color:var(--clay);font-weight:900;letter-spacing:.13em">TRAINING PARTNER</div><b style="font-size:22px">GlobalKnowledge</b></div>
-      <div><div style="font-size:13px;color:var(--clay);font-weight:900;letter-spacing:.13em">GROUP CODE</div><b style="font-size:22px;color:var(--muted)">To be confirmed</b></div>
+      <div><div style="font-size:13px;color:var(--clay);font-weight:900;letter-spacing:.13em">GROUP CODE</div><b style="font-size:22px;color:var(--ink)">ONL5_SWD6_S2</b></div>
     </div>
   </div>
   <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Alaa Shehata</span><span>Team</span><span class="num">02 / 20</span></div></div>
-  <div class="notes">TEAM — 0:35. “I’m Alaa Shehata, project lead. Ebrahim focused on the daily-notes backend and its validation and history contracts. Mahmoud built the React and TypeScript caregiver experience, including accessibility and RTL. Mohamed worked on authentication, security, care plans and audit logging. Our supervisor is Mina Yonan, and our training partner is GlobalKnowledge. The official group code will be added once confirmed.” TAKEAWAY: Four distinct contributions across one integrated system. TRANSITION: “Now, what problem does Rafeek address?”</div>
+  <div class="notes">TEAM — 0:35. “I’m Alaa Shehata, project lead. Ebrahim focused on the daily-notes backend and its validation and history contracts. Mahmoud built the React and TypeScript caregiver experience, including accessibility and RTL. Mohamed worked on authentication, security, care plans and audit logging. Our supervisor is Mina Yonan, and our training partner is GlobalKnowledge. Our official DEPI group code is ONL5_SWD6_S2.” TAKEAWAY: Four distinct contributions across one integrated system. TRANSITION: “Now, what problem does Rafeek address?”</div>
 </section></div>''',
 r'''<!-- ================= SLIDE 03 · PROBLEM ================= -->
 <div class="frame" id="f3"><section class="slide soft" data-speaker="Alaa Shehata" data-time="0:40">
@@ -182,7 +182,7 @@ Opening section runtime: **4:00**. Slides 07–19 form the technical continuatio
 
 **Speaker:** Alaa Shehata · **Time:** 0:35
 
-“I’m Alaa Shehata, project lead. Ebrahim focused on the daily-notes backend and its validation and history contracts. Mahmoud built the React and TypeScript caregiver experience, including accessibility and RTL. Mohamed worked on authentication, security, care plans and audit logging. Our supervisor is Mina Yonan, and our training partner is GlobalKnowledge. The official group code will be added once confirmed.”
+“I’m Alaa Shehata, project lead. Ebrahim focused on the daily-notes backend and its validation and history contracts. Mahmoud built the React and TypeScript caregiver experience, including accessibility and RTL. Mohamed worked on authentication, security, care plans and audit logging. Our supervisor is Mina Yonan, and our training partner is GlobalKnowledge. Our official DEPI group code is ONL5_SWD6_S2.”
 
 **Team contributions:** Alaa Shehata — project lead and maintainer; Ebrahim Ahmed — backend engineering; Mahmoud Hewidy — frontend engineering; Mohamed Hemdan — backend and security.
 
@@ -245,7 +245,7 @@ Rafeek means companion: the goal is to help caregivers keep everyday observation
 
 I’m Alaa Shehata, project lead. Ebrahim focused on the daily-notes backend and its validation and history contracts. Mahmoud built the React and TypeScript caregiver experience, including accessibility and RTL. Mohamed worked on authentication, security, care plans and audit logging.
 
-Our supervisor is Mina Yonan, and our training partner is GlobalKnowledge. The official group code will be added once confirmed.
+Our supervisor is Mina Yonan, and our training partner is GlobalKnowledge. Our official DEPI group code is ONL5_SWD6_S2.
 
 ### [SLIDE 3 — the problem · 0:40]
 

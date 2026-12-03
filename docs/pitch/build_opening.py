@@ -117,7 +117,7 @@ def build():
     txt(s,"GlobalKnowledge",3.46,6.10,2.20,.22,11,INK,True)
     line(s,6.03,5.92,6.03,6.37,BORDER,1)
     txt(s,"GROUP CODE",6.31,5.90,1.35,.16,7.5,CLAY,True)
-    txt(s,"To be confirmed",6.31,6.10,2.10,.22,11,MUTED,True)
+    txt(s,"ONL5_SWD6_S2",6.31,6.10,2.10,.22,11,INK,True)
     txt(s,"DEPI · Software Testing Track · 2026",9.03,6.06,3.30,.25,9.5,PINE,True,PP_ALIGN.RIGHT)
     footer(s,2,"Team")
 
