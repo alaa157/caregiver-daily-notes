@@ -141,80 +141,7 @@ def add_slides(prs):
         .84,6.04,11.55,.30,11,PINE,True,PP_ALIGN.CENTER)
     footer(s,7,"Architecture")
 
-    # 08 — CLASS DIAGRAM
-    s=prs.slides.add_slide(blank); bg(s)
-    header(s,"Java class relationships","The classes behind one daily note.",
-           "A simplified view of the backend — explain the relationships, not every method.")
-    image_fit(s,ASSETS/"backend-class-diagram.png",.55,1.95,8.55,4.70)
-    rect(s,9.35,2.08,3.22,4.42,SOFT,SOFT,True)
-    txt(s,"THREE OOP IDEAS",9.62,2.36,2.65,.22,9,PINE,True)
-    rows=[
-      ("ENCAPSULATION","Entity state stays controlled."),
-      ("INHERITANCE","DailyNote reuses observation fields."),
-      ("ABSTRACTION","The repository hides persistence details.")]
-    for i,(a,b) in enumerate(rows):
-        yy=2.94+i*1.05
-        txt(s,f"0{i+1}",9.62,yy,.38,.22,9,CLAY,True)
-        txt(s,a,10.08,yy,2.22,.22,8.3,INK,True)
-        txt(s,b,10.08,yy+.30,2.20,.48,8.7,MUTED,False,valign=MSO_ANCHOR.TOP)
-    txt(s,"High level: controller → service → repository → entity.",9.62,6.02,2.62,.36,8.8,PINE,True)
-    footer(s,8,"Java / OOP")
-
-    # 09 — DAILYNOTE SERVICE OVERVIEW (no source code on slide)
-    s=prs.slides.add_slide(blank); bg(s,SOFT)
-    header(s,"One important backend class","DailyNoteService protects the save.",
-           "We will leave the deck and inspect the real class in the IDE — this slide is the map.")
-    steps=[
-      ("01","IDENTITY","Uses the authenticated caregiver."),
-      ("02","VALIDATION","Checks the date and request."),
-      ("03","SAFE RETRY","Normalises the idempotency key and detects conflicts."),
-      ("04","OWNERSHIP","Confirms the recipient belongs to the caregiver and is active."),
-      ("05","PERSISTENCE","Saves the note and audit event in one transaction."),
-      ("06","RECOVERY","A concurrent duplicate safely replays the committed result.")]
-    for i,(n,h,b) in enumerate(steps):
-        col=i%3; row=i//3; x=.72+col*4.14; y=2.26+row*1.76
-        card(s,x,y,3.78,1.48,n,h,b,WHITE)
-    rect(s,.82,6.05,11.70,.43,DARK,DARK,True)
-    txt(s,"IDE WALKTHROUGH: create()  ·  recoverCreate()  ·  append()",1.02,6.14,11.28,.22,9.7,WHITE,True,PP_ALIGN.CENTER)
-    footer(s,9,"Backend service")
-
-    # 10 — DATABASE OVERVIEW
-    s=prs.slides.add_slide(blank); bg(s)
-    header(s,"Database overview","PostgreSQL stores the connected application's records.",
-           "Think of this as the persistence layer that protects ownership, history and consistency.")
-    cards=[
-      ("01","POSTGRESQL","Relational storage for caregivers, recipients, notes and related records."),
-      ("02","JPA / HIBERNATE","Maps Java entities to relational tables and manages persistence."),
-      ("03","FLYWAY","Versioned migrations make schema changes repeatable and reviewable."),
-      ("04","DATA INTEGRITY","Foreign keys, uniqueness and transactions protect linked records.")]
-    for i,(n,h,b) in enumerate(cards):
-        x=.76+(i%2)*6.08; y=2.32+(i//2)*1.72
-        card(s,x,y,5.66,1.45,n,h,b,SOFT if i in (0,3) else WHITE)
-    rect(s,.82,6.02,11.70,.47,SOFT,SOFT,True)
-    txt(s,"The full Flyway schema contains 12 tables. The next slide shows the 9 core tables in the presentation ERD.",
-        1.02,6.12,11.28,.25,9.6,PINE,True,PP_ALIGN.CENTER)
-    footer(s,10,"Database")
-
-    # 11 — ERD
-    s=prs.slides.add_slide(blank); bg(s)
-    header(s,"PostgreSQL entity relationships","Nine core tables. One connected data model.",
-           "The diagram is a readable overview; supporting tables are intentionally omitted.")
-    image_fit(s,ASSETS/"backend-postgresql-erd.png",.50,1.88,9.15,4.88)
-    rect(s,9.82,2.14,2.78,4.36,SOFT,SOFT,True)
-    txt(s,"FOLLOW THE LINKS",10.08,2.43,2.26,.22,8.6,PINE,True)
-    notes=[
-      ("CAREGIVER","Owns recipients and their records."),
-      ("DAILY NOTES","One note per recipient per date."),
-      ("CORRECTIONS","Append-only batches and events preserve history."),
-      ("MEDICATIONS","Intake events link back to recipient and caregiver.")]
-    for i,(h,b) in enumerate(notes):
-        yy=2.98+i*.79
-        txt(s,h,10.08,yy,2.26,.19,7.6,CLAY,True)
-        txt(s,b,10.08,yy+.22,2.23,.42,8.1,INK,False,valign=MSO_ANCHOR.TOP)
-    txt(s,"3 supporting tables are not shown; full schema = 12.",10.08,6.12,2.26,.30,7.8,MUTED,False)
-    footer(s,11,"Database ERD")
-
-    # 12 — TESTING APPROACH
+    # 08 — TESTING APPROACH
     s=prs.slides.add_slide(blank); bg(s,SOFT)
     header(s,"Testing approach","Start with risk. Verify at every layer.",
            "The question is not only whether a feature works — it is whether its important guarantees hold.")
@@ -233,7 +160,80 @@ def add_slides(prs):
     txt(s,"RISK TARGETS",1.05,5.35,1.48,.20,8.2,CLAY_LIGHT,True)
     txt(s,"Silent edits  ·  cross-caregiver access  ·  duplicate writes  ·  unsafe / missing safety cues",
         2.62,5.29,9.50,.42,10.3,WHITE,True,PP_ALIGN.CENTER)
-    footer(s,12,"Testing approach")
+    footer(s,8,"Testing approach")
+
+    # 09 — CLASS DIAGRAM
+    s=prs.slides.add_slide(blank); bg(s)
+    header(s,"Java class relationships","The classes behind one daily note.",
+           "A simplified view of the backend — explain the relationships, not every method.")
+    image_fit(s,ASSETS/"backend-class-diagram.png",.55,1.95,8.55,4.70)
+    rect(s,9.35,2.08,3.22,4.42,SOFT,SOFT,True)
+    txt(s,"THREE OOP IDEAS",9.62,2.36,2.65,.22,9,PINE,True)
+    rows=[
+      ("ENCAPSULATION","Entity state stays controlled."),
+      ("INHERITANCE","DailyNote reuses observation fields."),
+      ("ABSTRACTION","The repository hides persistence details.")]
+    for i,(a,b) in enumerate(rows):
+        yy=2.94+i*1.05
+        txt(s,f"0{i+1}",9.62,yy,.38,.22,9,CLAY,True)
+        txt(s,a,10.08,yy,2.22,.22,8.3,INK,True)
+        txt(s,b,10.08,yy+.30,2.20,.48,8.7,MUTED,False,valign=MSO_ANCHOR.TOP)
+    txt(s,"High level: controller → service → repository → entity.",9.62,6.02,2.62,.36,8.8,PINE,True)
+    footer(s,9,"Java / OOP")
+
+    # 10 — DAILYNOTE SERVICE OVERVIEW (no source code on slide)
+    s=prs.slides.add_slide(blank); bg(s,SOFT)
+    header(s,"One important backend class","DailyNoteService protects the save.",
+           "We will leave the deck and inspect the real class in the IDE — this slide is the map.")
+    steps=[
+      ("01","IDENTITY","Uses the authenticated caregiver."),
+      ("02","VALIDATION","Checks the date and request."),
+      ("03","SAFE RETRY","Normalises the idempotency key and detects conflicts."),
+      ("04","OWNERSHIP","Confirms the recipient belongs to the caregiver and is active."),
+      ("05","PERSISTENCE","Saves the note and audit event in one transaction."),
+      ("06","RECOVERY","A concurrent duplicate safely replays the committed result.")]
+    for i,(n,h,b) in enumerate(steps):
+        col=i%3; row=i//3; x=.72+col*4.14; y=2.26+row*1.76
+        card(s,x,y,3.78,1.48,n,h,b,WHITE)
+    rect(s,.82,6.05,11.70,.43,DARK,DARK,True)
+    txt(s,"IDE WALKTHROUGH: create()  ·  recoverCreate()  ·  append()",1.02,6.14,11.28,.22,9.7,WHITE,True,PP_ALIGN.CENTER)
+    footer(s,10,"Backend service")
+
+    # 11 — DATABASE OVERVIEW
+    s=prs.slides.add_slide(blank); bg(s)
+    header(s,"Database overview","PostgreSQL stores the connected application's records.",
+           "Think of this as the persistence layer that protects ownership, history and consistency.")
+    cards=[
+      ("01","POSTGRESQL","Relational storage for caregivers, recipients, notes and related records."),
+      ("02","JPA / HIBERNATE","Maps Java entities to relational tables and manages persistence."),
+      ("03","FLYWAY","Versioned migrations make schema changes repeatable and reviewable."),
+      ("04","DATA INTEGRITY","Foreign keys, uniqueness and transactions protect linked records.")]
+    for i,(n,h,b) in enumerate(cards):
+        x=.76+(i%2)*6.08; y=2.32+(i//2)*1.72
+        card(s,x,y,5.66,1.45,n,h,b,SOFT if i in (0,3) else WHITE)
+    rect(s,.82,6.02,11.70,.47,SOFT,SOFT,True)
+    txt(s,"The full Flyway schema contains 12 tables. The next slide shows the 9 core tables in the presentation ERD.",
+        1.02,6.12,11.28,.25,9.6,PINE,True,PP_ALIGN.CENTER)
+    footer(s,11,"Database")
+
+    # 12 — ERD
+    s=prs.slides.add_slide(blank); bg(s)
+    header(s,"PostgreSQL entity relationships","Nine core tables. One connected data model.",
+           "The diagram is a readable overview; supporting tables are intentionally omitted.")
+    image_fit(s,ASSETS/"backend-postgresql-erd.png",.50,1.88,9.15,4.88)
+    rect(s,9.82,2.14,2.78,4.36,SOFT,SOFT,True)
+    txt(s,"FOLLOW THE LINKS",10.08,2.43,2.26,.22,8.6,PINE,True)
+    notes=[
+      ("CAREGIVER","Owns recipients and their records."),
+      ("DAILY NOTES","One note per recipient per date."),
+      ("CORRECTIONS","Append-only batches and events preserve history."),
+      ("MEDICATIONS","Intake events link back to recipient and caregiver.")]
+    for i,(h,b) in enumerate(notes):
+        yy=2.98+i*.79
+        txt(s,h,10.08,yy,2.26,.19,7.6,CLAY,True)
+        txt(s,b,10.08,yy+.22,2.23,.42,8.1,INK,False,valign=MSO_ANCHOR.TOP)
+    txt(s,"3 supporting tables are not shown; full schema = 12.",10.08,6.12,2.26,.30,7.8,MUTED,False)
+    footer(s,12,"Database ERD")
 
     # 13 — QUALITY RESULTS (2x2 evidence grid; no visible run dates or progress bars)
     s=prs.slides.add_slide(blank); bg(s,DARK)
@@ -331,9 +331,9 @@ def add_slides(prs):
         3.88,3.36,8.02,.72,9.3,MUTED,False,valign=MSO_ANCHOR.TOP)
 
     process=[
-      ("01","REPRODUCE","Create a synthetic note with an observation still marked Not recorded."),
-      ("02","COMPARE","Record expected versus actual behaviour and capture response or screen evidence."),
-      ("03","RETEST","Save a typed correction; confirm the original stays unchanged in history.")]
+      ("01","DOCUMENT","Record the environment, severity, component and clear reproduction steps."),
+      ("02","CAPTURE","Keep expected versus actual behaviour and supporting evidence together."),
+      ("03","TRACK","Record the root cause, fix, verification and honest status.")]
     for i,(n,h,b) in enumerate(process):
         x=.76+i*4.02
         rect(s,x,4.66,3.82,1.28,WHITE,BORDER,True)
@@ -342,7 +342,7 @@ def add_slides(prs):
         txt(s,b,x+.20,5.42,3.40,.40,8.5,MUTED,False,valign=MSO_ANCHOR.TOP)
     txt(s,"Open: docs/pitch/assets/defect-register.csv  ·  Full reports: docs/testing/defects/",
         .88,6.16,11.55,.22,8.4,PINE,True,PP_ALIGN.CENTER)
-    footer(s,18,"Defects / manual test")
+    footer(s,18,"Defect report")
 
     # 19 — LIVE WEB DEMO
     s=prs.slides.add_slide(blank); bg(s,DARK)
