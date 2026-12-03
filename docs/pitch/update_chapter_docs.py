@@ -16,8 +16,8 @@ run_block = """## Run of show — 30 minutes
 | 06 | Technology stack | Alaa Shehata | 1:00 |
 | 07 | Application architecture | Alaa Shehata | 1:00 |
 | 08 | Testing strategy | Alaa Shehata | 1:15 |
-| 09 | Java class diagram | Ebrahim Ahmed | 1:30 |
-| 10 | DailyNoteService live walkthrough | Ebrahim Ahmed | 2:30 |
+| 09 | Daily-note guarantees | Ebrahim Ahmed | 1:30 |
+| 10 | Safe-save workflow | Ebrahim Ahmed | 2:30 |
 | 11 | Database overview | Mohamed Hemdan | 0:45 |
 | 12 | PostgreSQL ERD | Mohamed Hemdan | 1:15 |
 | 13 | Quality results & TDD approach | Alaa Shehata | 1:30 |
@@ -34,7 +34,7 @@ The 30-minute allocation includes speaker handoffs and live tool interaction. Ke
 
 **Speaker allocation:** Alaa 16:30 · Ebrahim 5:45 · Mohamed 3:45 · Mahmoud 4:00.
 
-**Narrative order:** Alaa opens, explains the architecture and testing strategy; Ebrahim explains the Java design and service implementation; Mohamed explains the database and ERD; Alaa frames the quality evidence and TDD approach; the team demonstrates logic tests, database integration, API testing, browser testing and defect reporting; Alaa finishes with the live web workflow and close.
+**Narrative order:** Alaa opens, explains the architecture and testing strategy; Ebrahim explains the user-facing guarantees around daily notes and safe retries; Mohamed explains the database and ERD; Alaa frames the quality evidence and test-first approach; the team demonstrates logic tests, database integration, API testing, browser testing and defect reporting; Alaa finishes with the live web workflow and close.
 
 ---
 """
@@ -51,17 +51,17 @@ Explain the connected React / TypeScript → REST API → Java 21 / Spring Boot 
 
 Present risk-led testing: cross-caregiver access, duplicate writes, original-note integrity, persistence, deterministic signals and bilingual/responsive browser workflows. Map them to JUnit logic, JUnit integration, Postman API and Selenium browser testing. Hand over to Ebrahim.
 
-## Slide 09 — Java class diagram
+## Slide 09 — Daily-note guarantees
 
 **Speaker:** Ebrahim Ahmed · **Time:** 1:30
 
-Use docs/pitch/assets/backend-class-diagram.png. Follow NoteController → DailyNoteService → DailyNoteRepository → DailyNote. Explain Caregiver/CareRecipient ownership, ObservationColumns inheritance and AuditService/AuditEvent. Cover encapsulation, inheritance and repository abstraction.
+Explain the three outcomes caregivers can rely on: the note belongs to the correct caregiver and recipient, retrying after a lost confirmation does not create a duplicate, and a correction appears separately while the original remains visible. Keep the explanation at product-behaviour level; do not open or explain source code.
 
-## Slide 10 — DailyNoteService live IDE walkthrough
+## Slide 10 — Safe-save workflow
 
 **Speaker:** Ebrahim Ahmed · **Time:** 2:30
 
-Open backend/src/main/java/com/caregiver/notes/DailyNoteService.java. Walk through create(), recoverCreate() and append(): authenticated identity, date/idempotency validation, owner-scoped active recipient, transactional note plus audit write, fresh-read recovery after a unique-key race, and separate addendum without overwriting the original.
+Walk through the lost-confirmation scenario: a caregiver submits a daily note, the connection drops before confirmation, the caregiver retries, and the same saved record is returned without creating a duplicate. A later correction appears separately while the original remains intact. Explain the user-visible guarantee, not implementation details.
 
 ## Slide 11 — Database overview
 
@@ -87,13 +87,21 @@ Connect the 700 backend tests to the test-first mindset introduced in the DEPI i
 
 **Speaker:** Mohamed Hemdan · **Time:** 1:45
 
-Run mvn -f backend/pom.xml -Dtest=SafetySignalEvaluatorTest test. Show a below/at/above pain threshold test and the repeated-missed-medication test. Distinct dates count; duplicates on one date do not. Do not describe thresholds as clinically validated.
+Run the prepared JUnit logic scenario and show only the execution summary and result. Explain the below/at/above configured pain-threshold cases, repeated missed-medication reports across distinct dates, and explicit versus missing values. Do not open or explain source files. These are deterministic configured rules, not clinical validation.
+
+Private presenter run command (keep off the projected screen):
+
+mvn -f backend/pom.xml -Dtest=SafetySignalEvaluatorTest test
 
 ## Slide 15 — JUnit database integration live demo
 
 **Speaker:** Ebrahim Ahmed · **Time:** 1:45
 
-Run mvn -f backend/pom.xml -Dtest=MedicationIntakeEventRepositoryTest test. Explain DataJpaTest, Flyway and isolated H2 in PostgreSQL mode. Save an intake event, flush, clear and reload. Show caregiver, recipient, medication, intake state, verification state and timestamps.
+Run the prepared database integration scenario and show only the execution summary and result. Explain the user-visible outcome: after saving and retrieving a medication event, the caregiver, recipient, medication, intake status, verification status and time remain correct. Use an isolated test database; do not open or explain source files.
+
+Private presenter run command (keep off the projected screen):
+
+mvn -f backend/pom.xml -Dtest=MedicationIntakeEventRepositoryTest test
 
 ## Slide 16 — API testing with Postman
 
@@ -128,19 +136,18 @@ Deliver the closing line, thank the supervisor, training partner and teammates, 
 ## Rehearsal checklist
 
 - Rehearse to 30:00, including live tool interaction and handoffs; reserve Q&A separately unless scheduled otherwise.
-- Open the IDE, Postman desktop, Selenium environment, defects PDF and prepared web session before presenting.
+- Prepare the JUnit run configurations, Postman desktop, Selenium environment, defects PDF and web session before presenting. Show test results only; do not open or explain source code.
 - Use synthetic data only; never expose credentials, tokens or provider keys.
 - Do not count logic/integration demos on top of the 700 backend JUnit total.
 - Do not describe coverage as correctness or deterministic cues as clinical validation.
 - Keep the Selenium pinned-revision caveat and the difference between Newman CI and Postman desktop clear.
-
 """
 
 script_tail = r"""## ACT II — ALAA SHEHATA: TESTING STRATEGY (slides 7–8)
 
 ### [SLIDE 7 — application architecture · 1:00]
 
-**ALAA:** “Before we look at individual classes, let's understand where each part of Rafeek sits. The connected web application follows one path: the React and TypeScript client sends a request to the REST API; the Java 21 and Spring Boot backend authenticates the caregiver, validates the request, applies ownership and business rules, and reads or writes PostgreSQL.
+**ALAA:** “Before we look at the test evidence, let's understand where each part of Rafeek sits. The connected web application follows one path: the React and TypeScript client sends a request to the REST API; the Java 21 and Spring Boot backend authenticates the caregiver, validates the request, applies ownership and business rules, and reads or writes PostgreSQL.
 
 The Android application is a separate, local-first Kotlin and Jetpack Compose application using Room. It is not another online client connected to this Spring backend. For the web workflow and the backend tests we demonstrate today, follow the React → REST → Spring Boot → PostgreSQL path.”
 
@@ -150,43 +157,29 @@ The Android application is a separate, local-first Kotlin and Jetpack Compose ap
 
 That gave us four complementary layers. JUnit tests the business rules and backend persistence. Postman tests the real HTTP contract, including authentication, validation and ownership. Selenium tests the experience through the browser. We did not choose tools first and then search for something to test; we started from the risks and chose the layer that could prove each guarantee.
 
-I'll hand over to Ebrahim, who will show how the Java design separates those responsibilities and then walk through the service that enforces them.”
+I'll hand over to Ebrahim, who will explain the guarantees a caregiver should be able to trust when saving and correcting a daily note.”
 
 ---
 
-## ACT III — EBRAHIM AHMED: JAVA DESIGN AND IMPLEMENTATION (slides 9–10)
+## ACT III — EBRAHIM AHMED: DAILY-NOTE EXPERIENCE (slides 9–10)
 
-### [SLIDE 9 — Java class diagram · 1:30]
+### [SLIDE 9 — daily-note guarantees · 1:30]
 
-**EBRAHIM:** “Thank you, Alaa. I worked on the daily-notes backend, especially the API, validation and record-history behaviour. This diagram shows how one daily-note request moves through the Java application.
+**EBRAHIM:** “Thank you, Alaa. My part focused on the daily-note experience and keeping its history reliable. From a caregiver's point of view, there are three guarantees that matter.
 
-At the top, NoteController receives the REST request and delegates the operation to DailyNoteService. The service coordinates the business rules. It uses DailyNoteRepository to read and write the entity; the repository is an interface, so the service does not need to know the low-level SQL details.
+First, the note must belong to the correct caregiver and recipient. Second, if the confirmation is lost and the caregiver retries, the same save must not create a duplicate. Third, when a correction is needed, it should appear separately while the original note remains available.
 
-DailyNote is connected to both a caregiver and a care recipient. It inherits common observation fields from ObservationColumns. The service also calls AuditService, which records an audit event in the same transaction as the successful write.
+These are the outcomes the user can see and trust. They are also important behaviours we deliberately test.”
 
-There are three object-oriented ideas worth pointing out. Encapsulation keeps entity state behind the class. Inheritance lets DailyNote reuse the shared observation fields. Abstraction lets the repository hide persistence details. The diagram is intentionally simplified so we can follow the important path rather than read every field.”
+### [SLIDE 10 — safe-save workflow · 2:30]
 
-### [SLIDE 10 — DailyNoteService live IDE walkthrough · 2:30]
+**EBRAHIM:** “Imagine a caregiver has finished writing a daily observation and presses Save. Before the confirmation appears, the connection drops. The caregiver cannot tell whether the note was saved, so they try again.
 
-**EBRAHIM — LEAVE THE DECK AND OPEN THE IDE.**
+The expected outcome is simple: if the first save already succeeded, the retry should return that same record. It should not create a second copy. The caregiver sees one note in the history, not two.
 
-Open:
+Later, if the caregiver needs to add a correction, the correction appears as a separate entry. The original stays intact, so anyone reviewing the history can distinguish what was first recorded from what was added afterward.
 
-backend/src/main/java/com/caregiver/notes/DailyNoteService.java
-
-**EBRAHIM:** “Let's follow the main create path. First, create() obtains the caregiver ID from the authenticated application context. The request does not get to choose its owner by sending a caregiver ID in the body. That is an important security boundary.
-
-Next, the service validates the note date and normalises the idempotency key. It checks for an existing request with that key. If the same request has already committed, it can return the existing result; if the key is reused with a different payload, it rejects the conflict.
-
-For a new write, the service checks that the recipient belongs to the authenticated caregiver and is active. It then saves the note and records the audit event in the same write transaction. The transaction boundary matters: the record and its audit event should not become two unrelated outcomes.
-
-Now look at recoverCreate(). Two identical requests can arrive at almost the same time. The database's unique constraint decides which write wins. The losing request does not blindly retry the insert. The service performs a fresh read and returns the committed result when the payload matches, or reports a conflict when it does not.
-
-Finally, append() adds a separate note addendum. It does not overwrite the original daily note. That gives the history a traceable correction path.
-
-So the class brings together authenticated identity, validation, ownership, safe retries, persistence and audit. That is the reason we test this service at more than one level.”
-
-**[RETURN TO THE DECK — HAND OVER TO MOHAMED.]**
+So the promise is: the right note belongs to the right person, a retry does not duplicate it, and the history stays clear. We verify these behaviours through our testing layers. I'll hand over to Mohamed to show how the database keeps the related records organised.”
 
 ---
 
@@ -234,39 +227,37 @@ Coverage tells us which code was exercised. It does not by itself prove correctn
 
 ### [SLIDE 14 — JUnit logic live demo · 1:45]
 
-**MOHAMED — LEAVE THE DECK.**
+**MOHAMED — LEAVE THE SLIDES AND RUN THE PREPARED TEST SCENARIO. DO NOT OPEN SOURCE FILES.**
 
-Run from the repository root:
+Private presenter run command (keep off the projected screen):
 
 mvn -f backend/pom.xml -Dtest=SafetySignalEvaluatorTest test
 
-**MOHAMED:** “I'll start with a focused logic test. SafetySignalEvaluatorTest checks that the configured rules behave consistently at their boundaries.
+**MOHAMED:** “I'll show a focused test of the configured safety rules. We will look at the result, then explain the situations it covers.
 
-Here is the pain threshold case. The test checks values below, at and above the configured threshold. Below the threshold, the high-pain rule should not appear. At the threshold and above it, the signal and its severity should be present.
+For the pain threshold, the test checks one value below the configured limit, the value at the limit, and one above it: 6, 7 and 8 when the limit is 7. The expected signal should appear at the limit and above it, not below it.
 
-The second example looks at repeated missed medication. We count distinct dates, not duplicate reports on the same date. That prevents repeated entries for one day from being mistaken for a pattern across several days.
+Another case checks repeated missed-medication reports. Two reports on the same date count as one date; separate dates are what matter. We also distinguish explicit values from information that is missing.
 
-Notice that this test is checking the deterministic implementation against the configured rules. It is not claiming that those thresholds are clinically validated or that the system diagnoses a condition.”
+This demonstrates boundary analysis and input categories. These are configured rules to support caregiver review, not a diagnosis and not clinically validated thresholds.”
 
-**[SHOW THE PASSING JUNIT SUMMARY, THEN RETURN TO THE DECK.]**
+**[SHOW THE PASSING TEST SUMMARY ONLY, THEN RETURN TO THE SLIDES.]**
 
 ### [SLIDE 15 — JUnit database integration live demo · 1:45]
 
-**EBRAHIM — LEAVE THE DECK.**
+**EBRAHIM — LEAVE THE SLIDES AND RUN THE PREPARED TEST SCENARIO. DO NOT OPEN SOURCE FILES.**
 
-Run from the repository root:
+Private presenter run command (keep off the projected screen):
 
 mvn -f backend/pom.xml -Dtest=MedicationIntakeEventRepositoryTest test
 
-**EBRAHIM:** “The previous example tested business logic without needing the database. This test checks that the persistence layer stores and retrieves the data correctly.
+**EBRAHIM:** “This example checks that a medication event keeps the right information after it is saved and retrieved.
 
-It starts a Spring JPA test context and uses Flyway migrations against an isolated H2 database running in PostgreSQL compatibility mode. The test creates a caregiver, recipient and medication, saves an intake event, flushes the database, clears the persistence context and then loads the event again.
+We verify that the event still points to the correct caregiver, recipient and medication. We also check that the intake status, verification status and recorded time are preserved. The important result is that the information we saved is the information we can retrieve later.
 
-We then assert that the caregiver, recipient and medication references are preserved, along with the intake state, verification state and timestamps. Other cases check that TAKEN, MISSED and UNSURE remain distinct values, and that verification is stored separately from the reported intake state.
+This is database integration testing: we are checking the real save-and-retrieve outcome using an isolated test database, not production data. We do not need to inspect the implementation to explain what the result proves.”
 
-This gives us evidence that the mapping and repository behave as expected after a real persistence round trip. It uses an isolated test database, not the database for the live web demonstration.”
-
-**[SHOW THE PASSING TEST SUMMARY, THEN RETURN TO THE DECK.]**
+**[SHOW THE PASSING TEST SUMMARY ONLY, THEN RETURN TO THE SLIDES.]**
 
 ### [SLIDE 16 — API testing with Postman · 2:15]
 
@@ -372,7 +363,7 @@ Pause, make eye contact and leave the closing slide visible.
 
 - Target runtime is exactly **30:00**, including the live demonstrations and speaker handoffs; Q&A is after the timed presentation unless the organiser says otherwise.
 - Alaa presents slides 1–8, the quality-results slide 13, Postman slide 16, the web demo slide 19 and the close.
-- Ebrahim presents the class diagram and DailyNoteService walkthrough, then returns for the medication-intake repository test.
+- Ebrahim presents the daily-note guarantees and safe-save scenario, then returns for the database integration result.
 - Mohamed presents the database overview and ERD, then the JUnit logic demonstration.
 - Mahmoud presents Selenium and the formal defects PDF.
 - Mention GitHub collaboration on slide 2: branches, pull requests, issues and reviews helped the team stay aligned.
@@ -383,8 +374,7 @@ Pause, make eye contact and leave the closing slide visible.
 - Keep the Postman demo in the desktop Collection Runner; distinguish it from Newman in CI.
 - Use synthetic data only. Never display real care-recipient data, passwords, tokens or provider keys.
 - Do not describe deterministic safety cues as diagnosis or clinically validated medical thresholds.
-- DEF-004 is a historical fixed defect. Show the PDF; do not stage the old HTTP 500.
-"""
+- DEF-004 is a historical fixed defect. Show the PDF; do not stage the old HTTP 500."""
 
 def main():
     notes_path = PITCH / "presenter-notes.md"

@@ -162,42 +162,40 @@ def add_slides(prs):
         2.62,5.29,9.50,.42,10.3,WHITE,True,PP_ALIGN.CENTER)
     footer(s,8,"Testing approach")
 
-    # 09 — CLASS DIAGRAM
+    # 09 — DAILY-NOTE GUARANTEES (audience-facing; no code walkthrough)
     s=prs.slides.add_slide(blank); bg(s)
-    header(s,"Java class relationships","The classes behind one daily note.",
-           "A simplified view of the backend — explain the relationships, not every method.")
-    image_fit(s,ASSETS/"backend-class-diagram.png",.55,1.95,8.55,4.70)
-    rect(s,9.35,2.08,3.22,4.42,SOFT,SOFT,True)
-    txt(s,"THREE OOP IDEAS",9.62,2.36,2.65,.22,9,PINE,True)
-    rows=[
-      ("ENCAPSULATION","Entity state stays controlled."),
-      ("INHERITANCE","DailyNote reuses observation fields."),
-      ("ABSTRACTION","The repository hides persistence details.")]
-    for i,(a,b) in enumerate(rows):
-        yy=2.94+i*1.05
-        txt(s,f"0{i+1}",9.62,yy,.38,.22,9,CLAY,True)
-        txt(s,a,10.08,yy,2.22,.22,8.3,INK,True)
-        txt(s,b,10.08,yy+.30,2.20,.48,8.7,MUTED,False,valign=MSO_ANCHOR.TOP)
-    txt(s,"High level: controller → service → repository → entity.",9.62,6.02,2.62,.36,8.8,PINE,True)
-    footer(s,9,"Java / OOP")
+    header(s,"Daily-note guarantees","A trustworthy note protects three things.",
+           "Focus on what the caregiver can rely on — not the implementation.")
+    guarantees=[
+      ("01","RIGHT OWNER","Each note belongs to the correct caregiver and recipient."),
+      ("02","NO DUPLICATE","A retry after a lost confirmation does not create another note."),
+      ("03","TRACEABLE HISTORY","A correction appears separately while the original stays visible.")
+    ]
+    for i,(n,h,b) in enumerate(guarantees):
+        x=.78+i*4.16
+        card(s,x,2.68,3.78,2.55,n,h,b,SOFT if i==1 else WHITE)
+    rect(s,.82,5.72,11.70,.70,DARK,DARK,True)
+    txt(s,"THE PROMISE: the right record, saved once, with a history that stays clear.",
+        1.04,5.91,11.24,.28,10.2,WHITE,True,PP_ALIGN.CENTER)
+    footer(s,9,"Daily-note guarantees")
 
-    # 10 — DAILYNOTE SERVICE OVERVIEW (no source code on slide)
+    # 10 — SAFE SAVE WORKFLOW (user-facing scenario; no source-code walkthrough)
     s=prs.slides.add_slide(blank); bg(s,SOFT)
-    header(s,"One important backend class","DailyNoteService protects the save.",
-           "We will leave the deck and inspect the real class in the IDE — this slide is the map.")
+    header(s,"Reliable save workflow","What happens when the confirmation is lost?",
+           "A caregiver can retry without creating a second daily note.")
     steps=[
-      ("01","IDENTITY","Uses the authenticated caregiver."),
-      ("02","VALIDATION","Checks the date and request."),
-      ("03","SAFE RETRY","Normalises the idempotency key and detects conflicts."),
-      ("04","OWNERSHIP","Confirms the recipient belongs to the caregiver and is active."),
-      ("05","PERSISTENCE","Saves the note and audit event in one transaction."),
-      ("06","RECOVERY","A concurrent duplicate safely replays the committed result.")]
+      ("01","WRITE","The caregiver submits a daily observation."),
+      ("02","NO CONFIRMATION","The connection drops before the result appears."),
+      ("03","RETRY","The caregiver repeats the same save action."),
+      ("04","SAME RECORD","The saved note is returned; no duplicate is created.")
+    ]
     for i,(n,h,b) in enumerate(steps):
-        col=i%3; row=i//3; x=.72+col*4.14; y=2.26+row*1.76
-        card(s,x,y,3.78,1.48,n,h,b,WHITE)
-    rect(s,.82,6.05,11.70,.43,DARK,DARK,True)
-    txt(s,"IDE WALKTHROUGH: create()  ·  recoverCreate()  ·  append()",1.02,6.14,11.28,.22,9.7,WHITE,True,PP_ALIGN.CENTER)
-    footer(s,10,"Backend service")
+        x=.70+i*3.15
+        card(s,x,2.72,2.82,2.24,n,h,b,WHITE if i in (0,3) else SOFT)
+    rect(s,.82,5.62,11.70,.72,DARK,DARK,True)
+    txt(s,"LATER CORRECTION: shown separately in history; the original note remains intact.",
+        1.03,5.83,11.26,.28,10.0,WHITE,True,PP_ALIGN.CENTER)
+    footer(s,10,"Safe-save workflow")
 
     # 11 — DATABASE OVERVIEW
     s=prs.slides.add_slide(blank); bg(s)
@@ -287,17 +285,17 @@ def add_slides(prs):
     # 14 — JUNIT LOGIC LIVE
     s=prs.slides.add_slide(blank)
     demo_slide(s,14,"JUnit logic testing","LIVE DEMO 01 · UNIT TESTS",
-      "A focused test of deterministic backend rules.",
-      "Open the test class in the IDE, run the selected JUnit test, and inspect the assertions.",
-      "Threshold boundaries, repeated events on distinct dates, explicit versus missing values, and the pass/fail result.",
+      "A focused check of configured rules and boundary cases.",
+      "Run the prepared JUnit scenario and show the execution summary; keep source files closed.",
+      "Below / at / above the configured threshold, distinct missed-medication dates, explicit versus missing values, and the passing result.",
       "Mohamed Hemdan","JUnit logic")
 
     # 15 — JUNIT INTEGRATION LIVE
     s=prs.slides.add_slide(blank)
     demo_slide(s,15,"JUnit database integration","LIVE DEMO 02 · INTEGRATION",
-      "Show that the entity and repository persist the right data and relationships.",
-      "Run the repository integration test and inspect the Spring test context, Flyway setup and JUnit result.",
-      "A saved intake event can be reloaded with its caregiver, recipient, medication, state and timestamps.",
+      "Show that saved medication details remain correct when retrieved.",
+      "Run the prepared integration scenario and show only the execution summary and result.",
+      "The saved event retains the correct caregiver, recipient, medication, intake status, verification status and time.",
       "Ebrahim Ahmed","JUnit integration")
 
     # 16 — POSTMAN LIVE

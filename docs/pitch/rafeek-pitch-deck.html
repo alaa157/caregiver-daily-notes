@@ -276,7 +276,7 @@ body.overview #hud,body.overview #notes{display:none}
     <div class="strip" style="margin-top:42px;text-align:center"><b>The gap is not a lack of care — it is the lack of one consistent, reviewable record.</b></div>
   </div>
   <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Alaa Shehata</span><span>The problem</span><span class="num">03 / 20</span></div></div>
-  <div class="notes">PROBLEM — 0:40. “Everyday care creates a continuous stream of small observations. But those details can be scattered across notes, messages and memory. When a caregiver hands over to someone else, context may be incomplete. And when entries are inconsistent or silently overwritten, it becomes difficult to reconstruct the history. We are not claiming a measured prevalence rate here; we are describing the documentation problem our system is designed to address.” TAKEAWAY: Fragmented records make continuity harder. TRANSITION: “Rafeek brings those observations into one place.”</div>
+  <div class="notes">PROBLEM — 1:00. “Everyday care creates a continuous stream of small observations. But those details can be scattered across notes, messages and memory. When a caregiver hands over to someone else, context may be incomplete. And when entries are inconsistent or silently overwritten, it becomes difficult to reconstruct the history. We are not claiming a measured prevalence rate here; we are describing the documentation problem our system is designed to address.” TAKEAWAY: Fragmented records make continuity harder. TRANSITION: “Rafeek brings those observations into one place.”</div>
 </section></div>
 
 <!-- ================= SLIDE 04 · SOLUTION ================= -->
@@ -297,7 +297,7 @@ body.overview #hud,body.overview #notes{display:none}
     </div>
   </div>
   <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Alaa Shehata</span><span>The solution</span><span class="num">04 / 20</span></div></div>
-  <div class="notes">SOLUTION — 0:45. “Rafeek is built around one repeatable cycle. A caregiver records observations in structured fields and their own words. The original record is preserved, while corrections are appended and remain traceable. The caregiver can then retrieve a recipient’s history by date and review the changes. The goal is a clearer record for the next handover, while keeping the caregiver in control.” TAKEAWAY: One record, with a history that can be reviewed. TRANSITION: “Here are the main capabilities that make that possible.”</div>
+  <div class="notes">SOLUTION — 1:00. “Rafeek is built around one repeatable cycle. A caregiver records observations in structured fields and their own words. The original record is preserved, while corrections are appended and remain traceable. The caregiver can then retrieve a recipient’s history by date and review the changes. The goal is a clearer record for the next handover, while keeping the caregiver in control.” TAKEAWAY: One record, with a history that can be reviewed. TRANSITION: “Here are the main capabilities that make that possible.”</div>
 </section></div>
 
 <!-- ================= SLIDE 05 · CAPABILITIES ================= -->
@@ -348,7 +348,7 @@ body.overview #hud,body.overview #notes{display:none}
     <div style="display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px 28px;margin-top:28px;font-size:20px"><b style="color:var(--pine)">WEB</b><b>→ REST API → JAVA BACKEND → POSTGRESQL</b><span style="color:var(--muted)">Android runs independently with Room.</span></div>
   </div>
   <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Alaa Shehata</span><span>Technology</span><span class="num">06 / 20</span></div></div>
-  <div class="notes">TECHNOLOGY — 0:45. “The main backend is built with Java 21 and Spring Boot 3.3.4. Spring Security and JWT handle authentication; Spring Data JPA and Hibernate handle persistence; PostgreSQL stores the backend records, with Flyway managing schema changes. Maven builds the project, JUnit 5 runs the tests, and JaCoCo measures coverage. The web client is React and TypeScript and talks to the backend through the REST API. The Android application is Kotlin and Jetpack Compose, with a standalone local-first Room database. We’ll focus on Java in the next section because it connects the application logic, database layer and backend testing.” TAKEAWAY: Java / Spring Boot is the connected backend core. TRANSITION: “Next, we move into the main Java classes and how they work together.”</div>
+  <div class="notes">TECHNOLOGY — 1:00. “The main backend is built with Java 21 and Spring Boot 3.3.4. Spring Security and JWT handle authentication; Spring Data JPA and Hibernate handle persistence; PostgreSQL stores the backend records, with Flyway managing schema changes. Maven builds the project, JUnit 5 runs the tests, and JaCoCo measures coverage. The web client is React and TypeScript and talks to the backend through the REST API. The Android application is Kotlin and Jetpack Compose, with a standalone local-first Room database. Next, we’ll follow the daily-note experience, then look at the database and the evidence that verifies its behaviour.” TAKEAWAY: Java / Spring Boot is the connected backend core. TRANSITION: “Next, we follow the daily-note experience and the guarantees that keep its history reliable.”</div>
 </section></div>
 
 <!-- ================= SLIDE 07 · APPLICATION ARCHITECTURE ================= -->
@@ -403,43 +403,39 @@ body.overview #hud,body.overview #notes{display:none}
   <div class="notes">TESTING STRATEGY — 1:15. Alaa explains the risk-led approach: cross-caregiver access, duplicate writes, preserving original notes, persistence, deterministic safety cues and bilingual/responsive workflows. Map risks to JUnit logic, JUnit integration, Postman and Selenium. Hand over to Ebrahim.</div>
 </section></div>
 
-<!-- ================= SLIDE 09 · JAVA CLASS DIAGRAM ================= -->
+<!-- ================= SLIDE 09 · DAILY-NOTE GUARANTEES ================= -->
 <div class="frame" id="f9"><section class="slide" data-speaker="Ebrahim Ahmed" data-time="1:30">
   <div class="pad">
-    <div class="kicker">Java class relationships</div>
-    <h1 class="head" style="font-size:68px">The classes behind <em>one daily note.</em></h1>
-    <p class="sub">A simplified backend view — explain the relationships, not every method.</p>
-    <img src="assets/backend-class-diagram.png" alt="Rafeek backend Java class diagram" style="position:absolute;left:74px;top:258px;width:1230px;height:auto">
-    <div class="card" style="position:absolute;right:105px;top:258px;width:455px;height:560px;padding:34px;background:var(--soft)">
-      <div style="font-size:17px;color:var(--pine);font-weight:900;letter-spacing:.15em">THREE OOP IDEAS</div>
-      <div style="margin-top:42px"><b style="color:var(--clay)">01 · ENCAPSULATION</b><p style="font-size:22px;color:var(--muted);margin-top:8px">Entity state stays controlled.</p></div>
-      <div style="margin-top:38px"><b style="color:var(--clay)">02 · INHERITANCE</b><p style="font-size:22px;color:var(--muted);margin-top:8px">DailyNote reuses shared observation fields.</p></div>
-      <div style="margin-top:38px"><b style="color:var(--clay)">03 · ABSTRACTION</b><p style="font-size:22px;color:var(--muted);margin-top:8px">The repository hides persistence details.</p></div>
-      <p style="font-size:19px;color:var(--pine);font-weight:700;margin-top:42px">Controller → service → repository → entity</p>
+    <div class="kicker">Daily-note guarantees</div>
+    <h1 class="head" style="font-size:68px">A trustworthy note protects <em>three things.</em></h1>
+    <p class="sub">Focus on what the caregiver can rely on — not the implementation.</p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:66px">
+      <div class="card" style="height:300px;padding:34px"><div style="font-size:20px;color:var(--clay);font-weight:900">01</div><h3 style="font-size:32px;margin-top:24px">Right owner</h3><p style="font-size:22px;line-height:1.35;color:var(--muted);margin-top:18px">Each note belongs to the correct caregiver and recipient.</p></div>
+      <div class="card" style="height:300px;padding:34px;background:var(--soft)"><div style="font-size:20px;color:var(--clay);font-weight:900">02</div><h3 style="font-size:32px;margin-top:24px">No duplicate</h3><p style="font-size:22px;line-height:1.35;color:var(--muted);margin-top:18px">A retry after a lost confirmation does not create another note.</p></div>
+      <div class="card" style="height:300px;padding:34px"><div style="font-size:20px;color:var(--clay);font-weight:900">03</div><h3 style="font-size:32px;margin-top:24px">Traceable history</h3><p style="font-size:22px;line-height:1.35;color:var(--muted);margin-top:18px">A correction appears separately while the original stays visible.</p></div>
     </div>
+    <div class="strip" style="margin-top:28px;text-align:center"><b>The promise:</b> the right record, saved once, with a history that stays clear.</div>
   </div>
-  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Ebrahim Ahmed</span><span>Java / OOP</span><span class="num">09 / 20</span></div></div>
-  <div class="notes">JAVA CLASS DIAGRAM — 1:30. Ebrahim follows NoteController → DailyNoteService → DailyNoteRepository → DailyNote. Explain caregiver/recipient ownership, ObservationColumns inheritance, AuditService/AuditEvent, encapsulation, inheritance and repository abstraction.</div>
+  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Ebrahim Ahmed</span><span>Daily-note guarantees</span><span class="num">09 / 20</span></div></div>
+  <div class="notes">DAILY-NOTE GUARANTEES — 1:30. Ebrahim explains the three outcomes a caregiver should be able to trust: a record belongs to the correct caregiver and recipient, a repeated save after a lost confirmation does not create a duplicate, and corrections stay separate from the original. Keep the explanation at product-behaviour level; do not open or explain source code.</div>
 </section></div>
 
-<!-- ================= SLIDE 10 · DAILY NOTE SERVICE ================= -->
+<!-- ================= SLIDE 10 · SAFE-SAVE WORKFLOW ================= -->
 <div class="frame" id="f10"><section class="slide soft" data-speaker="Ebrahim Ahmed" data-time="2:30">
   <div class="pad">
-    <div class="kicker">One important backend class</div>
-    <h1 class="head" style="font-size:72px">DailyNoteService <em>protects the save.</em></h1>
-    <p class="sub">This slide is the map. The presenter leaves the deck to show the real class in the IDE.</p>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:42px">
-      <div class="card" style="height:172px"><div style="color:var(--clay);font-weight:900;font-size:18px">01 · IDENTITY</div><h3 style="font-size:26px;margin-top:12px">Authenticated owner</h3><p style="font-size:19px;color:var(--muted);margin-top:8px">Uses the caregiver from the security context.</p></div>
-      <div class="card" style="height:172px"><div style="color:var(--clay);font-weight:900;font-size:18px">02 · VALIDATION</div><h3 style="font-size:26px;margin-top:12px">Valid request</h3><p style="font-size:19px;color:var(--muted);margin-top:8px">Checks the date, request and retry key.</p></div>
-      <div class="card" style="height:172px"><div style="color:var(--clay);font-weight:900;font-size:18px">03 · SAFE RETRY</div><h3 style="font-size:26px;margin-top:12px">No duplicate saves</h3><p style="font-size:19px;color:var(--muted);margin-top:8px">Replays a matching request; rejects a conflict.</p></div>
-      <div class="card" style="height:172px"><div style="color:var(--clay);font-weight:900;font-size:18px">04 · OWNERSHIP</div><h3 style="font-size:26px;margin-top:12px">Correct recipient</h3><p style="font-size:19px;color:var(--muted);margin-top:8px">Confirms the recipient belongs to the caregiver and is active.</p></div>
-      <div class="card" style="height:172px"><div style="color:var(--clay);font-weight:900;font-size:18px">05 · PERSISTENCE</div><h3 style="font-size:26px;margin-top:12px">One transaction</h3><p style="font-size:19px;color:var(--muted);margin-top:8px">Saves the note and audit event together.</p></div>
-      <div class="card" style="height:172px"><div style="color:var(--clay);font-weight:900;font-size:18px">06 · RECOVERY</div><h3 style="font-size:26px;margin-top:12px">Concurrent retry</h3><p style="font-size:19px;color:var(--muted);margin-top:8px">Recovers the already-committed result safely.</p></div>
+    <div class="kicker">Reliable save workflow</div>
+    <h1 class="head" style="font-size:68px">What happens when the <em>confirmation is lost?</em></h1>
+    <p class="sub">A caregiver can retry without creating a second daily note.</p>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:66px">
+      <div class="card" style="height:270px;padding:26px"><div style="font-size:20px;color:var(--clay);font-weight:900">01</div><h3 style="font-size:28px;margin-top:24px">Write</h3><p style="font-size:20px;line-height:1.35;color:var(--muted);margin-top:18px">The caregiver submits a daily observation.</p></div>
+      <div class="card" style="height:270px;padding:26px"><div style="font-size:20px;color:var(--clay);font-weight:900">02</div><h3 style="font-size:28px;margin-top:24px">No confirmation</h3><p style="font-size:20px;line-height:1.35;color:var(--muted);margin-top:18px">The connection drops before the result appears.</p></div>
+      <div class="card" style="height:270px;padding:26px"><div style="font-size:20px;color:var(--clay);font-weight:900">03</div><h3 style="font-size:28px;margin-top:24px">Retry</h3><p style="font-size:20px;line-height:1.35;color:var(--muted);margin-top:18px">The caregiver repeats the same save action.</p></div>
+      <div class="card" style="height:270px;padding:26px;background:var(--soft)"><div style="font-size:20px;color:var(--clay);font-weight:900">04</div><h3 style="font-size:28px;margin-top:24px">Same record</h3><p style="font-size:20px;line-height:1.35;color:var(--muted);margin-top:18px">The saved note is returned; no duplicate is created.</p></div>
     </div>
-    <div class="strip" style="margin-top:30px;text-align:center"><b>IDE WALKTHROUGH:</b> create() → recoverCreate() → append()</div>
+    <div class="strip" style="margin-top:28px;text-align:center"><b>Later correction:</b> shown separately in history; the original note remains intact.</div>
   </div>
-  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Ebrahim Ahmed</span><span>Backend service</span><span class="num">10 / 20</span></div></div>
-  <div class="notes">DAILYNOTESERVICE IDE WALKTHROUGH — 2:30. Ebrahim opens DailyNoteService.java and explains create() identity/validation/ownership/idempotency, recoverCreate() after a unique-key race, and append() as a separate traceable addendum. Note and audit event are written transactionally.</div>
+  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Ebrahim Ahmed</span><span>Safe-save workflow</span><span class="num">10 / 20</span></div></div>
+  <div class="notes">SAFE-SAVE WORKFLOW — 2:30. Ebrahim tells the lost-confirmation scenario from a caregiver's perspective: submit a note, lose the confirmation, retry, and receive the same saved record instead of creating a duplicate. A later correction appears separately while the original remains intact. Describe the expected user-visible outcome only; do not explain implementation or source code.</div>
 </section></div>
 
 <!-- ================= SLIDE 11 · DATABASE OVERVIEW ================= -->
@@ -525,13 +521,13 @@ body.overview #hud,body.overview #notes{display:none}
     <h1 class="head" style="font-size:82px;color:#fff">Logic testing.</h1>
     <p class="sub">A focused test of deterministic backend rules.</p>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:70px">
-      <div class="card" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);padding:36px"><div style="color:var(--clay-light);font-weight:900;font-size:16px">LIVE HANDOFF</div><h3 style="font-size:34px;color:#fff;margin-top:20px">Open the test in the IDE</h3><p style="font-size:23px;color:#C3CFC5;margin-top:18px">Run the selected JUnit class and inspect its assertions.</p></div>
+      <div class="card" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);padding:36px"><div style="color:var(--clay-light);font-weight:900;font-size:16px">LIVE HANDOFF</div><h3 style="font-size:34px;color:#fff;margin-top:20px">Run the prepared JUnit scenario</h3><p style="font-size:23px;color:#C3CFC5;margin-top:18px">Show the execution summary and passing result; keep source files closed.</p></div>
       <div class="card" style="padding:36px"><div style="color:var(--pine);font-weight:900;font-size:16px">WHAT TO WATCH</div><h3 style="font-size:34px;margin-top:20px">Expected behaviour</h3><p style="font-size:23px;color:var(--muted);margin-top:18px">Threshold boundaries, distinct dates, explicit versus missing values, and the test result.</p></div>
     </div>
     <p style="font-size:20px;color:#C3CFC5;margin-top:50px">Presenter: Mohamed Hemdan · no source code is embedded in this slide.</p>
   </div>
   <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-white.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Mohamed Hemdan</span><span>JUnit logic</span><span class="num">14 / 20</span></div></div>
-  <div class="notes">JUNIT LOGIC — 1:45. Mohamed runs SafetySignalEvaluatorTest; show threshold boundary and repeated missed medication across distinct dates. These are deterministic configured rules, not clinical validation.</div>
+  <div class="notes">JUNIT LOGIC — 1:45. Mohamed runs the prepared logic-test scenario and shows the passing summary. Explain the boundary values, distinct dates and missing-versus-explicit inputs as expected behaviours only; these are configured rules, not clinical validation.</div>
 </section></div>
 
 <!-- ================= SLIDE 15 · JUNIT INTEGRATION LIVE ================= -->
@@ -539,15 +535,15 @@ body.overview #hud,body.overview #notes{display:none}
   <div class="pad" style="padding-top:100px">
     <div class="kicker">Live demonstration 02 · JUnit integration</div>
     <h1 class="head" style="font-size:82px;color:#fff">Database integration.</h1>
-    <p class="sub">Show that the entity and repository persist the right data and relationships.</p>
+    <p class="sub">Show that saved medication details remain correct when retrieved.</p>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:70px">
-      <div class="card" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);padding:36px"><div style="color:var(--clay-light);font-weight:900;font-size:16px">LIVE HANDOFF</div><h3 style="font-size:34px;color:#fff;margin-top:20px">Run the repository test</h3><p style="font-size:23px;color:#C3CFC5;margin-top:18px">Show the Spring test context, Flyway setup and JUnit summary.</p></div>
-      <div class="card" style="padding:36px"><div style="color:var(--pine);font-weight:900;font-size:16px">WHAT TO WATCH</div><h3 style="font-size:34px;margin-top:20px">Persist, clear, reload</h3><p style="font-size:23px;color:var(--muted);margin-top:18px">The event returns with its caregiver, recipient, medication, state and timestamps.</p></div>
+      <div class="card" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);padding:36px"><div style="color:var(--clay-light);font-weight:900;font-size:16px">LIVE HANDOFF</div><h3 style="font-size:34px;color:#fff;margin-top:20px">Run the prepared integration test</h3><p style="font-size:23px;color:#C3CFC5;margin-top:18px">Show only the execution summary and passing result.</p></div>
+      <div class="card" style="padding:36px"><div style="color:var(--pine);font-weight:900;font-size:16px">WHAT TO WATCH</div><h3 style="font-size:34px;margin-top:20px">Saved data is retained</h3><p style="font-size:23px;color:var(--muted);margin-top:18px">The saved event retains its caregiver, recipient, medication, intake status, verification status and time.</p></div>
     </div>
-    <p style="font-size:20px;color:#C3CFC5;margin-top:50px">Presenter: Ebrahim Ahmed · isolated H2 database in PostgreSQL compatibility mode.</p>
+    <p style="font-size:20px;color:#C3CFC5;margin-top:50px">Presenter: Ebrahim Ahmed · isolated test data only.</p>
   </div>
   <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-white.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Ebrahim Ahmed</span><span>JUnit integration</span><span class="num">15 / 20</span></div></div>
-  <div class="notes">JUNIT DATABASE INTEGRATION — 1:45. Ebrahim runs MedicationIntakeEventRepositoryTest; explain DataJpaTest, Flyway, isolated H2/PostgreSQL mode, flush/clear/reload and preserved ownership/state/timestamp fields.</div>
+  <div class="notes">JUNIT DATABASE INTEGRATION — 1:45. Ebrahim runs the prepared integration scenario and shows the passing summary. Explain only the outcome: the saved event retains the correct caregiver, recipient, medication, intake status, verification status and time. Do not open or explain source code.</div>
 </section></div>
 
 <!-- ================= SLIDE 16 · POSTMAN LIVE ================= -->

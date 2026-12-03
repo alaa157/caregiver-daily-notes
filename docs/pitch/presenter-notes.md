@@ -16,8 +16,8 @@ Companion to rafeek-pitch-deck.html and rafeek-pitch-deck.pptx. Press **N** in t
 | 06 | Technology stack | Alaa Shehata | 1:00 |
 | 07 | Application architecture | Alaa Shehata | 1:00 |
 | 08 | Testing strategy | Alaa Shehata | 1:15 |
-| 09 | Java class diagram | Ebrahim Ahmed | 1:30 |
-| 10 | DailyNoteService live walkthrough | Ebrahim Ahmed | 2:30 |
+| 09 | Daily-note guarantees | Ebrahim Ahmed | 1:30 |
+| 10 | Safe-save workflow | Ebrahim Ahmed | 2:30 |
 | 11 | Database overview | Mohamed Hemdan | 0:45 |
 | 12 | PostgreSQL ERD | Mohamed Hemdan | 1:15 |
 | 13 | Quality results & TDD approach | Alaa Shehata | 1:30 |
@@ -34,7 +34,9 @@ The 30-minute allocation includes speaker handoffs and live tool interaction. Ke
 
 **Speaker allocation:** Alaa 16:30 · Ebrahim 5:45 · Mohamed 3:45 · Mahmoud 4:00.
 
-**Narrative order:** Alaa opens, explains the architecture and testing strategy; Ebrahim explains the Java design and service implementation; Mohamed explains the database and ERD; Alaa frames the quality evidence and TDD approach; the team demonstrates logic tests, database integration, API testing, browser testing and defect reporting; Alaa finishes with the live web workflow and close.
+**Narrative order:** Alaa opens, explains the architecture and testing strategy; Ebrahim explains the user-facing guarantees around daily notes and safe retries; Mohamed explains the database and ERD; Alaa frames the quality evidence and test-first approach; the team demonstrates logic tests, database integration, API testing, browser testing and defect reporting; Alaa finishes with the live web workflow and close.
+
+---
 
 ---
 
@@ -50,7 +52,7 @@ The 30-minute allocation includes speaker handoffs and live tool interaction. Ke
 
 **Speaker:** Alaa Shehata · **Time:** 1:15
 
-“I’m Alaa Shehata, project lead. Ebrahim focused on the daily-notes backend and its validation and history contracts. Mahmoud built the React and TypeScript caregiver experience, including accessibility and RTL. Mohamed worked on authentication, security, care plans and audit logging. Our supervisor is Mina Yonan, and our training partner is GlobalKnowledge. Our official DEPI group code is ONL5_SWD6_S2. We also used GitHub as our shared development workspace: branches, pull requests, issues and reviews let us coordinate work, track changes and stay on the same page.”
+“I’m Alaa Shehata, project lead. Ebrahim focused on the daily-notes backend and its validation and history contracts. Mahmoud built the React and TypeScript caregiver experience, including accessibility and RTL. Mohamed worked on authentication, security, care plans and audit logging. Our supervisor is Mina Yonan, and our training partner is GlobalKnowledge. Our official DEPI group code is ONL5_SWD6_S2.”
 
 **Team contributions:** Alaa Shehata — project lead and maintainer; Ebrahim Ahmed — backend engineering; Mahmoud Hewidy — frontend engineering; Mohamed Hemdan — backend and security.
 
@@ -82,11 +84,11 @@ The 30-minute allocation includes speaker handoffs and live tool interaction. Ke
 
 **Speaker:** Alaa Shehata · **Time:** 1:00
 
-“The main backend is built with Java 21 and Spring Boot 3.3.4. Spring Security and JWT handle authentication; Spring Data JPA and Hibernate handle persistence; PostgreSQL stores the backend records, with Flyway managing schema changes. Maven builds the project, JUnit 5 runs the tests, and JaCoCo measures coverage. The web client is React and TypeScript and talks to the backend through the REST API. The Android application is Kotlin and Jetpack Compose, with a standalone local-first Room database. We’ll focus on Java in the next section because it connects the application logic, database layer and backend testing.”
+“The main backend is built with Java 21 and Spring Boot 3.3.4. Spring Security and JWT handle authentication; Spring Data JPA and Hibernate handle persistence; PostgreSQL stores the backend records, with Flyway managing schema changes. Maven builds the project, JUnit 5 runs the tests, and JaCoCo measures coverage. The web client is React and TypeScript and talks to the backend through the REST API. The Android application is Kotlin and Jetpack Compose, with a standalone local-first Room database. Next, we’ll follow the daily-note experience, then look at the database and the evidence that verifies its behaviour.”
 
 **Takeaway:** Java / Spring Boot is the connected backend core.
 
-**Transition:** “Next, we move into the main Java classes and how they work together.”
+**Transition:** “Next, we follow the daily-note experience and the guarantees that keep its history reliable.”
 
 ---
 
@@ -102,17 +104,17 @@ Explain the connected React / TypeScript → REST API → Java 21 / Spring Boot 
 
 Present risk-led testing: cross-caregiver access, duplicate writes, original-note integrity, persistence, deterministic signals and bilingual/responsive browser workflows. Map them to JUnit logic, JUnit integration, Postman API and Selenium browser testing. Hand over to Ebrahim.
 
-## Slide 09 — Java class diagram
+## Slide 09 — Daily-note guarantees
 
 **Speaker:** Ebrahim Ahmed · **Time:** 1:30
 
-Use docs/pitch/assets/backend-class-diagram.png. Follow NoteController → DailyNoteService → DailyNoteRepository → DailyNote. Explain Caregiver/CareRecipient ownership, ObservationColumns inheritance and AuditService/AuditEvent. Cover encapsulation, inheritance and repository abstraction.
+Explain the three outcomes caregivers can rely on: the note belongs to the correct caregiver and recipient, retrying after a lost confirmation does not create a duplicate, and a correction appears separately while the original remains visible. Keep the explanation at product-behaviour level; do not open or explain source code.
 
-## Slide 10 — DailyNoteService live IDE walkthrough
+## Slide 10 — Safe-save workflow
 
 **Speaker:** Ebrahim Ahmed · **Time:** 2:30
 
-Open backend/src/main/java/com/caregiver/notes/DailyNoteService.java. Walk through create(), recoverCreate() and append(): authenticated identity, date/idempotency validation, owner-scoped active recipient, transactional note plus audit write, fresh-read recovery after a unique-key race, and separate addendum without overwriting the original.
+Walk through the lost-confirmation scenario: a caregiver submits a daily note, the connection drops before confirmation, the caregiver retries, and the same saved record is returned without creating a duplicate. A later correction appears separately while the original remains intact. Explain the user-visible guarantee, not implementation details.
 
 ## Slide 11 — Database overview
 
@@ -138,13 +140,21 @@ Connect the 700 backend tests to the test-first mindset introduced in the DEPI i
 
 **Speaker:** Mohamed Hemdan · **Time:** 1:45
 
-Run mvn -f backend/pom.xml -Dtest=SafetySignalEvaluatorTest test. Show a below/at/above pain threshold test and the repeated-missed-medication test. Distinct dates count; duplicates on one date do not. Do not describe thresholds as clinically validated.
+Run the prepared JUnit logic scenario and show only the execution summary and result. Explain the below/at/above configured pain-threshold cases, repeated missed-medication reports across distinct dates, and explicit versus missing values. Do not open or explain source files. These are deterministic configured rules, not clinical validation.
+
+Private presenter run command (keep off the projected screen):
+
+mvn -f backend/pom.xml -Dtest=SafetySignalEvaluatorTest test
 
 ## Slide 15 — JUnit database integration live demo
 
 **Speaker:** Ebrahim Ahmed · **Time:** 1:45
 
-Run mvn -f backend/pom.xml -Dtest=MedicationIntakeEventRepositoryTest test. Explain DataJpaTest, Flyway and isolated H2 in PostgreSQL mode. Save an intake event, flush, clear and reload. Show caregiver, recipient, medication, intake state, verification state and timestamps.
+Run the prepared database integration scenario and show only the execution summary and result. Explain the user-visible outcome: after saving and retrieving a medication event, the caregiver, recipient, medication, intake status, verification status and time remain correct. Use an isolated test database; do not open or explain source files.
+
+Private presenter run command (keep off the projected screen):
+
+mvn -f backend/pom.xml -Dtest=MedicationIntakeEventRepositoryTest test
 
 ## Slide 16 — API testing with Postman
 
@@ -179,9 +189,8 @@ Deliver the closing line, thank the supervisor, training partner and teammates, 
 ## Rehearsal checklist
 
 - Rehearse to 30:00, including live tool interaction and handoffs; reserve Q&A separately unless scheduled otherwise.
-- Open the IDE, Postman desktop, Selenium environment, defects PDF and prepared web session before presenting.
+- Prepare the JUnit run configurations, Postman desktop, Selenium environment, defects PDF and web session before presenting. Show test results only; do not open or explain source code.
 - Use synthetic data only; never expose credentials, tokens or provider keys.
 - Do not count logic/integration demos on top of the 700 backend JUnit total.
 - Do not describe coverage as correctness or deterministic cues as clinical validation.
 - Keep the Selenium pinned-revision caveat and the difference between Newman CI and Postman desktop clear.
-
