@@ -1,6 +1,6 @@
 # Rafeek — DEPI Presentation Presenter Notes
 
-**DEPI Software Testing Track · Capstone 2026 · 19 slides**
+**DEPI Software Testing Track · Capstone 2026 · 20 slides**
 
 Companion to rafeek-pitch-deck.html and rafeek-pitch-deck.pptx. Press **N** in the browser deck for speaker notes.
 
@@ -20,15 +20,16 @@ Companion to rafeek-pitch-deck.html and rafeek-pitch-deck.pptx. Press **N** in t
 | 10 | Database overview | Ebrahim Ahmed | 0:35 |
 | 11 | PostgreSQL ERD | Ebrahim Ahmed | 0:40 |
 | 12 | Testing approach | Mohamed Hemdan | 0:50 |
-| 13 | JaCoCo results | Mohamed Hemdan | 0:40 |
+| 13 | Quality results | Mohamed Hemdan | 0:50 |
 | 14 | JUnit logic live demo | Mohamed Hemdan | 0:45 |
 | 15 | JUnit integration live demo | Ebrahim Ahmed | 0:45 |
 | 16 | API live demo — Postman | Mohamed Hemdan | 1:00 |
 | 17 | Selenium live demo | Mahmoud Hewidy | 1:00 |
 | 18 | Defect register + manual retest | Mohamed Hemdan | 1:15 |
-| 19 | Web application demo + close | Mahmoud / Alaa | 2:00 |
+| 19 | Web application demo | Mahmoud Hewidy | 2:00 |
+| 20 | Closing statement + Q&A | Alaa Shehata | 0:20 |
 
-Opening runtime: **4:00**. Continuation runtime: **11:40**. Planned deck runtime: **15:40**, excluding live setup delays and Q&A. Slides 14–17 are deliberate exits from the deck to the relevant tools; slide 18 is the report/manual-retest segment; slide 19 is the final web workflow.
+Opening runtime: **4:00**. Continuation runtime: **12:10**. Planned deck runtime: **16:10**, excluding live setup delays and Q&A. Slides 14–17 are deliberate exits from the deck to the relevant tools; slide 18 is the report/manual-retest segment; slide 19 is the final web workflow and slide 20 is the dedicated close.
 
 ---
 
@@ -232,9 +233,9 @@ If it passes, mark the manual test PASS. If it fails, capture the exact expected
 
 **Takeaway:** A useful report makes a finding reproducible, fixable and retestable.
 
-## Slide 19 — Web application demo and close
+## Slide 19 — Web application demo
 
-**Speaker:** Mahmoud Hewidy · Alaa Shehata closes · **Time:** 2:00
+**Speaker:** Mahmoud Hewidy · **Time:** 2:00
 
 Use the connected web app, not the standalone Android app, so the audience sees the React → REST → Spring Boot → PostgreSQL path.
 
@@ -248,9 +249,16 @@ Use synthetic data only:
 
 Avoid external AI-provider calls during the demo. Keep the prepared account and recipient ready before the presentation.
 
-**Close — Alaa:** “Rafeek is designed to make daily observations easier to capture, preserve and hand over. Care, recorded. Continuity, protected. Thank you — we're happy to take your questions.”
 
 ---
+
+## Slide 20 — Closing statement and Q&A
+
+**Speaker:** Alaa Shehata · **Time:** 0:20
+
+Return to the deck after the web application demo. Do not leave slide 19 on screen as the ending; advance to this dedicated closing slide.
+
+**Close — Alaa:** “Care should never get lost in the handover. Rafeek keeps daily observations clear, corrections traceable, and care teams connected through a shared record. Thank you — we're happy to take your questions.” Pause, make eye contact, and invite questions.
 
 ## Delivery reminders
 

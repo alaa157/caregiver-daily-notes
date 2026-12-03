@@ -36,7 +36,7 @@ r'''<!-- ================= SLIDE 07 · APPLICATION ARCHITECTURE ================
       </div>
     </div>
   </div>
-  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Alaa Shehata</span><span>Architecture</span><span class="num">07 / 19</span></div></div>
+  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Alaa Shehata</span><span>Architecture</span><span class="num">07 / 20</span></div></div>
   <div class="notes">ARCHITECTURE — 0:35. “This is the path we will follow in the live demo: the React web client sends a request through the REST API. The Java Spring Boot backend authenticates the caregiver, validates the request, applies the ownership and business rules, then reads or writes PostgreSQL. The Android app is a separate local-first application using Room; it is not the connected web client. For this presentation, keep your attention on the web-to-backend path.” TAKEAWAY: The connected web flow runs through the Java backend into PostgreSQL. TRANSITION: “Now let's look at the Java classes that make that boundary real.”</div>
 </section></div>''',
 r'''<!-- ================= SLIDE 08 · JAVA CLASS DIAGRAM ================= -->
@@ -54,7 +54,7 @@ r'''<!-- ================= SLIDE 08 · JAVA CLASS DIAGRAM ================= -->
       <p style="font-size:19px;color:var(--pine);font-weight:700;margin-top:42px">Controller → service → repository → entity</p>
     </div>
   </div>
-  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Ebrahim Ahmed</span><span>Java / OOP</span><span class="num">08 / 19</span></div></div>
+  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Ebrahim Ahmed</span><span>Java / OOP</span><span class="num">08 / 20</span></div></div>
   <div class="notes">CLASS DIAGRAM — 0:45. “Start at the top: NoteController receives the request and delegates the work to DailyNoteService. The service coordinates the repositories and writes the audit event. DailyNoteRepository is an abstraction over persistence. The DailyNote entity is connected to its caregiver and recipient, and it inherits the shared observation fields from ObservationColumns. Those are the three familiar OOP ideas: encapsulation, inheritance and abstraction. This is an overview, not a tour of every class. Alaa will now open the most important class in the IDE.” TAKEAWAY: The service coordinates the domain work; the repository abstracts data access. TRANSITION: “Let's zoom in on DailyNoteService — outside the slide deck.”</div>
 </section></div>''',
 r'''<!-- ================= SLIDE 09 · DAILY NOTE SERVICE ================= -->
@@ -73,7 +73,7 @@ r'''<!-- ================= SLIDE 09 · DAILY NOTE SERVICE ================= -->
     </div>
     <div class="strip" style="margin-top:30px;text-align:center"><b>IDE WALKTHROUGH:</b> create() → recoverCreate() → append()</div>
   </div>
-  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Alaa Shehata</span><span>Backend service</span><span class="num">09 / 19</span></div></div>
+  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Alaa Shehata</span><span>Backend service</span><span class="num">09 / 20</span></div></div>
   <div class="notes">DAILYNOTESERVICE — 0:50. “This is the service that makes a save more than a database insert. First, it takes the caregiver identity from the authenticated session — not from a client-supplied owner ID. It validates the date and request, then uses an idempotency key so a retry does not create a duplicate. It checks that the recipient belongs to that caregiver and is active. The note and audit event are committed together. And if two identical requests race, the service recovers the committed result instead of creating a second note. Now I’ll leave the slides and show three real parts of the class: create, recoverCreate and append.” LIVE IDE: Open backend/src/main/java/com/caregiver/notes/DailyNoteService.java. Keep the explanation at method level; do not read code line-by-line. TAKEAWAY: The service is where identity, validation, ownership, safe retry and persistence meet. TRANSITION: “The service persists into a relational model — let's see that model.”</div>
 </section></div>''',
 r'''<!-- ================= SLIDE 10 · DATABASE OVERVIEW ================= -->
@@ -90,7 +90,7 @@ r'''<!-- ================= SLIDE 10 · DATABASE OVERVIEW ================= -->
     </div>
     <div class="strip" style="margin-top:34px;text-align:center"><b>12 tables</b> in the full Flyway schema. The next slide presents the 9 core tables.</div>
   </div>
-  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Ebrahim Ahmed</span><span>Database</span><span class="num">10 / 19</span></div></div>
+  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Ebrahim Ahmed</span><span>Database</span><span class="num">10 / 20</span></div></div>
   <div class="notes">DATABASE OVERVIEW — 0:35. “The connected backend uses PostgreSQL as its relational store. Spring Data JPA and Hibernate map the Java entities to tables, while Flyway versions the schema so a database can be brought to the expected structure in a repeatable way. Keys, constraints and transactions protect relationships and consistency. The full schema has twelve tables. Rather than walking through every column, we'll show the nine core tables in the next diagram and explain the relationships that matter to the application.” TAKEAWAY: PostgreSQL is the persistent source for the connected web application. TRANSITION: “Here are the main tables and how they relate.”</div>
 </section></div>''',
 r'''<!-- ================= SLIDE 11 · DATABASE ERD ================= -->
@@ -109,7 +109,7 @@ r'''<!-- ================= SLIDE 11 · DATABASE ERD ================= -->
       <p style="font-size:17px;color:var(--muted);margin-top:32px">3 supporting tables not shown · 12 total</p>
     </div>
   </div>
-  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Ebrahim Ahmed</span><span>Database ERD</span><span class="num">11 / 19</span></div></div>
+  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Ebrahim Ahmed</span><span>Database ERD</span><span class="num">11 / 20</span></div></div>
   <div class="notes">ERD — 0:40. “Start with caregivers. A caregiver owns their care recipients; those recipients have daily notes and care-plan versions. Daily notes have append-only correction batches and events, so a correction does not overwrite the original. Medication records have intake events that preserve what was reported and when. The diagram shows nine core tables. Three supporting tables — audit events, safety acknowledgements and recipient creation requests — are intentionally omitted here. We are explaining the main relationships, not every field or foreign key.” TAKEAWAY: Ownership and traceable history are visible in the data relationships. TRANSITION: “Now let's show how we test the guarantees we've just described.”</div>
 </section></div>''',
 r'''<!-- ================= SLIDE 12 · TESTING APPROACH ================= -->
@@ -126,7 +126,7 @@ r'''<!-- ================= SLIDE 12 · TESTING APPROACH ================= -->
     </div>
     <div class="strip" style="margin-top:34px;text-align:center"><b>Risk targets:</b> silent edits · cross-caregiver access · duplicate writes · unsafe or missing safety cues</div>
   </div>
-  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Mohamed Hemdan</span><span>Testing approach</span><span class="num">12 / 19</span></div></div>
+  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Mohamed Hemdan</span><span>Testing approach</span><span class="num">12 / 20</span></div></div>
   <div class="notes">TESTING STRATEGY — 0:50. “We started with risk, not with a tool list. What if an important safety signal disappeared? What if a caregiver could read another caregiver's records? What if a retry created duplicates, or a correction silently changed the original note? We test these risks at several layers. JUnit logic tests verify deterministic rules. JUnit integration tests boot the Spring/JPA layer and verify persistence. Postman exercises the real HTTP API, including authentication and ownership. Selenium drives the browser and checks the user journey. We'll demonstrate each of those tools live, one at a time.” TAKEAWAY: Risk determines what we test and where. TRANSITION: “First, the measurable backend coverage.”</div>
 </section></div>''',
 r'''<!-- ================= SLIDE 13 · QUALITY RESULTS ================= -->
@@ -163,7 +163,7 @@ r'''<!-- ================= SLIDE 13 · QUALITY RESULTS ================= -->
     </div>
     <div style="font-size:17px;line-height:1.35;color:#C3CFC5;margin-top:22px"><b style="color:var(--clay-light)">EVIDENCE SCOPE:</b> JUnit and Postman are passing snapshots; JaCoCo is a separate coverage report; Selenium remains tied to a pinned earlier revision.</div>
   </div>
-  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-white.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Mohamed Hemdan</span><span>Quality evidence</span><span class="num">13 / 19</span></div></div>
+  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-white.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Mohamed Hemdan</span><span>Quality evidence</span><span class="num">13 / 20</span></div></div>
   <div class="notes">QUALITY RESULTS — 0:50. “This slide puts the evidence into one view. The backend JUnit suite recorded 700 tests executed and 700 passed on 2 December, with zero failures and zero errors. The Postman collection recorded 92 requests, 124 assertions and zero failures in the same CI snapshot. JaCoCo is a separate coverage report last verified on 19 November: 93.3 percent line, 92.6 percent instruction, 76.7 percent branch, 93.8 percent method and 99.5 percent class coverage. The Selenium snapshot has 216 passing executions across eight profiles, but it belongs to a pinned earlier Task 9 revision, not the current presentation branch. Keep those evidence scopes separate. Coverage measures exercised code; it is not proof that every behaviour is correct.” TRANSITION: “Let's run representative examples from these layers.”</div>
 </section></div>''',
 r'''<!-- ================= SLIDE 14 · JUNIT LOGIC LIVE ================= -->
@@ -178,7 +178,7 @@ r'''<!-- ================= SLIDE 14 · JUNIT LOGIC LIVE ================= -->
     </div>
     <p style="font-size:20px;color:#C3CFC5;margin-top:50px">Presenter: Mohamed Hemdan · no source code is embedded in this slide.</p>
   </div>
-  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-white.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Mohamed Hemdan</span><span>JUnit logic</span><span class="num">14 / 19</span></div></div>
+  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-white.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Mohamed Hemdan</span><span>JUnit logic</span><span class="num">14 / 20</span></div></div>
   <div class="notes">LIVE JUNIT LOGIC — 0:45. “We're leaving the deck now. In the IDE, open SafetySignalEvaluatorTest and run it with JUnit. I'll point to one boundary example: the high-pain rule should stay false below the configured threshold and turn on at or above it. Then show one repeated-missed-medication test, where separate dates count but duplicate reports on the same date do not. The important result is that the test checks the deterministic rule directly; it is not a clinical validation of the threshold.” COMMAND FOR PRESENTER: mvn -f backend/pom.xml -Dtest=SafetySignalEvaluatorTest test. Return to the deck after showing the green test summary. TRANSITION: “The next test crosses the service boundary and persists real entities.”</div>
 </section></div>''',
 r'''<!-- ================= SLIDE 15 · JUNIT INTEGRATION LIVE ================= -->
@@ -193,7 +193,7 @@ r'''<!-- ================= SLIDE 15 · JUNIT INTEGRATION LIVE ================= 
     </div>
     <p style="font-size:20px;color:#C3CFC5;margin-top:50px">Presenter: Ebrahim Ahmed · isolated H2 database in PostgreSQL compatibility mode.</p>
   </div>
-  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-white.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Ebrahim Ahmed</span><span>JUnit integration</span><span class="num">15 / 19</span></div></div>
+  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-white.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Ebrahim Ahmed</span><span>JUnit integration</span><span class="num">15 / 20</span></div></div>
   <div class="notes">LIVE JUNIT INTEGRATION — 0:45. “This test goes beyond a pure business rule. Open MedicationIntakeEventRepositoryTest and run it. The test boots the JPA repository slice, applies Flyway migrations against an isolated H2 database in PostgreSQL mode, writes an intake event, clears the persistence context, then reloads the row. Show that the caregiver, recipient and medication links are preserved, along with the intake and verification states and timestamp. This demonstrates persistence and mapping behaviour without relying on the live demo database.” COMMAND FOR PRESENTER: mvn -f backend/pom.xml -Dtest=MedicationIntakeEventRepositoryTest test. TRANSITION: “Next, we leave JUnit and exercise the real HTTP API in Postman.”</div>
 </section></div>''',
 r'''<!-- ================= SLIDE 16 · POSTMAN LIVE ================= -->
@@ -208,7 +208,7 @@ r'''<!-- ================= SLIDE 16 · POSTMAN LIVE ================= -->
     </div>
     <p style="font-size:20px;color:#C3CFC5;margin-top:50px">Presenter: Mohamed Hemdan · use synthetic data and a disposable database only.</p>
   </div>
-  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-white.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Mohamed Hemdan</span><span>Postman API</span><span class="num">16 / 19</span></div></div>
+  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-white.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Mohamed Hemdan</span><span>Postman API</span><span class="num">16 / 20</span></div></div>
   <div class="notes">LIVE POSTMAN — 1:00. “Now we'll test the API the way an engineer or QA tester can inspect it interactively. Open Postman, import rafeek-api.postman_collection.json, set baseUrl to the local backend, then launch Collection Runner. Keep the request order unchanged because later requests reuse tokens and resource IDs created earlier. Show the authentication, recipients, daily notes and security folders. Point out both positive and negative assertions: a request can pass by receiving the expected 401, 404, 409 or validation response. The caregiver-isolation scenario is especially important: another caregiver's record must not be exposed. The current collection has eight folders. In CI, the recorded 2 December snapshot was 92 requests, 124 assertions and zero failures; for the live demonstration, use Postman desktop Collection Runner.” LIVE SETUP: start Spring Boot against a disposable PostgreSQL database, import the collection, set baseUrl, run folders 1–8 in order. BYOK folder runs fail-closed without a real provider key; do not configure a paid key for the demo. TRANSITION: “The API is one layer. Now let's watch a real browser user journey.”</div>
 </section></div>''',
 r'''<!-- ================= SLIDE 17 · SELENIUM LIVE ================= -->
@@ -223,7 +223,7 @@ r'''<!-- ================= SLIDE 17 · SELENIUM LIVE ================= -->
     </div>
     <div class="strip" style="margin-top:36px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);color:#C3CFC5"><b style="color:#fff">Evidence note:</b> the recorded 216 executions are tied to a pinned earlier Task 9 revision.</div>
   </div>
-  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-white.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Mahmoud Hewidy</span><span>Selenium</span><span class="num">17 / 19</span></div></div>
+  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-white.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Mahmoud Hewidy</span><span>Selenium</span><span class="num">17 / 20</span></div></div>
   <div class="notes">LIVE SELENIUM — 1:00. “Selenium verifies the user experience in a real browser rather than calling the API directly. The Java suite contains 27 scenarios across English and Arabic and four viewport widths: desktop, tablet and two mobile sizes. For the live segment, run the MT-14 lost-confirmation retry scenario in demo mode and let the audience see the browser interaction. The historical result of 216 executions was recorded on 2 December against the pinned Task 9 application revision, not the latest presentation branch. Do not describe it as current-branch coverage unless we rerun it against the exact target.” LIVE SETUP: JDK 21, Node 20+, Chrome; from docs/testing/selenium run the documented Maven wrapper command for NotesTest#mt14LostConfirmationAndRetry with qa.profiles=ar-320 and qa.demo=true. TRANSITION: “The tools show how we test. Let's finish the testing section with how we record and retest a defect.”</div>
 </section></div>''',
 r'''<!-- ================= SLIDE 18 · DEFECT REGISTER & MANUAL TEST ================= -->
@@ -251,11 +251,11 @@ r'''<!-- ================= SLIDE 18 · DEFECT REGISTER & MANUAL TEST ===========
     </div>
     <div class="strip" style="margin-top:20px;text-align:center;padding:14px 20px"><b>Open:</b> docs/pitch/assets/defect-register.csv · <b>Full reports:</b> docs/testing/defects/</div>
   </div>
-  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Mohamed Hemdan</span><span>Defects / manual test</span><span class="num">18 / 19</span></div></div>
+  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Mohamed Hemdan</span><span>Defects / manual test</span><span class="num">18 / 20</span></div></div>
   <div class="notes">DEFECTS + MANUAL TEST — 1:15. “We close testing with the report, because a test finding is only actionable when another person can reproduce it. The current register has fourteen documented defects. Open the CSV and point out the fields: ID, severity, component, summary, status and the full report path. Let's use DEF-004 as an example. A typed correction on a note with never-recorded fields previously returned HTTP 500. The report records the setup, exact reproduction, expected and actual results, root cause, fix and verification. This bug is already fixed; do not pretend to reproduce the old failure. Instead, demonstrate a manual regression check with synthetic data: open a note where one observation is not recorded, add a typed correction, save it, reopen the note, confirm the original remains intact and the correction appears as a separate event. Capture the actual result in a manual test record. If it passes, record PASS. If it fails, record exact expected/actual behaviour and evidence, then link a new defect. The issue's historic status remains fixed; the live check validates today's build.” LIVE MANUAL STEPS: (1) open the prepared synthetic recipient and note; (2) add a correction to one never-recorded field; (3) save and reopen history; (4) verify original and event; (5) update the separate manual test record with build, environment, outcome and evidence. Do not change a historic defect status based on a demo. TRANSITION: “Now we've shown how we test and report the system. Let's use it as a caregiver.”</div>
 </section></div>''',
 r'''<!-- ================= SLIDE 19 · WEB APP DEMO ================= -->
-<div class="frame" id="f19"><section class="slide dark" data-speaker="Mahmoud Hewidy · close by Alaa Shehata" data-time="2:00">
+<div class="frame" id="f19"><section class="slide dark" data-speaker="Mahmoud Hewidy" data-time="2:00">
   <div class="pad" style="padding-top:85px">
     <div class="kicker">Final live demonstration</div>
     <h1 class="head" style="font-size:70px;color:#fff">See the record move through <em>the real application.</em></h1>
@@ -277,10 +277,30 @@ r'''<!-- ================= SLIDE 19 · WEB APP DEMO ================= -->
       <div style="font-size:16px;color:var(--pine);font-weight:900;letter-spacing:.15em">THE PROOF</div>
       <p style="font-size:28px;line-height:1.25;color:var(--ink);font-weight:700;margin:0">The original note remains intact. The correction is separate, visible and traceable.</p>
     </div>
-    <p style="font-size:19px;color:#C3CFC5;margin-top:24px;text-align:center">Synthetic accounts and data only · Care, recorded. Continuity, protected.</p>
+    <p style="font-size:19px;color:#C3CFC5;margin-top:24px;text-align:center">Synthetic accounts and data only · No external provider calls.</p>
   </div>
-  <div class="foot"><div class="meta"><span class="spk">Mahmoud Hewidy · demo</span><span>Alaa Shehata · close</span></div><div class="meta"><span>Rafeek · رفيق</span><span class="num">19 / 19</span></div></div>
-  <div class="notes">WEB APP DEMO — 2:00. “Now we switch from test evidence to the caregiver workflow. Use the prepared synthetic account and recipient. Sign in, choose the recipient, create a short daily note, save it, and retrieve it from the history. Then add a correction and return to the original note. The final proof is that the original is still there and the correction is separately visible and traceable. Do not use real caregiver or patient data, and do not depend on an external provider call. CLOSE — Alaa: “Rafeek is designed to make daily observations easier to capture, preserve and hand over. Care, recorded. Continuity, protected. Thank you — we're happy to take your questions.”</div>
+  <div class="foot"><div class="meta"><span class="spk">Mahmoud Hewidy · live demo</span></div><div class="meta"><span>Rafeek · رفيق</span><span class="num">19 / 20</span></div></div>
+  <div class="notes">WEB APP DEMO — 2:00. “Now we switch from test evidence to the caregiver workflow. Use the prepared synthetic account and recipient. Sign in, choose the recipient, create a short daily note, save it, and retrieve it from the history. Then add a correction and return to the original note. The final proof is that the original is still there and the correction is separately visible and traceable. Do not use real caregiver or patient data, and do not depend on an external provider call.”</div>
+</section></div>'''
+,
+r'''<!-- ================= SLIDE 20 · DEDICATED CLOSING ================= -->
+<div class="frame" id="f20"><section class="slide dark" data-speaker="Alaa Shehata" data-time="0:20">
+  <div style="position:absolute;inset:0;display:grid;grid-template-columns:54% 46%;height:100%;">
+    <div style="background:#1D4635;padding:72px 66px;display:flex;flex-direction:column;">
+      <img src="assets/logo-white.png" alt="Rafeek" style="width:245px;height:auto;object-fit:contain;align-self:flex-start">
+      <div style="font-size:15px;letter-spacing:.14em;color:#E0A08C;font-weight:900;margin-top:90px">DEPI · SOFTWARE TESTING CAPSTONE · 2026</div>
+      <h1 style="font-size:57px;line-height:1.06;color:#fff;font-weight:900;margin:32px 0 0">Care should never</h1>
+      <h1 style="font-size:54px;line-height:1.06;color:#E0A08C;font-weight:900;margin:8px 0 0">get lost in the handover.</h1>
+      <p style="font-size:24px;line-height:1.42;color:#DCE5D6;max-width:650px;margin-top:34px">Rafeek keeps daily observations clear, corrections traceable, and care teams connected through a shared record.</p>
+      <div style="height:1px;background:#547564;margin-top:48px;width:100%"></div>
+      <div style="font-size:24px;letter-spacing:.16em;color:#E0A08C;font-weight:900;margin-top:28px">THANK YOU</div>
+      <div style="font-size:23px;color:#fff;margin-top:12px">Questions &amp; discussion</div>
+      <div style="font-size:15px;color:#C3CFC5;font-weight:800;margin-top:auto;letter-spacing:.08em">RA FEEK · رفيق</div>
+    </div>
+    <div style="background-image:url('assets/closing-hero.png');background-size:cover;background-position:center center;"></div>
+  </div>
+  <div class="foot"><div class="meta"><span class="spk">Alaa Shehata</span><span>Thank you · Q&amp;A</span></div><div class="meta"><span>Rafeek · رفيق</span><span class="num">20 / 20</span></div></div>
+  <div class="notes">CLOSING — 0:20. Return to the deck after the live application demo. Alaa: “Care should never get lost in the handover. Rafeek keeps daily observations clear, corrections traceable, and care teams connected through a shared record. Thank you — we're happy to take your questions.” Pause. Invite questions. Do not start another demo or return to the workflow slide.</div>
 </section></div>'''
 ]
 
@@ -294,14 +314,15 @@ def main():
         raise RuntimeError("Could not find continuation boundaries in the HTML deck.")
     prefix = html[:start]
     # Keep the approved first six slides visually unchanged; only correct the total count.
-    prefix = prefix.replace(" / 15", " / 19")
-    continuation = "\n\n".join(slides)
+    prefix = prefix.replace(" / 15", " / 20").replace(" / 19", " / 20").replace("1 / 15", "1 / 20")
+    continuation = "\n\n".join(slides).replace(" / 20", " / 20")
     result = prefix + continuation + html[end:]
+    result = result.replace('<span id="counter">1 / 15</span>', '<span id="counter">1 / 20</span>')
     HTML.write_text(result, encoding="utf-8")
     count = result.count('<div class="frame" id="f')
-    if count != 19:
-        raise RuntimeError(f"Expected 19 HTML frames; found {count}")
-    print(f"Updated {HTML} — preserved slides 1–6; replaced slides 7–19.")
+    if count != 20:
+        raise RuntimeError(f"Expected 20 HTML frames; found {count}")
+    print(f"Updated {HTML} — preserved slides 1–6; replaced slides 7–20.")
 
 if __name__ == "__main__":
     main()
