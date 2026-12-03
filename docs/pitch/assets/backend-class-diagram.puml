@@ -1,0 +1,112 @@
+@startuml
+!theme plain
+skinparam backgroundColor #F7F6F3
+skinparam defaultTextColor #1F2A2E
+skinparam fontName "IBM Plex Sans"
+skinparam fontSize 12
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 30
+skinparam ranksep 38
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FAF9F5
+  BorderColor #00897B
+  FontColor #1F2A2E
+}
+skinparam interface {
+  BackgroundColor #E8F0F9
+  BorderColor #24507E
+  FontColor #1F2A2E
+}
+skinparam note {
+  BackgroundColor #E8F0F9
+  BorderColor #24507E
+  FontColor #1F2A2E
+}
+title Rafeek | Java backend — presentation class diagram
+top to bottom direction
+
+class NoteController <<REST>> {
+  + create(request, key)
+}
+
+class DailyNoteService <<Spring Service>> {
+  + create(request, key)
+  + append(noteId, correction)
+}
+
+interface DailyNoteRepository <<Spring Data>> {
+  + save(note)
+  + findByIdAndOwner(id, owner)
+}
+
+class DailyNote <<JPA Entity>> {
+  - id : UUID
+  - date : LocalDate
+  - idempotencyKey : String
+}
+
+abstract class ObservationColumns <<MappedSuperclass>> {
+  - observation states and values
+  - medication verification
+}
+
+class Caregiver <<Entity>> {
+  - id : UUID
+  - email : String
+}
+
+class CareRecipient <<Entity>> {
+  - id : UUID
+  - name : String
+  - lifecycleStatus : Status
+}
+
+class AuditService <<Service>> {
+  + record(event)
+}
+
+class AuditEvent <<Entity>> {
+  - eventType : String
+  - targetId : String
+  - occurredAt : Instant
+}
+
+NoteController --> DailyNoteService : delegates
+DailyNoteService --> DailyNoteRepository : persists / reads
+DailyNoteRepository ..> DailyNote : manages
+Caregiver "1" <-- "0..*" DailyNote : owns
+CareRecipient "1" <-- "0..*" DailyNote : recipient
+Caregiver "1" --> "0..*" CareRecipient : owns
+DailyNoteService --> AuditService : same transaction
+AuditService --> AuditEvent : writes
+
+ObservationColumns <|-- DailyNote
+
+note right of DailyNoteService
+  **The main class to explain**
+  create():
+  1. Get caregiver ID from authenticated user
+  2. Validate request and idempotency key
+  3. Check caregiver owns the recipient
+  4. Save note and audit event in one transaction
+  5. Recover safely from duplicate retries
+end note
+
+note bottom of ObservationColumns
+  OOP: INHERITANCE
+  DailyNote reuses shared observation fields.
+end note
+
+note bottom of DailyNoteRepository
+  OOP: ABSTRACTION
+  A repository interface hides database access.
+end note
+
+note bottom of DailyNote
+  OOP: ENCAPSULATION
+  Entity state is held in private fields.
+end note
+
+@enduml

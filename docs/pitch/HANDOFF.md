@@ -9,36 +9,41 @@
 
 **Current branch:** `docs/depi-presentation-opening`
 
-**Current commit at handoff:** `d0e9240`
+**Working base commit before continuation edits:** `b18daa7`
 
 **Pull request:** [#1128 — Rework DEPI presentation opening](https://github.com/alaa157/caregiver-daily-notes/pull/1128)
 
-**Status:** PR open; not merged.
+**PR status at last recorded check:** open; not merged. Recheck before pushing any updates.
 
-**Tooling constraint:** The user asked not to use Canva. Continue editing the source files in this repository; do not create or edit Canva designs.
+**Tooling constraint:** Do not use Canva. Continue editing the source files in this repository. The live API demo uses Postman desktop Collection Runner.
 
 
 ---
 
 ## 1. Current state
 
-The first six slides have been redesigned as the opening section of the DEPI presentation. They share one consistent visual system and are available in browser HTML, editable PowerPoint, and PDF exports.
+The presentation now contains **19 slides**. Slides 1–6 are the approved opening and remain visually unchanged apart from the corrected total-slide footer (19). Slides 7–19 are the new continuation: architecture, Java class relationships, a live DailyNoteService code handoff, database overview and ERD, testing strategy, JaCoCo evidence, four live testing demonstrations, a defect/manual-retest report, and the web application demo.
 
-The following files are part of the current PR:
+The editable deck, browser deck, notes and script are in the existing presentation branch working tree. Continuation edits are currently local and uncommitted; do not assume they have been pushed to PR #1128.
 
-- `docs/pitch/rafeek-pitch-deck.html` — browser presentation; includes slide navigation and speaker notes.
-- `docs/pitch/rafeek-pitch-deck.pptx` — editable PowerPoint version.
-- `docs/pitch/rafeek-pitch-deck.pdf` — PDF export.
-- `docs/pitch/rafeek-pitch-deck-compressed.pdf` — smaller PDF export.
-- `docs/pitch/opening-preview.png` — preview image for the redesigned opening.
-- `docs/pitch/presenter-notes.md` — speaker-by-speaker notes and timings.
-- `docs/pitch/speaking-script.md` — spoken script for the opening and later legacy sections.
-- `docs/pitch/build_opening.py` — rebuilds the first six PowerPoint slides.
-- `docs/pitch/update_opening_html.py` — updates the first six slides in the HTML deck.
-- `docs/pitch/assets/depi-logo.png` — small DEPI logo extracted from the repository's `test_cases.pdf`.
-- `docs/pitch/assets/logo-white.png`, `logo-horizontal-en.png`, `symbol.png` — raster brand assets generated for the PowerPoint.
+### Current presentation files
 
-**Important scope boundary:** only slides 1–6 have been redesigned and reviewed in this pass. Slides 7–15 still contain the previous deck's structure/content and should be treated as legacy material, not as approved continuation slides. Do not assume that their current narrative matches the user's updated presentation plan.
+- docs/pitch/rafeek-pitch-deck.html — 19-slide browser presentation with keyboard navigation and speaker notes.
+- docs/pitch/rafeek-pitch-deck.pptx — 19-slide editable PowerPoint.
+- docs/pitch/rafeek-pitch-deck.pdf and docs/pitch/rafeek-pitch-deck-compressed.pdf — 19-slide exports regenerated after visual review.
+- docs/pitch/presenter-notes.md — updated 19-slide run of show and presenter guidance.
+- docs/pitch/speaking-script.md — updated spoken script for slides 1–19.
+- docs/pitch/build_opening.py — rebuilds slides 1–6 only.
+- docs/pitch/update_opening_html.py — updates slides 1–6 in HTML and preserves the current later notes/script sections.
+- docs/pitch/build_chapter.py — replaces legacy PowerPoint slides 7–15 with the new continuation slides 7–19; it preserves slides 1–6.
+- docs/pitch/update_chapter_html.py — replaces HTML slides 7–19 while preserving the opening.
+- docs/pitch/update_chapter_docs.py — refreshes the continuation in presenter notes and speaking script.
+- docs/pitch/assets/backend-class-diagram.* — AI-free presentation class diagram copied from the backend diagram branch.
+- docs/pitch/assets/backend-postgresql-erd.* — presentation ERD based on backend Flyway migrations.
+- docs/pitch/assets/defect-register.csv — 14-item register exported for the presentation.
+- docs/pitch/assets/manual-test-checklist.csv — not-yet-executed manual regression record template for the live demonstration.
+
+**Opening boundary:** do not redesign or replace slides 1–6. The new continuation is deliberately separate so the opening builder and continuation builder can be run independently.
 
 ## 2. Approved opening — slide-by-slide
 
@@ -116,91 +121,89 @@ The DEPI logo is intentionally small and secondary to the Rafeek identity. Its s
 
 ## 4. Repository editing and build workflow
 
-Work in the existing repository and branch. Do not recreate the deck in Canva or replace the repository's source files with an external design.
+Work in the existing repository and branch. Do not recreate the deck in Canva or replace repository sources with an external design.
 
-### Source-of-truth files
-
-- PowerPoint slide construction: `docs/pitch/build_opening.py`
-- HTML slide content: `docs/pitch/update_opening_html.py`
-- HTML deck runtime, styling and navigation: `docs/pitch/rafeek-pitch-deck.html`
-- Speaker content/timings: `docs/pitch/presenter-notes.md` and `docs/pitch/speaking-script.md`
-
-The PowerPoint builder opens the existing 15-slide PPTX and rebuilds only slides 1–6. It uses `python-pptx` and `cairosvg`, and generates the brand PNGs from `docs/brand/the-gather/`. Do not reduce or recreate the presentation from scratch: preserving the existing deck's remaining slides is intentional.
-
-The HTML updater replaces the first six slide sections in the existing HTML file. The browser deck uses the shared brand SVGs under `docs/brand/the-gather/` and the DEPI PNG under `docs/pitch/assets/`. Keep these relative paths intact when moving or previewing the HTML.
-
-### Useful commands
+### Source-of-truth and build commands
 
 From the repository root:
 
-```bash
+~~~bash
+# Approved opening only (slides 1–6)
 python docs/pitch/build_opening.py
 python docs/pitch/update_opening_html.py
+
+# Continuation only (slides 7–19)
+python docs/pitch/build_chapter.py
+python docs/pitch/update_chapter_html.py
+python docs/pitch/update_chapter_docs.py
+
 git status --short
-```
+~~~
 
-After edits, render/open the HTML and PowerPoint and inspect every changed slide at presentation size. Re-export the PDF and compressed PDF only after the final slide layout has been checked. The current PDFs are already generated and committed; avoid overwriting them with stale exports.
+build_opening.py opens the existing PPTX and rebuilds only the first six slides. Its footer denominator is 19 so the approved opening remains consistent with the full deck.
 
-The HTML deck supports keyboard navigation: **← / →** to move, **N** for presenter notes, **O** for overview, and **F** for fullscreen. Verify slide count, notes and numbering after any HTML changes.
+build_chapter.py removes the old legacy slides 7–15 and adds the new slides 7–19. It does not recreate the opening; it only corrects the opening footer total to 19. It uses the PNG diagrams in docs/pitch/assets/.
 
-### Before committing
+update_chapter_html.py replaces the HTML slide sections 7–19 and leaves the first six slide designs untouched. The browser deck computes its counter from the frame count, so it must report 19 slides after the update.
 
-- Confirm slides 1–6 still look the same unless the user specifically requests a change.
-- Confirm slide numbers, presenter names, timings and transitions.
-- Confirm DEPI logo remains small on slide 1.
-- Check text overflow, line wrapping, image paths and footer alignment.
-- Confirm all new content is supported by repository evidence.
-- Run `git diff --check`, inspect `git diff`, then commit and push to the existing presentation branch.
-- Keep the presentation PR open unless the user explicitly asks to merge.
+update_chapter_docs.py updates the continuation notes and speaking script. Run it only after a deliberate script change, because it replaces the notes/script tail starting at slide 7.
 
-## 5. Technical narrative for the next section
+The HTML deck uses relative paths to brand assets under docs/brand/the-gather/ and continuation diagrams under docs/pitch/assets/. Keep these paths intact.
 
-The user's intended presentation is an academic / technical DEPI demonstration, not a startup pitch. The next section should connect the Java concepts taught in the initiative to actual project code, then make testing the major focus.
+### Final review and export
 
-### Recommended continuation
+- Render the PPTX and HTML at presentation size; inspect all changed slides, particularly the two diagrams and the manual-report slide.
+- Check slide count, slide numbering, speaker labels, note overlay, image paths and text overflow.
+- Re-export the PDF and compressed PDF only after visual review. Existing PDF exports may still represent the old 15-slide deck.
+- Run git diff --check, inspect the complete diff, and keep the presentation PR open until the user has reviewed it.
 
-This is a working sequence for the next pass; adjust slide count if required, but keep this progression.
+## 5. Approved continuation — slide-by-slide
 
-| Proposed slide | Subject | What the audience should understand |
+The presentation is an academic / technical DEPI Software Testing demonstration, not a startup pitch. Keep the technical story high-level on the slides; presenters leave the deck to show the IDE and test tools live. No source code is embedded in the slides.
+
+| Slide | Subject | Purpose / live handoff |
 |---|---|---|
-| 7 | Main Java classes & OOP | How the controller, service, repository and entity collaborate; identify encapsulation, inheritance and abstraction |
-| 8 | One important class: `DailyNoteService` | Walk through a real create-note request and explain validation, ownership, idempotency and transaction handling |
-| 9 | PostgreSQL ERD | Show the important caregiver, recipient, note, correction, care-plan and medication relationships |
-| 10 | Testing strategy | Explain risk-based test selection and the layers used to protect the key behaviours |
-| 11 | Test results / quality scorecard | Show executed results and coverage percentages with dates and scope labels |
-| 12 | JUnit logic testing | One focused example, the test's purpose, expected behaviour and a short terminal run |
-| 13 | JUnit database / integration testing | One persistence example using the repository/JPA layer and a short terminal run |
-| 14 | API testing with Postman / Newman | Explain real HTTP coverage, authentication/authorization and assertions; show a concise collection run |
-| 15 | Selenium WebDriver testing | Explain user-facing browser coverage and demonstrate one scenario, with the revision caveat below |
-| 16 | Web workflow demonstration & close | Login → choose recipient → create note → save → open history → add correction → show original preserved; conclude and take questions |
+| 7 | Application architecture | One overview of connected React → REST → Spring Boot → PostgreSQL, with Android shown separately as local-first / Room. The main demo follows the connected web path. |
+| 8 | Java class diagram | One AI-free backend class diagram. Explain controller → service → repository → entity and identify encapsulation, inheritance and abstraction at a high level. |
+| 9 | DailyNoteService | Dedicated service overview slide. Leave the deck and show DailyNoteService.java live in the IDE: create(), recoverCreate() and append(). Explain identity, validation, idempotency, ownership, transaction/audit and retry recovery. |
+| 10 | Database overview | One high-level slide for PostgreSQL, JPA/Hibernate, Flyway and data integrity. |
+| 11 | PostgreSQL ERD | One separate ERD slide based on backend Flyway migrations. Show 9 core tables; 3 supporting tables are omitted from the presentation diagram. |
+| 12 | Testing approach | Risk-based overview of JUnit logic, JUnit integration, Postman API and Selenium browser coverage. |
+| 13 | JaCoCo results | Dated backend line, instruction, branch, method and class coverage; separately label the 700/700 JUnit execution snapshot. |
+| 14 | JUnit logic live demo | Leave the deck and run SafetySignalEvaluatorTest. |
+| 15 | JUnit database/integration live demo | Leave the deck and run MedicationIntakeEventRepositoryTest. |
+| 16 | API live demo — Postman | Leave the deck and run the collection in Postman desktop Collection Runner. |
+| 17 | Selenium live demo | Leave the deck and run the selected Java Selenium browser scenario. State the pinned-revision caveat for the 216-execution historical result. |
+| 18 | Defect register + manual regression | Open the 14-item CSV defect register, inspect the DEF-004 report, then manually retest the fixed correction flow using synthetic data and record the actual result in the manual checklist. |
+| 19 | Web application demo + close | Sign in, select recipient, create and retrieve a note, add a correction, show original preserved and correction traceable; close. |
 
-Do not force the remainder into the legacy 15-slide count if that makes the testing demonstrations cramped. The user explicitly wants a major testing section and a short live workflow demonstration.
+### DailyNoteService live code walkthrough
 
-### Main Java code flow to explain
+Use the actual class in backend/src/main/java/com/caregiver/notes/DailyNoteService.java. Do not paste source code onto the slide.
 
-Use a focused diagram, not a map of the whole codebase:
+1. create() gets the caregiver ID from the authenticated context.
+2. It validates the note date and normalises the idempotency key.
+3. A matching key replays the existing result; a conflicting payload is rejected.
+4. It verifies the recipient is owned by the caregiver and active.
+5. It saves the note and audit event in one transaction.
+6. If concurrent requests race on the unique key, recoverCreate() reads and returns the winning committed record.
+7. append() creates a separate traceable addendum rather than overwriting the original note.
 
-`NoteController → DailyNoteService → DailyNoteRepository → DailyNote`
+### Diagram sources
 
-Then show `DailyNote` associated with `Caregiver` and `CareRecipient`, and inheriting shared observation columns from `ObservationColumns`.
+The simplified PlantUML diagrams were prepared on the separate backend-diagram branch and copied into docs/pitch/assets/ for the presentation. Keep the class diagram and PostgreSQL ERD AI-free. Do not substitute the legacy docs/diagrams/erd/05-erd.puml; it describes a different data model.
 
-OOP concepts to make explicit:
+### Live testing demonstrations
 
-- **Encapsulation:** private entity fields and controlled persistence/update behaviour.
-- **Inheritance:** `DailyNote` extends `ObservationColumns`.
-- **Abstraction:** `DailyNoteRepository` uses the `JpaRepository` contract.
-- Do not include the AI client interface or AI implementations in this class diagram; the user explicitly requested that the presentation class diagram be AI-free.
+- **JUnit logic:** mvn -f backend/pom.xml -Dtest=SafetySignalEvaluatorTest test
+- **JUnit integration:** mvn -f backend/pom.xml -Dtest=MedicationIntakeEventRepositoryTest test
+- **Postman:** open docs/testing/postman/rafeek-api.postman_collection.json in Postman, set baseUrl, then use Collection Runner in the documented request order. Use a disposable database and synthetic data only. The collection has eight folders; BYOK is fail-closed without a provider key.
+- **Selenium:** use the Java suite in docs/testing/selenium/. The 216 execution result recorded on 2 Dec 2026 belongs to the pinned Task 9 revision 30b01f08…, not the current presentation target. Do not claim current-revision success unless rerun on that exact target.
+- **Manual retest:** DEF-004 is a historical fixed defect discovered by backend testing, not a manually discovered defect. Use its report as a report-writing example, then manually verify the fix. Do not stage or claim the old HTTP 500 is still present.
 
-### `DailyNoteService.create()` — suggested walkthrough
+### Report and manual-test demonstration
 
-1. The caregiver identity is obtained from the authenticated context, not trusted from a client-supplied owner ID.
-2. The service validates the note date and normalises the idempotency key.
-3. It checks whether the same key was already used; a matching retry replays the same result, while a conflicting payload is rejected.
-4. Within a transaction, it checks that the recipient belongs to the caregiver and is active.
-5. It persists the daily note and audit event together.
-6. If a concurrent request wins a unique-key race, it recovers by reading the already-created result in a fresh transaction.
-
-This single example links Java service logic, OOP, API behaviour, database constraints, transactions, audit history and testing.
+Open docs/pitch/assets/defect-register.csv for the 14 documented findings. The full Markdown reports remain under docs/testing/defects/. Use docs/pitch/assets/manual-test-checklist.csv to record the live manual regression: synthetic note with a Not recorded observation → typed correction → save → reopen history → verify original unchanged and correction shown as a separate event. The checklist begins as NOT RUN; record PASS/FAIL and the actual observed evidence during rehearsal or presentation.
 
 ## 6. Diagram references and important ERD warning
 
@@ -234,7 +237,7 @@ Testing must be the centrepiece of the DEPI presentation. Keep the evidence sepa
 | Evidence | Result | Date / qualification |
 |---|---:|---|
 | Backend JUnit suite | 700 executed, 700 passed, 0 failures, 0 errors | CI run on 2 Dec 2026, PR #1126 head |
-| Postman / Newman API regression | 92 requests, 92 test scripts, 124 assertions, 0 failures | Same 2 Dec 2026 CI run |
+| Postman API collection regression | 92 requests, 92 test scripts, 124 assertions, 0 failures | Same 2 Dec 2026 CI run |
 | Backend line coverage | 93.3% | JaCoCo report last verified 19 Nov 2026 |
 | Backend instruction coverage | 92.6% | JaCoCo report last verified 19 Nov 2026 |
 | Backend branch coverage | 76.7% | JaCoCo report last verified 19 Nov 2026 |
@@ -272,7 +275,7 @@ This exercises JPA repository persistence using the test database setup. Explain
 
 **API testing**
 
-Repository evidence is under `docs/testing/postman/`; test guidance is in `docs/testing/README.md`. The Newman run executes HTTP requests against Spring Boot and PostgreSQL using synthetic test users and records. Emphasise API contracts, authentication, authorisation, ownership isolation, validation and assertions. Use the repository's documented setup command; use a disposable test database and never real caregiver data or real provider secrets.
+Repository evidence is under `docs/testing/postman/`; test guidance is in `docs/testing/README.md`. The Postman collection is the API regression artifact; the presentation demonstrates it interactively in Postman Collection Runner. Emphasise API contracts, authentication, authorisation, ownership isolation, validation and assertions. Use a disposable test database and never real caregiver data or real provider secrets.
 
 **Selenium**
 
@@ -284,38 +287,33 @@ The Selenium guide is `docs/testing/selenium/README.md`. It describes 27 JUnit 5
 
 ### Prefer the web application for the live product workflow
 
-Use the web app for the main live walkthrough:
+Use the web app for the final live walkthrough:
 
-`React / TypeScript → REST API → Java Spring Boot → PostgreSQL`
+React / TypeScript → REST API → Spring Boot → PostgreSQL
 
-That path makes the Java backend, API, persistence and testing concepts visible — exactly what the DEPI Software Testing presentation needs to demonstrate.
+This is the connected path that makes the Java backend, API, persistence and testing narrative visible. The Android app is a standalone, local-first Kotlin / Jetpack Compose application backed by Room; it can be mentioned as a separate client, but it should not be the main demo.
 
-The Android app is a standalone, local-first Kotlin / Jetpack Compose application backed by Room. It does not depend on the connected backend path. Showing it as the main demo would hide the Java/PostgreSQL flow. It can still be mentioned briefly or used as a static comparison if asked.
-
-### Suggested live workflow
+### Final live workflow
 
 Use synthetic data only:
 
 1. Sign in with a prepared demo caregiver.
 2. Select a prepared care recipient.
-3. Create a daily note with a small set of non-sensitive synthetic observations.
-4. Save the note and show the resulting record.
-5. Open the recipient's history and retrieve the saved date.
-6. Add a correction / addendum.
-7. Show that the original note remains intact and the correction is separately traceable.
+3. Create a short daily note with synthetic observations.
+4. Save the note and retrieve it from recipient history.
+5. Add a correction.
+6. Reopen the original note and show that it remains intact while the correction is separately visible and traceable.
 
-Prepare the demo account, recipient and synthetic note in advance. Avoid depending on an external AI provider or network-backed AI call during the live workflow.
+Prepare the demo account, recipient and synthetic note in advance. Avoid external AI-provider calls during the live workflow.
 
 ### Suggested speaker distribution
 
-The opening six slides are currently assigned to Alaa. For the rest, a practical split that reflects actual responsibilities is:
+- **Alaa:** slides 1–7 and 9; class/service narrative, code walkthrough and closing voice.
+- **Ebrahim:** class diagram, database overview and ERD; JUnit integration live demo.
+- **Mohamed:** testing strategy, JaCoCo, JUnit logic, Postman live demo and defect/report walkthrough.
+- **Mahmoud:** Selenium live demo and final web application workflow.
 
-- **Alaa:** opening, Java stack, class diagram/OOP narrative, `DailyNoteService` deep dive, overall testing narrative and close; this preserves the larger speaking share requested by the project lead.
-- **Ebrahim:** backend class relationships, PostgreSQL ERD and database/integration test.
-- **Mohamed:** JUnit logic demonstration, API/Postman testing, authentication and security checks.
-- **Mahmoud:** browser/UI perspective, Selenium demonstration and the web workflow.
-
-This is a proposed distribution, not a locked assignment. Confirm with the team before finalising speaker labels.
+This remains a suggested split; confirm with the team before final rehearsal.
 
 ## 9. Accuracy, scope and content guardrails
 
@@ -342,30 +340,20 @@ This is a proposed distribution, not a locked assignment. Confirm with the team 
 
 ## 10. Pull request and continuation checklist
 
-At handoff:
+Current work is based on the docs/depi-presentation-opening branch. The continuation edits are local and uncommitted at this point; do not assume they have been pushed to PR #1128.
 
-- Presentation branch: `docs/depi-presentation-opening`
-- Presentation commit: `d0e9240`
-- Presentation PR: [#1128](https://github.com/alaa157/caregiver-daily-notes/pull/1128), open and unmerged.
-- Diagram PR: [#1127](https://github.com/alaa157/caregiver-daily-notes/pull/1127), open and unmerged on its own branch.
-- Git working tree was clean before this handoff file was added.
-- PR #1128 checks at the time of inspection: backend passed, Docker passed, Postman API regression passed, frontend pending. Recheck because statuses can change.
+### Next review checklist
 
-### Next-session checklist
+- [ ] Confirm slides 1–6 remain visually unchanged; their footer total should read 19.
+- [ ] Review slides 7–19 in both PPTX and HTML.
+- [ ] Review the class diagram and PostgreSQL ERD at presentation size.
+- [ ] Confirm DailyNoteService is shown live in the IDE, not as source code on the slide.
+- [ ] Confirm slides 14–17 each hand off to a distinct live demonstration.
+- [ ] Confirm the API demonstration uses Postman desktop Collection Runner.
+- [ ] Confirm the manual checklist is marked NOT RUN until someone executes it; record actual live outcome only.
+- [ ] Recheck all test counts, dates and revision caveats before rehearsal.
+- [ ] Prepare synthetic accounts and disposable databases; keep credentials and provider keys off-screen.
+- [ ] Re-export the PDF and compressed PDF only after final visual review of the 19-slide deck.
+- [ ] Run git diff --check, inspect the diff, then commit/push to PR #1128 only when ready. Keep the PR open until the user reviews it.
 
-- [ ] Read this handoff before editing.
-- [ ] Check out `docs/depi-presentation-opening` and pull the latest branch.
-- [ ] Review the opening preview and retain the agreed visual system.
-- [ ] Confirm/replace the official DEPI group code once known.
-- [ ] Check PR #1127 and bring the simplified AI-free class and backend ERD diagrams into the presentation branch.
-- [ ] Design slide 7 around the main Java classes and OOP concepts.
-- [ ] Design slide 8 around `DailyNoteService.create()`.
-- [ ] Design slide 9 around the current backend PostgreSQL ERD, not the legacy account-centric ERD.
-- [ ] Build the risk-based testing section and the four requested test demonstrations.
-- [ ] Verify every statistic against source docs or a recent CI run; label evidence dates and revision scope.
-- [ ] Prepare the synthetic-data web demo.
-- [ ] Update HTML, PPTX, presenter notes and speaking script together.
-- [ ] Render and inspect the whole deck, then regenerate PDFs and preview images.
-- [ ] Run `git diff --check`, commit and push to PR #1128. Keep it open until the user reviews it.
-
-**Presentation principle:** make the slides show the structure and evidence; let the speakers explain the reasoning. Keep the visual system calm, the technical diagrams selective, and every testing claim reproducible.
+**Presentation principle:** make slides show structure and evidence; let the speakers explain the reasoning and leave the deck for the real code and test tools. Keep the diagrams selective, the API demo in Postman desktop UI, and every testing claim reproducible.

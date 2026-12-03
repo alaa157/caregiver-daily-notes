@@ -1,0 +1,15 @@
+Defect ID,Severity,Component,Summary,Status,Full Report
+DEF-001,Blocker (test layer),backend / migrations,"V17 incompatible with H2 — 325 cascading test errors",fixed,../../testing/defects/def-001-v17-h2-migration.md
+DEF-002,Major,web / unit tests,"109 stale unit tests after UI contract changes",fixed,../../testing/defects/def-002-web-unit-drift.md
+DEF-003,Major,backend / tests + docs,"24 assertions stale after the unified error contract",fixed,../../testing/defects/def-003-backend-contract-drift.md
+DEF-004,Major,backend / notes,"Typed corrections returned 500 on notes with never-recorded fields",fixed,../../testing/defects/def-004-corrections-npe.md
+DEF-005,Minor,backend / AI,"Flaky byte-for-byte request body contract (Map.of ordering)",fixed,../../testing/defects/def-005-nondeterministic-llm-body.md
+DEF-006,Major,backend / AI,"Plan generation failed because the prompt omitted the output schema",fixed,../../testing/defects/def-006-plan-output-schema.md
+DEF-007,Major,android / AI,"Corrupted or missing keys reported as provider rejection",fixed (verified),../../testing/defects/def-007-android-key-classification.md
+DEF-008,Major,android / AI settings,"Setup check resolved to missing_key although a key was entered",closed,../../testing/defects/def-008-setup-check-key-state.md
+DEF-009,Major,android / AI model catalog,"Bearer prefix failed key-character validation; model lists did not load",fixed,../../testing/defects/def-009-bearer-model-list.md
+DEF-010,Minor,android / legacy migration,"Main database migration backup was not deleted",fixed,../../testing/defects/def-010-migration-backup-cleanup.md
+DEF-011,Major,android / session store,"Session DataStore lacked singleton registry; second graph crashed",fixed,../../testing/defects/def-011-session-datastore-singleton.md
+DEF-012,Major,web / landing + auth,"Rebrand palette contrast and accessible brand label findings",closed,../../testing/defects/def-012-rebrand-a11y.md
+DEF-013,Minor,web / theme-menu test,"Dashboard theme-menu test queried lazy top bar before render",fixed (CI verification pending),../../testing/defects/def-013-theme-menu-test-lazy-race.md
+DEF-014,Minor,Postman / API regression,"Collection drifted from current activity schema, query filters and BYOK identifier",fixed (CI verification pending),../../testing/defects/def-014-postman-collection-contract-drift.md
