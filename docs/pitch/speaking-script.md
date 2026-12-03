@@ -10,7 +10,7 @@ Good morning. We are presenting Rafeek — رفيق — a bilingual daily-care d
 
 Rafeek means companion: the goal is to help caregivers keep everyday observations together, so important context is easier to review and hand over.
 
-### [SLIDE 2 — team & supervision · 0:35]
+### [SLIDE 2 — team, responsibilities & GitHub · 1:15]
 
 I’m Alaa Shehata, project lead. Ebrahim focused on the daily-notes backend and its validation and history contracts. Mahmoud built the React and TypeScript caregiver experience, including accessibility and RTL. Mohamed worked on authentication, security, care plans and audit logging.
 
@@ -18,25 +18,25 @@ Our supervisor is Mina Yonan, and our training partner is GlobalKnowledge. Our o
 
 We also used GitHub as our shared development workspace. We worked on separate branches, opened pull requests, tracked work through issues and reviewed changes before integrating them. That gave us one source of truth, made contributions traceable and helped all four of us stay on the same page instead of working in disconnected copies.
 
-### [SLIDE 3 — the problem · 0:40]
+### [SLIDE 3 — the problem · 1:00]
 
 Everyday care creates a continuous stream of small observations. But those details can be scattered across notes, messages and memory. When a caregiver hands over to someone else, context may be incomplete. And when entries are inconsistent or silently overwritten, it becomes difficult to reconstruct the history.
 
 We are not claiming a measured prevalence rate here; we are describing the documentation problem our system is designed to address.
 
-### [SLIDE 4 — the solution · 0:45]
+### [SLIDE 4 — the solution · 1:00]
 
 Rafeek is built around one repeatable cycle. A caregiver records observations in structured fields and their own words. The original record is preserved, while corrections are appended and remain traceable. The caregiver can then retrieve a recipient’s history by date and review the changes.
 
 The goal is a clearer record for the next handover, while keeping the caregiver in control.
 
-### [SLIDE 5 — core capabilities · 0:45]
+### [SLIDE 5 — core capabilities · 1:00]
 
 The core workflow is supported by six capabilities. Caregivers can capture the main daily observations, record in Arabic or English, and search a recipient-specific timeline. The original record is retained when corrections are added. Medication tracking is recorded as medication and intake events.
 
 Deterministic backend rules can surface safety cues for caregiver review; they are not a diagnosis or a substitute for clinical judgement.
 
-### [SLIDE 6 — technology stack · 0:45]
+### [SLIDE 6 — technology stack · 1:00]
 
 The main backend is built with Java 21 and Spring Boot 3.3.4. Spring Security and JWT handle authentication; Spring Data JPA and Hibernate handle persistence; PostgreSQL stores the backend records, with Flyway managing schema changes. Maven builds the project, JUnit 5 runs the tests, and JaCoCo measures coverage.
 
