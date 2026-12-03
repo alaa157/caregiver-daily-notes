@@ -4,9 +4,9 @@
 **Repository:** alaa157/caregiver-daily-notes
 **Working directory used for this handoff:** /workspace/caregiver-daily-notes
 **Branch:** docs/depi-presentation-opening
-**Current branch HEAD:** 47dced437ea4df5d034573c8a8753797cc8d472a
+**Current branch HEAD:** 4003a6b84f44f06339840c5015e5018d90b81982
 **Latest presentation-content commit:** 8bf2ee6 — docs(pitch): refine quality results and slide alignment
-**Latest handoff commit:** 47dced4 — docs(pitch): replace presentation maintainer handoff
+**Latest handoff commit:** 4003a6b — docs(pitch): refresh handoff branch status
 **Pull request:** [#1128 — docs: rework DEPI presentation opening](https://github.com/alaa157/caregiver-daily-notes/pull/1128)
 
 > This document replaces the earlier handoff. It describes the current 19-slide deck and its sources, not the original 15-slide deck or the former plan to add a continuation.
@@ -17,7 +17,7 @@
 
 The repository contains a **19-slide DEPI Software Testing capstone presentation** for Rafeek (رفيق). The source deck, browser presentation, PDFs, speaker notes, speaking script, diagrams, defect register and manual regression checklist are all in **docs/pitch/**.
 
-The branch was clean after handoff commit **47dced4**. The local branch head and **origin/docs/depi-presentation-opening** both resolved to the same SHA at the last check. This local branch does not show an upstream-tracking marker in git status; use explicit origin ref names for fetch/push operations.
+The branch was clean after handoff commit **4003a6b**. The local branch head and **origin/docs/depi-presentation-opening** both resolved to the same SHA at the last check. This local branch does not show an upstream-tracking marker in git status; use explicit origin ref names for fetch/push operations.
 
 ### Latest visual changes
 
@@ -38,21 +38,21 @@ At the latest GitHub check after pushing the handoff on 3 December 2026:
 | Merged | false |
 | Draft | false |
 | Head branch | docs/depi-presentation-opening |
-| Head SHA | 47dced437ea4df5d034573c8a8753797cc8d472a |
+| Head SHA | 4003a6b84f44f06339840c5015e5018d90b81982 |
 | Base branch | main |
 | Base SHA recorded on PR | 05ea1a6e288b7ed2955f9c652e8defd233849f67 |
 | Current main SHA | 01ad4ecd09ad13032598d7b0fd50b8bae754a5f2 |
-| GitHub mergeable flag | true |
+| GitHub mergeable flag | unsettled: returned both true and false on consecutive reads; latest read was false |
 | Branch comparison | diverged: 6 commits ahead and 5 behind main |
 
-**Do not merge this PR without the user's explicit approval.** GitHub currently reports the PR as mergeable, but the branch remains diverged from current main (6 commits ahead, 5 behind). A future maintainer must fetch both refs, inspect the changed files and review the divergence before deciding whether to update the branch. Do not reset the branch, force-push, retarget the PR or merge it without explicit approval.
+**Do not merge this PR without the user's explicit approval.** GitHub's mergeability field returned both true and false in consecutive reads; the latest read returned false. Treat mergeability as unsettled. The branch remains diverged from current main (6 commits ahead, 5 behind). A future maintainer must fetch both refs, inspect the changed files and review the divergence before deciding whether to update the branch. Do not reset the branch, force-push, retarget the PR or merge it without explicit approval.
 
 The GitHub combined-status query returned no status entries for HEAD; this is **not evidence that CI passed**. Check workflow runs and PR checks directly before making a CI claim.
 
 Useful links:
 - [PR #1128](https://github.com/alaa157/caregiver-daily-notes/pull/1128)
 - [Latest presentation-content commit](https://github.com/alaa157/caregiver-daily-notes/commit/8bf2ee6cd5e0afb53b79b2696f93d87ed2737571)
-- [Latest handoff commit](https://github.com/alaa157/caregiver-daily-notes/commit/47dced437ea4df5d034573c8a8753797cc8d472a)
+- [Latest handoff commit](https://github.com/alaa157/caregiver-daily-notes/commit/4003a6b84f44f06339840c5015e5018d90b81982)
 - [Presentation branch](https://github.com/alaa157/caregiver-daily-notes/tree/docs/depi-presentation-opening)
 - [Main branch](https://github.com/alaa157/caregiver-daily-notes/tree/main)
 
