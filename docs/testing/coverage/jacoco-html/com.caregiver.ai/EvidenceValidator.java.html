@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EvidenceValidator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.ai</a> &gt; <span class="el_source">EvidenceValidator.java</span></div><h1>EvidenceValidator.java</h1><pre class="source lang-java linenums">package com.caregiver.ai;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Fail-closed evidence gate. Every observation must cite a supplied note id
+ * and carry a substantive quote. The normalized-substring quote check remains
+ * the final gate, but a quote must first clear a length floor and must not be
+ * made only of the serialization scaffolding that appears in the note text
+ * (field keys, state markers and structural keys). Cross-note pattern claims
+ * must cite at least two distinct notes, each with its own quote.
+ *
+ * &lt;p&gt;{@link #validatePartial} keeps the gate strict per observation but returns
+ * the surviving ones alongside the rejected ones, so one cosmetic mismatch
+ * cannot discard the whole summary. A structurally unusable response still
+ * fails. {@link #validate} preserves the original all-or-nothing contract for
+ * callers that require every observation to verify.&lt;/p&gt;
+ */
+public final class EvidenceValidator {
+
+  /** Minimum normalized characters in a quote before it can count as evidence. */
+  public static final int MIN_QUOTE_LENGTH = 8;
+  /** A single word or label is never evidence, however long it is. */
+  public static final int MIN_QUOTE_WORDS = 2;
+  /** Minimum distinct sources for a cross-note pattern claim. */
+  public static final int MIN_PATTERN_SOURCES = 2;
+
+<span class="fc" id="L34">  private static final Set&lt;String&gt; SCAFFOLDING_TOKENS = Set.copyOf(</span>
+<span class="fc" id="L35">      SummarySourceLoader.NON_EVIDENCE_TOKENS.stream()</span>
+<span class="fc" id="L36">          .map(token -&gt; token.toLowerCase(Locale.ROOT))</span>
+<span class="fc" id="L37">          .toList());</span>
+
+  private EvidenceValidator() {
+  }
+
+  /** All-or-nothing contract retained for callers that require full grounding. */
+  public static GroundedSummary validate(GroundedSummary summary, Map&lt;String, String&gt; noteTextsById) {
+<span class="fc" id="L44">    EvidenceValidation result = validatePartial(summary, noteTextsById);</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">    if (!result.rejected().isEmpty()) {</span>
+<span class="fc" id="L46">      throw new InvalidModelOutputException(result.rejected().getFirst().detail());</span>
+    }
+<span class="fc" id="L48">    return summary;</span>
+  }
+
+  /**
+   * Checks each observation independently. A quote that is not in its cited
+   * note is still rejected — only the granularity of failure changes. The
+   * returned result carries the surviving observations and every rejection
+   * with its index and detail.
+   */
+  public static EvidenceValidation validatePartial(GroundedSummary summary,
+      Map&lt;String, String&gt; noteTextsById) {
+<span class="fc bfc" id="L59" title="All 4 branches covered.">    if (summary == null || noteTextsById == null) {</span>
+<span class="fc" id="L60">      throw new IllegalArgumentException(&quot;summary and noteTextsById must be non-null&quot;);</span>
+    }
+<span class="fc" id="L62">    List&lt;SummaryObservation&gt; observations = summary.observations();</span>
+<span class="fc" id="L63">    Map&lt;String, String&gt; normalized = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">    for (Map.Entry&lt;String, String&gt; entry : noteTextsById.entrySet()) {</span>
+<span class="fc" id="L65">      normalized.put(entry.getKey(), ArabicNormalizer.normalize(entry.getValue()));</span>
+<span class="fc" id="L66">    }</span>
+<span class="fc" id="L67">    List&lt;SummaryObservation&gt; accepted = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L68">    List&lt;EvidenceValidation.Rejected&gt; rejected = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">    for (int i = 0; i &lt; observations.size(); i++) {</span>
+<span class="fc" id="L70">      SummaryObservation observation = observations.get(i);</span>
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">      if (observation == null) {</span>
+        // A missing observation makes the response structurally unusable.
+<span class="nc" id="L73">        throw new InvalidModelOutputException(&quot;Observation &quot; + i + &quot; is missing&quot;);</span>
+      }
+      try {
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        if (observation.hasPatternCitations()) {</span>
+<span class="fc" id="L77">          validatePattern(i, observation, normalized);</span>
+        } else {
+<span class="fc" id="L79">          validateCitation(i, observation.noteId(), observation.quote(), normalized);</span>
+        }
+<span class="fc" id="L81">        accepted.add(observation);</span>
+<span class="fc" id="L82">      } catch (InvalidModelOutputException violation) {</span>
+<span class="fc" id="L83">        rejected.add(new EvidenceValidation.Rejected(i, violation.getMessage()));</span>
+<span class="fc" id="L84">      }</span>
+    }
+<span class="fc" id="L86">    return new EvidenceValidation(accepted, rejected, EvidenceValidation.REASON_UNVERIFIED_QUOTE);</span>
+  }
+
+  private static void validatePattern(int index, SummaryObservation observation,
+      Map&lt;String, String&gt; normalized) {
+<span class="fc" id="L91">    List&lt;String&gt; noteIds = observation.noteIds();</span>
+<span class="fc" id="L92">    List&lt;String&gt; quotes = observation.quotes();</span>
+<span class="pc bpc" id="L93" title="3 of 6 branches missed.">    if (noteIds == null || quotes == null || noteIds.isEmpty()</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        || noteIds.size() != quotes.size()</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        || noteIds.size() &lt; MIN_PATTERN_SOURCES</span>
+<span class="pc bpc" id="L96" title="1 of 2 branches missed.">        || new HashSet&lt;&gt;(noteIds).size() &lt; MIN_PATTERN_SOURCES) {</span>
+<span class="fc" id="L97">      throw new InvalidModelOutputException(&quot;Observation &quot; + index + &quot; pattern claim must cite at least &quot;</span>
+          + MIN_PATTERN_SOURCES + &quot; distinct notes with one quote each&quot;);
+    }
+<span class="fc bfc" id="L100" title="All 2 branches covered.">    for (int source = 0; source &lt; noteIds.size(); source++) {</span>
+<span class="fc" id="L101">      validateCitation(index, noteIds.get(source), quotes.get(source), normalized);</span>
+    }
+<span class="fc" id="L103">  }</span>
+
+  private static void validateCitation(int index, String noteId, String rawQuote,
+      Map&lt;String, String&gt; normalized) {
+<span class="fc bfc" id="L107" title="All 2 branches covered.">    if (!normalized.containsKey(noteId)) {</span>
+<span class="fc" id="L108">      throw new InvalidModelOutputException(&quot;Observation &quot; + index + &quot; cites unknown note: &quot; + noteId);</span>
+    }
+<span class="pc bpc" id="L110" title="1 of 4 branches missed.">    if (rawQuote == null || rawQuote.isBlank()) {</span>
+<span class="fc" id="L111">      throw new InvalidModelOutputException(&quot;Observation &quot; + index + &quot; has empty quote&quot;);</span>
+    }
+<span class="fc" id="L113">    String quote = ArabicNormalizer.normalize(rawQuote).trim();</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">    if (isScaffoldingOnly(quote)) {</span>
+<span class="fc" id="L115">      throw new InvalidModelOutputException(&quot;Observation &quot; + index + &quot; quote is a field label or state marker&quot;);</span>
+    }
+<span class="fc bfc" id="L117" title="All 4 branches covered.">    if (quote.length() &lt; MIN_QUOTE_LENGTH || quote.split(&quot;\\s+&quot;).length &lt; MIN_QUOTE_WORDS) {</span>
+<span class="fc" id="L118">      throw new InvalidModelOutputException(&quot;Observation &quot; + index + &quot; quote is too short to be evidence&quot;);</span>
+    }
+<span class="fc bfc" id="L120" title="All 2 branches covered.">    if (!normalized.get(noteId).contains(quote)) {</span>
+<span class="fc" id="L121">      throw new InvalidModelOutputException(&quot;Observation &quot; + index + &quot; quote not found in note: &quot; + noteId);</span>
+    }
+<span class="fc" id="L123">  }</span>
+
+  private static boolean isScaffoldingOnly(String quote) {
+<span class="fc bfc" id="L126" title="All 2 branches covered.">    for (String token : quote.toLowerCase(Locale.ROOT).split(&quot;[^\\p{L}\\p{N}]+&quot;)) {</span>
+<span class="pc bpc" id="L127" title="1 of 4 branches missed.">      if (!token.isEmpty() &amp;&amp; !SCAFFOLDING_TOKENS.contains(token)) {</span>
+<span class="fc" id="L128">        return false;</span>
+      }
+    }
+<span class="fc" id="L131">    return true;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

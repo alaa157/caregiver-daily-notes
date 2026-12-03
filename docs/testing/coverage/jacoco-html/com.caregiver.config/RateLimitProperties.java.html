@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RateLimitProperties.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.config</a> &gt; <span class="el_source">RateLimitProperties.java</span></div><h1>RateLimitProperties.java</h1><pre class="source lang-java linenums">package com.caregiver.config;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.DefaultValue;
+
+import java.time.Duration;
+
+/**
+ * {@code rate-limit.*} configuration. Limits are plain numbers and durations
+ * so a deployment can tighten or relax them without a rebuild. Defaults are
+ * deliberately generous enough for the demo/test suite; production should
+ * override them (see application.yml).
+ */
+@ConfigurationProperties(prefix = &quot;rate-limit&quot;)
+public record RateLimitProperties(
+    @DefaultValue(&quot;true&quot;) boolean enabled,
+    @DefaultValue(&quot;200&quot;) int authIpMaxRequests,
+    @DefaultValue(&quot;1m&quot;) Duration authIpWindow,
+    @DefaultValue(&quot;50&quot;) int authAccountMaxRequests,
+    @DefaultValue(&quot;5m&quot;) Duration authAccountWindow,
+    @DefaultValue(&quot;120&quot;) int aiMaxRequests,
+    @DefaultValue(&quot;1m&quot;) Duration aiWindow) {
+
+<span class="fc" id="L24">  public RateLimitProperties {</span>
+<span class="pc bpc" id="L25" title="2 of 6 branches missed.">    if (authIpMaxRequests &lt;= 0 || authAccountMaxRequests &lt;= 0 || aiMaxRequests &lt;= 0) {</span>
+<span class="fc" id="L26">      throw new IllegalArgumentException(&quot;rate-limit capacities must be positive&quot;);</span>
+    }
+<span class="fc" id="L28">    requirePositive(authIpWindow, &quot;rate-limit.auth-ip-window&quot;);</span>
+<span class="fc" id="L29">    requirePositive(authAccountWindow, &quot;rate-limit.auth-account-window&quot;);</span>
+<span class="fc" id="L30">    requirePositive(aiWindow, &quot;rate-limit.ai-window&quot;);</span>
+<span class="fc" id="L31">  }</span>
+
+  private static void requirePositive(Duration duration, String name) {
+<span class="pc bpc" id="L34" title="2 of 6 branches missed.">    if (duration == null || duration.isZero() || duration.isNegative()) {</span>
+<span class="fc" id="L35">      throw new IllegalArgumentException(name + &quot; must be positive&quot;);</span>
+    }
+<span class="fc" id="L37">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

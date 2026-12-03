@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ActivityService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.notes</a> &gt; <span class="el_source">ActivityService.java</span></div><h1>ActivityService.java</h1><pre class="source lang-java linenums">package com.caregiver.notes;
+
+import com.caregiver.auth.AuthContext;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class ActivityService {
+  public static final int DEFAULT_LIMIT = 10;
+  public static final int MAX_LIMIT = 20;
+
+<span class="fc" id="L17">  private static final Comparator&lt;ActivityItemResponse&gt; NEWEST_FIRST =</span>
+<span class="fc" id="L18">      Comparator.comparing(ActivityItemResponse::createdAt).reversed()</span>
+<span class="fc" id="L19">          .thenComparing(ActivityItemResponse::id, Comparator.reverseOrder())</span>
+<span class="pc" id="L20">          .thenComparing(item -&gt; item.kind().name());</span>
+
+  private final DailyNoteRepository notes;
+  private final NoteAddendumRepository addenda;
+  private final NoteCorrectionEventRepository corrections;
+
+  public ActivityService(DailyNoteRepository notes, NoteAddendumRepository addenda,
+<span class="fc" id="L27">      NoteCorrectionEventRepository corrections) {</span>
+<span class="fc" id="L28">    this.notes = notes;</span>
+<span class="fc" id="L29">    this.addenda = addenda;</span>
+<span class="fc" id="L30">    this.corrections = corrections;</span>
+<span class="fc" id="L31">  }</span>
+
+  @Transactional(readOnly = true)
+  public List&lt;ActivityItemResponse&gt; recent(int limit) {
+<span class="pc bpc" id="L35" title="1 of 4 branches missed.">    if (limit &lt; 1 || limit &gt; MAX_LIMIT) {</span>
+<span class="fc" id="L36">      throw new IllegalArgumentException(&quot;limit must be between 1 and &quot; + MAX_LIMIT + &quot;.&quot;);</span>
+    }
+<span class="fc" id="L38">    UUID caregiverId = AuthContext.currentCaregiverId();</span>
+<span class="fc" id="L39">    PageRequest page = PageRequest.of(0, limit);</span>
+<span class="fc" id="L40">    List&lt;ActivityItemResponse&gt; items = new ArrayList&lt;&gt;(limit * 3);</span>
+<span class="fc" id="L41">    notes.findAllByCaregiver_IdOrderByCreatedAtDescIdDesc(caregiverId, page).forEach(note -&gt;</span>
+<span class="fc" id="L42">        items.add(new ActivityItemResponse(note.getId(), note.getId(), ActivityItemResponse.ActivityKind.note,</span>
+<span class="fc" id="L43">            note.getRecipient().getId(), note.getCreatedAt())));</span>
+<span class="fc" id="L44">    addenda.findAllByCaregiver_IdOrderByCreatedAtDescIdDesc(caregiverId, page).forEach(addendum -&gt;</span>
+<span class="fc" id="L45">        items.add(new ActivityItemResponse(addendum.getId(), addendum.getNote().getId(),</span>
+            ActivityItemResponse.ActivityKind.addendum,
+<span class="fc" id="L47">            addendum.getNote().getRecipient().getId(), addendum.getCreatedAt())));</span>
+<span class="fc" id="L48">    corrections.findAllByCaregiver_IdOrderByCreatedAtDescIdDesc(caregiverId, page).forEach(event -&gt;</span>
+<span class="fc" id="L49">        items.add(new ActivityItemResponse(event.getId(), event.getNote().getId(),</span>
+            ActivityItemResponse.ActivityKind.correction,
+<span class="fc" id="L51">            event.getNote().getRecipient().getId(), event.getCreatedAt())));</span>
+<span class="fc" id="L52">    return items.stream().sorted(NEWEST_FIRST).limit(limit).toList();</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PlanService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.plans</a> &gt; <span class="el_source">PlanService.java</span></div><h1>PlanService.java</h1><pre class="source lang-java linenums">package com.caregiver.plans;
+
+import com.caregiver.ai.PlanEvidenceValidator;
+import com.caregiver.audit.AuditService;
+import com.caregiver.auth.AuthContext;
+import com.caregiver.notes.DailyNote;
+import com.caregiver.notes.DailyNoteRepository;
+import com.caregiver.recipient.CareRecipient;
+import com.caregiver.recipient.CareRecipientRepository;
+import com.caregiver.recipient.InactiveRecipientException;
+import com.caregiver.recipient.RecipientNotFoundException;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@Service
+public class PlanService {
+  private final CarePlanRepository plans;
+  private final DailyNoteRepository notes;
+  private final CareRecipientRepository recipients;
+  private final AuditService audit;
+  private final PlanDocumentCodec documents;
+
+  public PlanService(CarePlanRepository plans, DailyNoteRepository notes, CareRecipientRepository recipients,
+<span class="fc" id="L34">      AuditService audit, PlanDocumentCodec documents) {</span>
+<span class="fc" id="L35">    this.plans = plans;</span>
+<span class="fc" id="L36">    this.notes = notes;</span>
+<span class="fc" id="L37">    this.recipients = recipients;</span>
+<span class="fc" id="L38">    this.audit = audit;</span>
+<span class="fc" id="L39">    this.documents = documents;</span>
+<span class="fc" id="L40">  }</span>
+
+  @Transactional
+  public PlanResponse saveSuggested(UUID recipientId, PlanRequest request) {
+<span class="fc" id="L44">    CareRecipient recipient = ownedRecipientForUpdate(recipientId);</span>
+<span class="fc" id="L45">    validateEvidence(recipient.getId(), request);</span>
+    String content;
+<span class="fc" id="L47">    UUID sourcePlanId = null;</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">    if (request.structuredContent() != null) {</span>
+<span class="pc bpc" id="L49" title="1 of 4 branches missed.">      if (request.content() != null &amp;&amp; !request.content().isBlank()) {</span>
+<span class="fc" id="L50">        throw new ProtectedPlanException();</span>
+      }
+<span class="fc" id="L52">      CarePlan baseline = currentAccepted(recipient.getId());</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">      PlanDocument baselineDocument = baseline == null ? null : documents.read(baseline);</span>
+<span class="fc bfc" id="L54" title="All 4 branches covered.">      if (baseline != null &amp;&amp; baselineDocument == null) {</span>
+<span class="fc" id="L55">        throw new ProtectedPlanException();</span>
+      }
+<span class="fc" id="L57">      MedicationHardLock.checkUnchanged(</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">          baselineDocument == null ? List.of() : baselineDocument.medications(),</span>
+<span class="fc" id="L59">          request.structuredContent().medications());</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">      sourcePlanId = baseline == null ? null : baseline.getId();</span>
+<span class="fc" id="L61">      content = documents.write(request.structuredContent());</span>
+<span class="fc" id="L62">    } else {</span>
+<span class="fc bfc" id="L63" title="All 4 branches covered.">      if (request.content() == null || request.content().isBlank()) {</span>
+<span class="fc" id="L64">        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;content must be non-blank&quot;);</span>
+      }
+<span class="fc" id="L66">      content = request.content();</span>
+    }
+<span class="fc" id="L68">    int version = plans.maxVersionForRecipient(recipientId) + 1;</span>
+<span class="fc" id="L69">    CarePlan plan = plans.save(new CarePlan(recipient, version, PlanStatus.SUGGESTED,</span>
+<span class="fc" id="L70">        content, request.sourceSummaryId(), sourcePlanId, encodeIds(request.evidenceNoteIds()), PlanSource.CAREGIVER_SUBMITTED));</span>
+<span class="fc" id="L71">    audit.record(&quot;PLAN_SUGGESTED&quot;, &quot;CARE_PLAN&quot;, plan.getId().toString(), &quot;version=&quot; + version);</span>
+<span class="fc" id="L72">    return response(plan);</span>
+  }
+
+  @Transactional(readOnly = true)
+  public PlanResponse activeAccepted(UUID recipientId) {
+<span class="fc" id="L77">    CareRecipient recipient = ownedRecipient(recipientId);</span>
+<span class="fc" id="L78">    return plans.findFirstByRecipient_IdAndStatusInOrderByVersionNumberDesc(recipient.getId(),</span>
+<span class="fc" id="L79">        List.of(PlanStatus.ACCEPTED, PlanStatus.EDITED_AND_ACCEPTED))</span>
+<span class="fc" id="L80">        .map(this::response).orElseThrow(PlanNotFoundException::new);</span>
+  }
+
+  @Transactional(readOnly = true)
+  public List&lt;PlanResponse&gt; history(UUID recipientId) {
+<span class="fc" id="L85">    CareRecipient recipient = ownedRecipient(recipientId);</span>
+<span class="fc" id="L86">    CarePlan current = currentAccepted(recipient.getId());</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">    UUID currentId = current == null ? null : current.getId();</span>
+<span class="fc" id="L88">    return plans.findAllByRecipient_IdOrderByVersionNumberDesc(recipient.getId()).stream()</span>
+<span class="fc" id="L89">        .map(plan -&gt; PlanResponse.from(plan, documents.read(plan),</span>
+<span class="fc bfc" id="L90" title="All 4 branches covered.">            plan.getStatus() == PlanStatus.SUGGESTED &amp;&amp; !Objects.equals(plan.getSourcePlanId(), currentId)))</span>
+<span class="fc" id="L91">        .toList();</span>
+  }
+
+  @Transactional
+  public PlanResponse accept(UUID recipientId, UUID planId) {
+<span class="fc" id="L96">    CareRecipient recipient = ownedRecipientForUpdate(recipientId);</span>
+<span class="fc" id="L97">    CarePlan target = ownedPlan(recipient, planId);</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">    if (target.getStatus() != PlanStatus.SUGGESTED) {</span>
+<span class="fc" id="L99">      throw new IllegalPlanTransitionException(&quot;Only a suggested plan can be accepted.&quot;);</span>
+    }
+    // Flush archived versions before the replacement claims the unique active-plan key.
+<span class="fc" id="L102">    requireCompatibleBaseline(recipient, target);</span>
+<span class="fc" id="L103">    archiveActivePlans(recipient.getId(), target.getId());</span>
+<span class="fc" id="L104">    target.changeStatus(PlanStatus.ACCEPTED);</span>
+<span class="fc" id="L105">    plans.saveAndFlush(target);</span>
+<span class="fc" id="L106">    audit.record(&quot;PLAN_ACCEPTED&quot;, &quot;CARE_PLAN&quot;, target.getId().toString(), &quot;version=&quot; + target.getVersionNumber());</span>
+<span class="fc" id="L107">    return response(target);</span>
+  }
+
+  @Transactional
+  public PlanResponse editAndAccept(UUID recipientId, UUID planId, EditPlanRequest request) {
+<span class="fc" id="L112">    CareRecipient recipient = ownedRecipientForUpdate(recipientId);</span>
+<span class="fc" id="L113">    CarePlan original = ownedPlan(recipient, planId);</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">    if (original.getStatus() != PlanStatus.SUGGESTED) {</span>
+<span class="fc" id="L115">      throw new IllegalPlanTransitionException(&quot;Only a suggested plan can be edited and accepted.&quot;);</span>
+    }
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">    if (request.expectedVersion() != original.getVersionNumber()) throw new IllegalPlanTransitionException(&quot;The source version changed.&quot;);</span>
+<span class="fc" id="L118">    PlanDocument source = documents.read(original);</span>
+<span class="pc bpc" id="L119" title="2 of 6 branches missed.">    if (source == null || request.changes() == null || request.changes().size() != source.changes().size()) throw new ProtectedPlanException();</span>
+<span class="fc" id="L120">    requireCompatibleBaseline(recipient, original);</span>
+<span class="fc" id="L121">    List&lt;SuggestedPlanChange&gt; changes = new ArrayList&lt;&gt;(source.changes());</span>
+<span class="fc" id="L122">    var seen = new HashSet&lt;Integer&gt;();</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">    for (PlanChangeEdit edit : request.changes()) {</span>
+<span class="pc bpc" id="L124" title="3 of 6 branches missed.">      if (edit.index() &lt; 0 || edit.index() &gt;= changes.size() || !seen.add(edit.index())) throw new ProtectedPlanException();</span>
+<span class="fc" id="L125">      SuggestedPlanChange current = source.changes().get(edit.index());</span>
+<span class="pc bpc" id="L126" title="1 of 2 branches missed.">      if (!edit.params().keySet().equals(current.params().keySet())</span>
+<span class="pc bpc" id="L127" title="3 of 6 branches missed.">          || edit.params().values().stream().anyMatch(value -&gt; value.length() &gt; 500 || value.isBlank())) throw new ProtectedPlanException();</span>
+<span class="fc" id="L128">      changes.set(edit.index(), new SuggestedPlanChange(current.action(), edit.params(), current.reason(), current.evidenceNoteIds()));</span>
+<span class="fc" id="L129">    }</span>
+<span class="pc bpc" id="L130" title="1 of 2 branches missed.">    if (changes.equals(source.changes())) throw new ProtectedPlanException();</span>
+<span class="fc" id="L131">    PlanDocument editedDocument = new PlanDocument(1, changes, source.medications());</span>
+<span class="fc" id="L132">    MedicationHardLock.checkUnchanged(source.medications(), editedDocument.medications());</span>
+<span class="fc" id="L133">    String content = documents.write(editedDocument);</span>
+<span class="fc" id="L134">    int version = plans.maxVersionForRecipient(recipient.getId()) + 1;</span>
+<span class="fc" id="L135">    archiveActivePlans(recipient.getId(), null);</span>
+<span class="fc" id="L136">    original.changeStatus(PlanStatus.ARCHIVED);</span>
+<span class="fc" id="L137">    plans.saveAndFlush(original);</span>
+<span class="fc" id="L138">    CarePlan edited = plans.save(new CarePlan(recipient, version, PlanStatus.EDITED_AND_ACCEPTED,</span>
+<span class="fc" id="L139">        content, original.getSourceSummaryId(), original.getId(), original.getEvidenceNoteIds(), PlanSource.CAREGIVER_EDITED));</span>
+<span class="fc" id="L140">    audit.record(&quot;PLAN_EDITED_AND_ACCEPTED&quot;, &quot;CARE_PLAN&quot;, edited.getId().toString(),</span>
+<span class="fc" id="L141">        &quot;version=&quot; + version + &quot;;sourceVersion=&quot; + original.getVersionNumber());</span>
+<span class="fc" id="L142">    plans.flush();</span>
+<span class="fc" id="L143">    return response(edited);</span>
+  }
+
+  @Transactional
+  public PlanResponse dismiss(UUID recipientId, UUID planId) {
+<span class="fc" id="L148">    CareRecipient recipient = ownedRecipientForUpdate(recipientId);</span>
+<span class="fc" id="L149">    CarePlan plan = ownedPlan(recipient, planId);</span>
+<span class="fc" id="L150">    plan.changeStatus(PlanStatus.DISMISSED);</span>
+<span class="fc" id="L151">    plans.save(plan);</span>
+<span class="fc" id="L152">    audit.record(&quot;PLAN_DISMISSED&quot;, &quot;CARE_PLAN&quot;, plan.getId().toString(), &quot;version=&quot; + plan.getVersionNumber());</span>
+<span class="fc" id="L153">    return response(plan);</span>
+  }
+
+  /** Called only after the server-side AI validator; the current baseline is rechecked under lock. */
+  @Transactional
+  public PlanResponse saveGenerated(UUID recipientId, SuggestedPlan suggestion, String summaryReference) {
+<span class="fc" id="L159">    CareRecipient recipient = ownedRecipientForUpdate(recipientId);</span>
+<span class="fc" id="L160">    CarePlan current = currentAccepted(recipientId);</span>
+<span class="pc bpc" id="L161" title="1 of 4 branches missed.">    if (!Objects.equals(suggestion.basedOnPlanId(), current == null ? null : current.getId().toString())) {</span>
+<span class="nc" id="L162">      throw new IllegalPlanTransitionException(&quot;The accepted baseline changed. Generate a fresh suggestion.&quot;);</span>
+    }
+<span class="fc bfc" id="L164" title="All 2 branches covered.">    PlanDocument baseline = current == null ? null : documents.read(current);</span>
+<span class="pc bpc" id="L165" title="1 of 4 branches missed.">    if (current != null &amp;&amp; baseline == null) throw new ProtectedPlanException();</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">    List&lt;MedicationEntry&gt; medications = baseline == null ? List.of() : baseline.medications();</span>
+<span class="fc" id="L167">    MedicationHardLock.checkUnchanged(medications, suggestion.currentMedications());</span>
+<span class="fc" id="L168">    MedicationHardLock.checkUnchanged(medications, suggestion.proposedMedications());</span>
+<span class="fc" id="L169">    PlanDocument document = new PlanDocument(1, suggestion.changes(), medications);</span>
+<span class="fc" id="L170">    List&lt;String&gt; evidence = suggestion.changes().stream().flatMap(change -&gt; change.evidenceNoteIds().stream()).distinct().toList();</span>
+<span class="fc" id="L171">    CarePlan saved = plans.saveAndFlush(new CarePlan(recipient, plans.maxVersionForRecipient(recipientId) + 1,</span>
+<span class="fc" id="L172">        PlanStatus.SUGGESTED, documents.write(document), summaryReference,</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">        current == null ? null : current.getId(), encodeIds(evidence), PlanSource.AI_GENERATED));</span>
+<span class="fc" id="L174">    audit.record(&quot;PLAN_SUGGESTED&quot;, &quot;CARE_PLAN&quot;, saved.getId().toString(), &quot;version=&quot; + saved.getVersionNumber() + &quot;;source=AI_GENERATED&quot;);</span>
+<span class="fc" id="L175">    return response(saved);</span>
+  }
+
+<span class="fc" id="L178">  private PlanResponse response(CarePlan plan) { return PlanResponse.from(plan, documents.read(plan)); }</span>
+
+  private CarePlan currentAccepted(UUID recipientId) {
+<span class="fc" id="L181">    return plans.findFirstByRecipient_IdAndStatusInOrderByVersionNumberDesc(recipientId,</span>
+<span class="fc" id="L182">        List.of(PlanStatus.ACCEPTED, PlanStatus.EDITED_AND_ACCEPTED)).orElse(null);</span>
+  }
+
+  private void requireCompatibleBaseline(CareRecipient recipient, CarePlan target) {
+<span class="fc" id="L186">    CarePlan current = currentAccepted(recipient.getId());</span>
+<span class="fc" id="L187">    PlanDocument next = documents.read(target);</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">    PlanDocument baseline = current == null ? null : documents.read(current);</span>
+<span class="pc bpc" id="L189" title="1 of 4 branches missed.">    if (next == null) { if (baseline != null) throw new ProtectedPlanException(); return; }</span>
+<span class="pc bpc" id="L190" title="1 of 4 branches missed.">    if (current != null &amp;&amp; baseline == null) throw new ProtectedPlanException();</span>
+<span class="fc bfc" id="L191" title="All 4 branches covered.">    if (!Objects.equals(target.getSourcePlanId(), current == null ? null : current.getId())) {</span>
+<span class="fc" id="L192">      throw new IllegalPlanTransitionException(&quot;The accepted baseline changed. Generate a fresh suggestion.&quot;);</span>
+    }
+<span class="fc bfc" id="L194" title="All 2 branches covered.">    MedicationHardLock.checkUnchanged(baseline == null ? List.of() : baseline.medications(), next.medications());</span>
+<span class="fc" id="L195">  }</span>
+
+  /** Internal service boundary for AI/summary orchestration; never trusts a client-supplied owner. */
+  @Transactional(readOnly = true)
+  public void requireGenerationAccess(UUID recipientId) {
+<span class="fc bfc" id="L200" title="All 2 branches covered.">    if (!ownedRecipient(recipientId).isActive()) throw new InactiveRecipientException();</span>
+<span class="fc" id="L201">  }</span>
+
+  @Transactional(readOnly = true)
+  public PlanResponse latestAcceptedForAi(UUID recipientId) {
+<span class="fc" id="L205">    return activeAccepted(recipientId);</span>
+  }
+
+  private void archiveActivePlans(UUID recipientId, UUID exceptId) {
+<span class="fc bfc" id="L209" title="All 2 branches covered.">    for (CarePlan current : plans.findAcceptedByRecipient(recipientId,</span>
+<span class="fc" id="L210">        List.of(PlanStatus.ACCEPTED, PlanStatus.EDITED_AND_ACCEPTED))) {</span>
+<span class="pc bpc" id="L211" title="1 of 4 branches missed.">      if (exceptId == null || !current.getId().equals(exceptId)) {</span>
+<span class="fc" id="L212">        current.changeStatus(PlanStatus.ARCHIVED);</span>
+<span class="fc" id="L213">        plans.saveAndFlush(current);</span>
+<span class="fc" id="L214">        audit.record(&quot;PLAN_ARCHIVED&quot;, &quot;CARE_PLAN&quot;, current.getId().toString(),</span>
+<span class="fc" id="L215">            &quot;version=&quot; + current.getVersionNumber());</span>
+      }
+<span class="fc" id="L217">    }</span>
+<span class="fc" id="L218">  }</span>
+
+  private CareRecipient ownedRecipient(UUID recipientId) {
+<span class="fc" id="L221">    return recipients.findByIdAndCaregiver_Id(recipientId, AuthContext.currentCaregiverId())</span>
+<span class="fc" id="L222">        .orElseThrow(RecipientNotFoundException::new);</span>
+  }
+
+  private CareRecipient ownedRecipientForUpdate(UUID recipientId) {
+<span class="fc" id="L226">    CareRecipient recipient = recipients.findOwnedForUpdate(recipientId, AuthContext.currentCaregiverId())</span>
+<span class="fc" id="L227">        .orElseThrow(RecipientNotFoundException::new);</span>
+<span class="fc bfc" id="L228" title="All 2 branches covered.">    if (!recipient.isActive()) {</span>
+<span class="fc" id="L229">      throw new InactiveRecipientException();</span>
+    }
+<span class="fc" id="L231">    return recipient;</span>
+  }
+
+  private CarePlan ownedPlan(CareRecipient recipient, UUID planId) {
+<span class="fc" id="L235">    return plans.findByIdAndRecipient_Id(planId, recipient.getId())</span>
+<span class="fc" id="L236">        .orElseThrow(PlanNotFoundException::new);</span>
+  }
+
+  private String encodeIds(List&lt;String&gt; ids) {
+<span class="pc bpc" id="L240" title="1 of 4 branches missed.">    return ids == null || ids.isEmpty() ? null : ids.stream().collect(Collectors.joining(&quot;,&quot;));</span>
+  }
+
+  private void validateEvidence(UUID recipientId, PlanRequest request) {
+<span class="fc" id="L244">    List&lt;List&lt;String&gt;&gt; evidenceGroups = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L245">    List&lt;Integer&gt; changeIndexes = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L246" title="All 2 branches covered.">    if (!request.evidenceNoteIds().isEmpty()) {</span>
+<span class="fc" id="L247">      evidenceGroups.add(request.evidenceNoteIds());</span>
+<span class="fc" id="L248">      changeIndexes.add(-1);</span>
+    }
+<span class="fc bfc" id="L250" title="All 2 branches covered.">    if (request.structuredContent() != null) {</span>
+<span class="fc bfc" id="L251" title="All 2 branches covered.">      for (int i = 0; i &lt; request.structuredContent().changes().size(); i++) {</span>
+<span class="fc" id="L252">        evidenceGroups.add(request.structuredContent().changes().get(i).evidenceNoteIds());</span>
+<span class="fc" id="L253">        changeIndexes.add(i);</span>
+      }
+    }
+<span class="fc bfc" id="L256" title="All 2 branches covered.">    if (evidenceGroups.isEmpty()) return;</span>
+
+<span class="fc" id="L258">    Set&lt;UUID&gt; requestedIds = new HashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L259" title="All 2 branches covered.">    for (int i = 0; i &lt; evidenceGroups.size(); i++) {</span>
+<span class="fc" id="L260">      int changeIndex = changeIndexes.get(i);</span>
+<span class="fc bfc" id="L261" title="All 2 branches covered.">      for (String noteId : evidenceGroups.get(i)) {</span>
+<span class="fc" id="L262">        requestedIds.add(PlanEvidenceValidator.parseNoteId(noteId, changeIndex));</span>
+<span class="fc" id="L263">      }</span>
+    }
+<span class="fc" id="L265">    Set&lt;UUID&gt; validNoteIds = notes.findAllByIdInAndRecipient_Id(requestedIds, recipientId).stream()</span>
+<span class="fc" id="L266">        .map(DailyNote::getId)</span>
+<span class="fc" id="L267">        .collect(Collectors.toSet());</span>
+<span class="fc bfc" id="L268" title="All 2 branches covered.">    for (int i = 0; i &lt; evidenceGroups.size(); i++) {</span>
+<span class="fc" id="L269">      PlanEvidenceValidator.validateRecipientNoteIds(</span>
+<span class="fc" id="L270">          evidenceGroups.get(i), validNoteIds, changeIndexes.get(i));</span>
+    }
+<span class="fc" id="L272">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ByokConnectionTestRequest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.ai</a> &gt; <span class="el_source">ByokConnectionTestRequest.java</span></div><h1>ByokConnectionTestRequest.java</h1><pre class="source lang-java linenums">package com.caregiver.ai;
+
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+/** Request-only credentials for a fixed provider connection probe. */
+public final class ByokConnectionTestRequest {
+  private final ProviderCredentials credentials;
+  private final String providerId;
+  private final String model;
+  private final String errorCode;
+
+  @JsonCreator
+<span class="fc" id="L15">  public ByokConnectionTestRequest(@JsonProperty(&quot;credentials&quot;) CredentialInput input) {</span>
+<span class="fc" id="L16">    ProviderCredentials parsed = null;</span>
+<span class="fc" id="L17">    String acceptedProviderId = null;</span>
+<span class="fc" id="L18">    String acceptedModel = null;</span>
+    String validationError;
+
+<span class="pc bpc" id="L21" title="1 of 2 branches missed.">    if (input == null) {</span>
+<span class="nc" id="L22">      validationError = &quot;invalid_provider&quot;;</span>
+    } else {
+<span class="fc" id="L24">      String baseUrl = baseUrlFor(input.providerId);</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">      if (baseUrl == null) {</span>
+<span class="fc" id="L26">        validationError = &quot;invalid_provider&quot;;</span>
+      } else {
+<span class="fc" id="L28">        acceptedProviderId = input.providerId;</span>
+<span class="pc bpc" id="L29" title="1 of 4 branches missed.">        if (input.model == null || !ProviderCredentials.MODEL_ID_PATTERN.matcher(input.model).matches()) {</span>
+<span class="fc" id="L30">          validationError = &quot;invalid_model&quot;;</span>
+        } else {
+<span class="fc" id="L32">          acceptedModel = input.model;</span>
+<span class="pc bpc" id="L33" title="2 of 4 branches missed.">          if (input.apiKey == null || input.apiKey.isBlank()) {</span>
+<span class="nc" id="L34">            validationError = &quot;invalid_key&quot;;</span>
+          } else {
+            try {
+<span class="fc" id="L37">              parsed = new ProviderCredentials(input.providerId, baseUrl, input.model, input.apiKey);</span>
+<span class="fc" id="L38">              validationError = null;</span>
+<span class="nc" id="L39">            } catch (IllegalArgumentException invalidCredentials) {</span>
+<span class="nc" id="L40">              validationError = &quot;invalid_provider&quot;;</span>
+<span class="fc" id="L41">            }</span>
+          }
+        }
+      }
+    }
+
+<span class="fc" id="L47">    this.credentials = parsed;</span>
+<span class="fc" id="L48">    this.providerId = acceptedProviderId;</span>
+<span class="fc" id="L49">    this.model = acceptedModel;</span>
+<span class="fc" id="L50">    this.errorCode = validationError;</span>
+<span class="fc" id="L51">  }</span>
+
+  @JsonIgnore
+  ProviderCredentials credentials() {
+<span class="fc" id="L55">    return credentials;</span>
+  }
+
+  String providerId() {
+<span class="fc" id="L59">    return providerId;</span>
+  }
+
+  String model() {
+<span class="fc" id="L63">    return model;</span>
+  }
+
+  String errorCode() {
+<span class="fc" id="L67">    return errorCode;</span>
+  }
+
+  private static String baseUrlFor(String providerId) {
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">    if (providerId == null) {</span>
+<span class="nc" id="L72">      return null;</span>
+    }
+<span class="pc bpc" id="L74" title="3 of 5 branches missed.">    return switch (providerId) {</span>
+<span class="nc" id="L75">      case &quot;OPENAI&quot; -&gt; &quot;https://api.openai.com/v1&quot;;</span>
+<span class="fc" id="L76">      case &quot;GEMINI&quot; -&gt; &quot;https://generativelanguage.googleapis.com&quot;;</span>
+<span class="nc" id="L77">      case &quot;XAI&quot; -&gt; &quot;https://api.x.ai/v1&quot;;</span>
+<span class="nc" id="L78">      case &quot;OPEN_ROUTER&quot; -&gt; &quot;https://openrouter.ai/api/v1&quot;;</span>
+<span class="fc" id="L79">      default -&gt; null;</span>
+    };
+  }
+
+  public static final class CredentialInput {
+    private final String providerId;
+    private final String model;
+    private final String apiKey;
+
+    @JsonCreator
+    public CredentialInput(
+        @JsonProperty(&quot;providerId&quot;) String providerId,
+        @JsonProperty(&quot;model&quot;) String model,
+<span class="fc" id="L92">        @JsonProperty(&quot;apiKey&quot;) String apiKey) {</span>
+<span class="fc" id="L93">      this.providerId = providerId;</span>
+<span class="fc" id="L94">      this.model = model;</span>
+<span class="fc" id="L95">      this.apiKey = apiKey;</span>
+<span class="fc" id="L96">    }</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

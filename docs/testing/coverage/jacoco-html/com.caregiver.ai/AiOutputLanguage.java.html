@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AiOutputLanguage.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.ai</a> &gt; <span class="el_source">AiOutputLanguage.java</span></div><h1>AiOutputLanguage.java</h1><pre class="source lang-java linenums">package com.caregiver.ai;
+
+import java.util.Locale;
+
+/** Validates the requested generated-text language and preserves legacy note-language behavior. */
+final class AiOutputLanguage {
+  static final String NOTES = &quot;notes&quot;;
+
+  private AiOutputLanguage() {}
+
+  static String normalize(String language) {
+<span class="pc bpc" id="L12" title="1 of 4 branches missed.">    if (language == null || language.isBlank()) return NOTES;</span>
+<span class="fc bfc" id="L13" title="All 4 branches covered.">    return switch (language.trim().toLowerCase(Locale.ROOT)) {</span>
+<span class="fc" id="L14">      case &quot;ar&quot; -&gt; &quot;ar&quot;;</span>
+<span class="fc" id="L15">      case &quot;en&quot; -&gt; &quot;en&quot;;</span>
+<span class="fc" id="L16">      case NOTES -&gt; NOTES;</span>
+<span class="fc" id="L17">      default -&gt; throw new IllegalArgumentException(&quot;language must be ar or en&quot;);</span>
+    };
+  }
+
+  static String promptLanguage(String language) {
+<span class="fc bfc" id="L22" title="All 3 branches covered.">    return switch (normalize(language)) {</span>
+<span class="fc" id="L23">      case &quot;ar&quot; -&gt; &quot;Arabic&quot;;</span>
+<span class="fc" id="L24">      case &quot;en&quot; -&gt; &quot;English&quot;;</span>
+<span class="fc" id="L25">      default -&gt; &quot;the language of the note text they describe (English or Arabic)&quot;;</span>
+    };
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

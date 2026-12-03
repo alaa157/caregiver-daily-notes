@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PlanGenerationService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.ai</a> &gt; <span class="el_source">PlanGenerationService.java</span></div><h1>PlanGenerationService.java</h1><pre class="source lang-java linenums">package com.caregiver.ai;
+
+import com.caregiver.plans.PlanDocument;
+import com.caregiver.plans.PlanNotFoundException;
+import com.caregiver.plans.PlanResponse;
+import com.caregiver.plans.PlanService;
+import com.caregiver.plans.ProtectedPlanException;
+import com.caregiver.plans.StoredPlanVersion;
+import com.caregiver.plans.SuggestedPlan;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+@Service
+public class PlanGenerationService {
+<span class="fc" id="L23">  private static final Logger log = LoggerFactory.getLogger(PlanGenerationService.class);</span>
+
+  private final SummaryApplicationService summaries;
+  private final PlanService plans;
+  private final ProviderDeadline provider;
+  private final ObjectMapper mapper;
+<span class="fc" id="L29">  public PlanGenerationService(SummaryApplicationService summaries, PlanService plans, ProviderDeadline provider, ObjectMapper mapper) {</span>
+<span class="fc" id="L30">    this.summaries = summaries; this.plans = plans; this.provider = provider; this.mapper = mapper;</span>
+<span class="fc" id="L31">  }</span>
+  public PlanGenerationController.Result generate(ByokPlanGenerationRequest request) {
+<span class="fc" id="L33">    SummaryRequest summaryRequest = request.summary();</span>
+<span class="fc" id="L34">    ProviderCredentials credentials = request.credentials();</span>
+<span class="fc" id="L35">    plans.requireGenerationAccess(UUID.fromString(summaryRequest.recipientId()));</span>
+<span class="fc" id="L36">    var generated = summaries.generate(summaryRequest, credentials);</span>
+<span class="fc" id="L37">    SummaryResult summary = generated.result();</span>
+<span class="fc bfc" id="L38" title="All 4 branches covered.">    if (summary.summary().aiUnavailable() || summary.summary().observations().isEmpty()) return unavailable(summary.safety());</span>
+<span class="fc" id="L39">    UUID recipientId = UUID.fromString(summaryRequest.recipientId());</span>
+<span class="fc" id="L40">    PlanResponse accepted = null;</span>
+<span class="fc" id="L41">    try { accepted = plans.latestAcceptedForAi(recipientId); } catch (PlanNotFoundException noAcceptedPlan) { /* First plan. */ }</span>
+<span class="pc bpc" id="L42" title="1 of 4 branches missed.">    if (accepted != null &amp;&amp; accepted.structuredContent() == null) return unavailable(summary.safety());</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">    PlanDocument baseline = accepted == null ? null : accepted.structuredContent();</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">    StoredPlanVersion last = accepted == null ? null : new StoredPlanVersion(accepted.id().toString(),</span>
+<span class="fc" id="L45">        new SuggestedPlan(baseline.changes(), baseline.medications(), baseline.medications(), null));</span>
+<span class="fc" id="L46">    String reference = fingerprint(summary);</span>
+<span class="fc" id="L47">    AtomicReference&lt;PlanResponse&gt; saved = new AtomicReference&lt;&gt;();</span>
+<span class="fc" id="L48">    var pipeline = new PlanSuggestionService(provider::complete, (id, suggestion) -&gt; {</span>
+<span class="fc" id="L49">      PlanResponse response = plans.saveGenerated(UUID.fromString(id), suggestion, reference);</span>
+<span class="fc" id="L50">      saved.set(response);</span>
+<span class="fc" id="L51">      return new StoredPlanVersion(response.id().toString(), suggestion);</span>
+    });
+    try {
+<span class="fc" id="L54">      var result = pipeline.suggest(new PlanSuggestionRequest(summaryRequest.recipientId(), summary.summary(),</span>
+<span class="fc" id="L55">          summary.safety(), generated.notes().stream().collect(Collectors.toMap(SummaryNote::noteId, SummaryNote::text)),</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">          last, baseline == null ? List.of() : baseline.medications(), summaryRequest.language()), credentials);</span>
+<span class="pc bpc" id="L57" title="1 of 2 branches missed.">      return result.aiUnavailable() ? unavailable(summary.safety())</span>
+<span class="fc" id="L58">          : new PlanGenerationController.Result(saved.get(), false, summary.safety(), result.removedUnsafeChanges());</span>
+<span class="nc" id="L59">    } catch (ProtectedPlanException protectedPlan) {</span>
+<span class="nc" id="L60">      log.warn(&quot;plan_generation_failed reason={} recipientId={}&quot;,</span>
+<span class="nc" id="L61">          PlanFailureCodes.PROTECTED_PLAN, summaryRequest.recipientId());</span>
+<span class="nc" id="L62">      return unavailable(summary.safety());</span>
+<span class="fc" id="L63">    } catch (InvalidModelOutputException invalidSuggestion) {</span>
+      // Log only the stable reason code and the recipient identifier. The
+      // exception message may contain plan or note content and is never logged.
+<span class="fc" id="L66">      log.warn(&quot;plan_generation_failed reason={} recipientId={}&quot;,</span>
+<span class="fc" id="L67">          invalidSuggestion.reasonCode(), summaryRequest.recipientId());</span>
+<span class="fc" id="L68">      return unavailable(summary.safety());</span>
+    }
+  }
+<span class="fc" id="L71">  private PlanGenerationController.Result unavailable(SafetyEvaluation safety) { return new PlanGenerationController.Result(null, true, safety, 0); }</span>
+  private String fingerprint(SummaryResult result) {
+<span class="fc" id="L73">    try { return &quot;summary-sha256:&quot; + HexFormat.of().formatHex(MessageDigest.getInstance(&quot;SHA-256&quot;).digest(mapper.writeValueAsBytes(result))); }</span>
+<span class="nc" id="L74">    catch (Exception serializationFailure) { throw new IllegalStateException(&quot;Could not identify the source summary.&quot;); }</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

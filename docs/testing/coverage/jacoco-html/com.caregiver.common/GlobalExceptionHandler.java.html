@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GlobalExceptionHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.common</a> &gt; <span class="el_source">GlobalExceptionHandler.java</span></div><h1>GlobalExceptionHandler.java</h1><pre class="source lang-java linenums">package com.caregiver.common;
+
+import com.caregiver.ai.InvalidModelOutputException;
+import com.caregiver.auth.BadCredentialsException;
+import com.caregiver.auth.DuplicateEmailException;
+import com.caregiver.auth.FieldValidationException;
+import com.caregiver.auth.InvalidTokenException;
+import com.caregiver.auth.ValidationException;
+import com.caregiver.medications.InvalidIntakeTimeException;
+import com.caregiver.notes.FutureNoteDateException;
+import com.caregiver.notes.NoteConflictException;
+import com.caregiver.notes.NoteNotFoundException;
+import com.caregiver.plans.IllegalPlanTransitionException;
+import com.caregiver.plans.PlanNotFoundException;
+import com.caregiver.plans.ProtectedPlanException;
+import com.caregiver.recipient.InactiveRecipientException;
+import com.caregiver.recipient.RecipientNotFoundException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.server.ResponseStatusException;
+
+/**
+ * The only MVC exception handler in the application. It applies one status
+ * matrix and one {@link ApiError} body to every domain; domain-specific codes
+ * are preserved in that shared shape so existing clients keep working.
+ */
+@RestControllerAdvice
+<span class="fc" id="L42">public class GlobalExceptionHandler {</span>
+
+<span class="fc" id="L44">  private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);</span>
+  private static final String INACTIVE_MESSAGE =
+      &quot;Archived or legacy-review recipients cannot be changed in ordinary workflows.&quot;;
+
+  // 422 — validation -------------------------------------------------------
+
+  @ExceptionHandler(MethodArgumentNotValidException.class)
+  public ResponseEntity&lt;ApiError&gt; validation(MethodArgumentNotValidException e) {
+<span class="fc" id="L52">    Map&lt;String, String&gt; fields = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L53">    e.getBindingResult().getFieldErrors()</span>
+<span class="fc" id="L54">        .forEach(field -&gt; fields.putIfAbsent(field.getField(), field.getDefaultMessage()));</span>
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">    String message = fields.isEmpty() ? &quot;Request validation failed.&quot;</span>
+<span class="fc" id="L56">        : fields.entrySet().iterator().next().getKey() + &quot;: &quot; + fields.values().iterator().next();</span>
+<span class="fc" id="L57">    return unprocessable(new ApiError(&quot;VALIDATION_ERROR&quot;, message, fields));</span>
+  }
+
+  @ExceptionHandler(ConstraintViolationException.class)
+  public ResponseEntity&lt;ApiError&gt; constraint(ConstraintViolationException e) {
+<span class="nc" id="L62">    Map&lt;String, String&gt; fields = new LinkedHashMap&lt;&gt;();</span>
+<span class="nc" id="L63">    e.getConstraintViolations().forEach(violation -&gt;</span>
+<span class="nc" id="L64">        fields.putIfAbsent(violation.getPropertyPath().toString(), violation.getMessage()));</span>
+<span class="nc" id="L65">    return unprocessable(new ApiError(&quot;VALIDATION_ERROR&quot;, &quot;Request validation failed.&quot;, fields));</span>
+  }
+
+  @ExceptionHandler(DuplicateEmailException.class)
+  public ResponseEntity&lt;ApiError&gt; duplicate(DuplicateEmailException e) {
+<span class="fc" id="L70">    return unprocessable(new ApiError(&quot;DUPLICATE_EMAIL&quot;, &quot;Email is already registered.&quot;));</span>
+  }
+
+  @ExceptionHandler(ValidationException.class)
+  public ResponseEntity&lt;ApiError&gt; domainValidation(ValidationException e) {
+<span class="fc" id="L75">    return unprocessable(new ApiError(&quot;VALIDATION_ERROR&quot;, e.getMessage()));</span>
+  }
+
+  @ExceptionHandler(FieldValidationException.class)
+  public ResponseEntity&lt;ApiError&gt; fieldValidation(FieldValidationException e) {
+<span class="fc" id="L80">    return unprocessable(new ApiError(&quot;VALIDATION_ERROR&quot;, e.getMessage(),</span>
+<span class="fc" id="L81">        Map.of(e.field(), e.getMessage())));</span>
+  }
+
+  @ExceptionHandler({ProtectedPlanException.class, InvalidModelOutputException.class})
+  public ResponseEntity&lt;ApiError&gt; protectedFields(RuntimeException e) {
+<span class="fc" id="L86">    return unprocessable(new ApiError(&quot;PROTECTED_PLAN_FIELDS&quot;,</span>
+        &quot;Protected plan fields cannot be changed by this operation.&quot;));
+  }
+
+  // 400 — malformed or invalid requests ------------------------------------
+
+  @ExceptionHandler(HttpMessageNotReadableException.class)
+  public ResponseEntity&lt;ApiError&gt; unreadable(HttpMessageNotReadableException e) {
+<span class="fc" id="L94">    return bad(new ApiError(&quot;VALIDATION_ERROR&quot;, &quot;Malformed request body.&quot;));</span>
+  }
+
+  @ExceptionHandler(MissingServletRequestParameterException.class)
+  public ResponseEntity&lt;ApiError&gt; missingParameter(MissingServletRequestParameterException e) {
+<span class="fc" id="L99">    return bad(new ApiError(&quot;MISSING_PARAMETER&quot;,</span>
+<span class="fc" id="L100">        &quot;Required request parameter '&quot; + e.getParameterName() + &quot;' is missing.&quot;));</span>
+  }
+
+  @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+  public ResponseEntity&lt;ApiError&gt; invalidParameter(MethodArgumentTypeMismatchException e,
+      HttpServletRequest request) {
+    String code;
+<span class="pc bpc" id="L107" title="1 of 2 branches missed.">    if (&quot;status&quot;.equals(e.getName())) {</span>
+<span class="nc" id="L108">      code = &quot;INVALID_LIFECYCLE_STATUS&quot;;</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">    } else if (isDomain(request, &quot;/api/recipients&quot;, &quot;/api/medications&quot;)) {</span>
+<span class="fc" id="L110">      code = &quot;INVALID_ID&quot;;</span>
+    } else {
+<span class="fc" id="L112">      code = &quot;INVALID_PARAMETER&quot;;</span>
+    }
+<span class="fc" id="L114">    return bad(new ApiError(code, &quot;Request parameter '&quot; + e.getName() + &quot;' has an invalid value.&quot;));</span>
+  }
+
+  @ExceptionHandler(IllegalArgumentException.class)
+  public ResponseEntity&lt;ApiError&gt; illegalArgument(IllegalArgumentException e, HttpServletRequest request) {
+<span class="fc bfc" id="L119" title="All 2 branches covered.">    String code = isDomain(request, &quot;/api/notes&quot;) ? &quot;INVALID_REQUEST&quot; : &quot;VALIDATION_ERROR&quot;;</span>
+<span class="pc bpc" id="L120" title="1 of 2 branches missed.">    return bad(new ApiError(code, e.getMessage() == null ? &quot;Request contains invalid values.&quot; : e.getMessage()));</span>
+  }
+
+  @ExceptionHandler(FutureNoteDateException.class)
+  public ResponseEntity&lt;ApiError&gt; futureDate(FutureNoteDateException e) {
+<span class="fc" id="L125">    return bad(new ApiError(&quot;INVALID_REQUEST&quot;, e.getMessage()));</span>
+  }
+
+  @ExceptionHandler(InvalidIntakeTimeException.class)
+  public ResponseEntity&lt;ApiError&gt; invalidIntakeTime(InvalidIntakeTimeException e) {
+<span class="fc" id="L130">    return bad(new ApiError(&quot;INVALID_INTAKE_TIME&quot;, e.getMessage()));</span>
+  }
+
+  // 401 / 403 --------------------------------------------------------------
+
+  @ExceptionHandler(InvalidTokenException.class)
+  public ResponseEntity&lt;ApiError&gt; unauthorized(InvalidTokenException e) {
+<span class="fc" id="L137">    return status(HttpStatus.UNAUTHORIZED, new ApiError(&quot;UNAUTHORIZED&quot;, &quot;Authentication required.&quot;));</span>
+  }
+
+  @ExceptionHandler(BadCredentialsException.class)
+  public ResponseEntity&lt;ApiError&gt; credentials(BadCredentialsException e) {
+<span class="fc" id="L142">    return status(HttpStatus.UNAUTHORIZED, new ApiError(&quot;INVALID_CREDENTIALS&quot;, &quot;Invalid email or password.&quot;));</span>
+  }
+
+  @ExceptionHandler(AccessDeniedException.class)
+  public ResponseEntity&lt;ApiError&gt; forbidden(AccessDeniedException e) {
+<span class="fc" id="L147">    return status(HttpStatus.FORBIDDEN, new ApiError(&quot;FORBIDDEN&quot;, &quot;Access denied.&quot;));</span>
+  }
+
+  // 404 --------------------------------------------------------------------
+
+  @ExceptionHandler({NoteNotFoundException.class, PlanNotFoundException.class})
+  public ResponseEntity&lt;ApiError&gt; notFound(RuntimeException e) {
+<span class="fc" id="L154">    return status(HttpStatus.NOT_FOUND, new ApiError(&quot;NOT_FOUND&quot;, e.getMessage()));</span>
+  }
+
+  @ExceptionHandler(RecipientNotFoundException.class)
+  public ResponseEntity&lt;ApiError&gt; recipientNotFound(RecipientNotFoundException e) {
+<span class="fc" id="L159">    return status(HttpStatus.NOT_FOUND, new ApiError(&quot;RECIPIENT_NOT_FOUND&quot;, &quot;Recipient not found.&quot;));</span>
+  }
+
+  @ExceptionHandler({org.springframework.web.servlet.resource.NoResourceFoundException.class,
+      org.springframework.web.servlet.NoHandlerFoundException.class})
+  public ResponseEntity&lt;ApiError&gt; noRoute(Exception e) {
+<span class="fc" id="L165">    return status(HttpStatus.NOT_FOUND, new ApiError(&quot;NOT_FOUND&quot;, &quot;Resource not found.&quot;));</span>
+  }
+
+  // 409 --------------------------------------------------------------------
+
+  @ExceptionHandler(InactiveRecipientException.class)
+  public ResponseEntity&lt;ApiError&gt; inactive(InactiveRecipientException e) {
+<span class="fc" id="L172">    return status(HttpStatus.CONFLICT, new ApiError(&quot;INACTIVE_RECIPIENT&quot;, INACTIVE_MESSAGE));</span>
+  }
+
+  @ExceptionHandler(NoteConflictException.class)
+  public ResponseEntity&lt;ApiError&gt; noteConflict(NoteConflictException e) {
+<span class="fc" id="L177">    return status(HttpStatus.CONFLICT, new ApiError(&quot;NOTE_CONFLICT&quot;, e.getMessage()));</span>
+  }
+
+  @ExceptionHandler({
+      com.caregiver.notes.IdempotencyConflictException.class,
+      com.caregiver.recipient.IdempotencyConflictException.class})
+  public ResponseEntity&lt;ApiError&gt; idempotencyConflict(RuntimeException e) {
+<span class="fc" id="L184">    return status(HttpStatus.CONFLICT, new ApiError(&quot;IDEMPOTENCY_CONFLICT&quot;, e.getMessage()));</span>
+  }
+
+  @ExceptionHandler(IllegalPlanTransitionException.class)
+  public ResponseEntity&lt;ApiError&gt; illegalTransition(IllegalPlanTransitionException e) {
+<span class="fc" id="L189">    return status(HttpStatus.CONFLICT, new ApiError(&quot;INVALID_PLAN_TRANSITION&quot;, e.getMessage()));</span>
+  }
+
+  @ExceptionHandler(com.caregiver.medications.IntakeAlreadyVoidedException.class)
+  public ResponseEntity&lt;ApiError&gt; alreadyVoided(RuntimeException e) {
+<span class="fc" id="L194">    return status(HttpStatus.CONFLICT, new ApiError(&quot;INTAKE_ALREADY_VOIDED&quot;, e.getMessage()));</span>
+  }
+
+  @ExceptionHandler(DataIntegrityViolationException.class)
+  public ResponseEntity&lt;ApiError&gt; conflict(DataIntegrityViolationException e, HttpServletRequest request) {
+<span class="fc" id="L199">    log.warn(&quot;Unhandled data integrity violation on {} {}&quot;, request.getMethod(), request.getRequestURI());</span>
+<span class="pc bpc" id="L200" title="1 of 2 branches missed.">    String code = isDomain(request, &quot;/api/notes&quot;) ? &quot;NOTE_CONFLICT&quot; : &quot;RECIPIENT_CONFLICT&quot;;</span>
+<span class="pc bpc" id="L201" title="1 of 2 branches missed.">    String message = isDomain(request, &quot;/api/notes&quot;)</span>
+<span class="fc" id="L202">        ? &quot;A note for this recipient and date already exists, or an idempotency key was reused.&quot;</span>
+<span class="pc" id="L203">        : &quot;The recipient could not be created.&quot;;</span>
+<span class="fc" id="L204">    return status(HttpStatus.CONFLICT, new ApiError(code, message));</span>
+  }
+
+  // Domain-raised status (medications) and fallback ------------------------
+
+  @ExceptionHandler(ResponseStatusException.class)
+  public ResponseEntity&lt;ApiError&gt; responseStatus(ResponseStatusException e) {
+<span class="fc" id="L211">    HttpStatus status = HttpStatus.valueOf(e.getStatusCode().value());</span>
+<span class="pc bpc" id="L212" title="1 of 2 branches missed.">    String message = e.getReason() == null ? status.getReasonPhrase() : e.getReason();</span>
+<span class="pc bpc" id="L213" title="1 of 4 branches missed.">    String code = switch (status) {</span>
+<span class="fc" id="L214">      case NOT_FOUND -&gt; &quot;MEDICATION_NOT_FOUND&quot;;</span>
+<span class="fc" id="L215">      case CONFLICT -&gt; &quot;MEDICATION_CONFLICT&quot;;</span>
+<span class="fc" id="L216">      case BAD_REQUEST -&gt; &quot;INVALID_REQUEST&quot;;</span>
+<span class="pc" id="L217">      default -&gt; &quot;SERVER_ERROR&quot;;</span>
+    };
+<span class="fc" id="L219">    return status(status, new ApiError(code, message));</span>
+  }
+
+  @ExceptionHandler(Exception.class)
+  public ResponseEntity&lt;ApiError&gt; unexpected(Exception e) {
+<span class="fc" id="L224">    log.warn(&quot;Unhandled error: {}&quot;, e.getClass().getSimpleName());</span>
+<span class="fc" id="L225">    return status(HttpStatus.INTERNAL_SERVER_ERROR,</span>
+        new ApiError(&quot;SERVER_ERROR&quot;, &quot;Something went wrong.&quot;));
+  }
+
+  private static ResponseEntity&lt;ApiError&gt; unprocessable(ApiError error) {
+<span class="fc" id="L230">    return status(HttpStatus.UNPROCESSABLE_ENTITY, error);</span>
+  }
+
+  private static ResponseEntity&lt;ApiError&gt; bad(ApiError error) {
+<span class="fc" id="L234">    return status(HttpStatus.BAD_REQUEST, error);</span>
+  }
+
+  private static ResponseEntity&lt;ApiError&gt; status(HttpStatus status, ApiError error) {
+<span class="fc" id="L238">    return ResponseEntity.status(status).body(error);</span>
+  }
+
+  private static boolean isDomain(HttpServletRequest request, String... prefixes) {
+<span class="fc" id="L242">    String uri = request.getRequestURI();</span>
+<span class="fc bfc" id="L243" title="All 2 branches covered.">    for (String prefix : prefixes) {</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">      if (uri.startsWith(prefix)) {</span>
+<span class="fc" id="L245">        return true;</span>
+      }
+    }
+<span class="fc" id="L248">    return false;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

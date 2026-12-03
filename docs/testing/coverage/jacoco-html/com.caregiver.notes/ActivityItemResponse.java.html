@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ActivityItemResponse.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.notes</a> &gt; <span class="el_source">ActivityItemResponse.java</span></div><h1>ActivityItemResponse.java</h1><pre class="source lang-java linenums">package com.caregiver.notes;
+
+import java.time.Instant;
+import java.util.UUID;
+
+/**
+ * Minimal metadata for one caregiver-owned note activity event.
+ *
+ * &lt;p&gt;{@code id} identifies the event (note, addendum or correction), while {@code noteId} always
+ * identifies the note the event belongs to so clients can navigate to it.&lt;/p&gt;
+ */
+<span class="fc" id="L12">public record ActivityItemResponse(UUID id, UUID noteId, ActivityKind kind, UUID recipientId, Instant createdAt) {</span>
+<span class="fc" id="L13">  public enum ActivityKind { note, correction, addendum }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SummaryTextSafety.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.ai</a> &gt; <span class="el_source">SummaryTextSafety.java</span></div><h1>SummaryTextSafety.java</h1><pre class="source lang-java linenums">package com.caregiver.ai;
+
+import com.caregiver.plans.PlanTextSafety;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Applies the same content standard as plan text to generated summary text.
+ * Screening is per item: an observation or uncertainty containing an obvious
+ * diagnosis or medical instruction is dropped, while the rest of the summary
+ * survives. Both English and Arabic are covered by {@link PlanTextSafety}.
+ *
+ * &lt;p&gt;This does not touch evidence/quote validation or the prompt.&lt;/p&gt;
+ */
+public final class SummaryTextSafety {
+
+  /** Stable reason code returned to clients when unsafe text was removed. */
+  public static final String REASON_UNSAFE_CONTENT = &quot;UNSAFE_CONTENT&quot;;
+
+<span class="fc" id="L20">  public record Screened(</span>
+      List&lt;SummaryObservation&gt; observations,
+      List&lt;SummaryUncertainty&gt; uncertainties,
+      int removedCount) {
+  }
+
+  private SummaryTextSafety() {
+  }
+
+  public static Screened screen(List&lt;SummaryObservation&gt; observations,
+      List&lt;SummaryUncertainty&gt; uncertainties) {
+<span class="fc" id="L31">    List&lt;SummaryObservation&gt; safeObservations = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L32">    int removed = 0;</span>
+<span class="pc bpc" id="L33" title="1 of 4 branches missed.">    for (SummaryObservation observation : observations == null ? List.&lt;SummaryObservation&gt;of() : observations) {</span>
+<span class="pc bpc" id="L34" title="1 of 4 branches missed.">      if (observation == null || PlanTextSafety.isUnsafe(observation.text())) {</span>
+<span class="fc" id="L35">        removed++;</span>
+      } else {
+<span class="fc" id="L37">        safeObservations.add(observation);</span>
+      }
+<span class="fc" id="L39">    }</span>
+<span class="fc" id="L40">    List&lt;SummaryUncertainty&gt; safeUncertainties = new ArrayList&lt;&gt;();</span>
+<span class="pc bpc" id="L41" title="1 of 4 branches missed.">    for (SummaryUncertainty uncertainty : uncertainties == null ? List.&lt;SummaryUncertainty&gt;of() : uncertainties) {</span>
+<span class="pc bpc" id="L42" title="1 of 4 branches missed.">      if (uncertainty == null || PlanTextSafety.isUnsafe(uncertainty.topic())</span>
+<span class="pc bpc" id="L43" title="1 of 2 branches missed.">          || PlanTextSafety.isUnsafe(uncertainty.detail())) {</span>
+<span class="fc" id="L44">        removed++;</span>
+      } else {
+<span class="fc" id="L46">        safeUncertainties.add(uncertainty);</span>
+      }
+<span class="fc" id="L48">    }</span>
+<span class="fc" id="L49">    return new Screened(safeObservations, safeUncertainties, removed);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

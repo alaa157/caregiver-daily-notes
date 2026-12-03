@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>NoteResponse.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.notes</a> &gt; <span class="el_source">NoteResponse.java</span></div><h1>NoteResponse.java</h1><pre class="source lang-java linenums">package com.caregiver.notes;
+
+import com.caregiver.common.NoteObservations;
+import com.caregiver.common.ObservationState;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.UUID;
+
+<span class="fc" id="L9">public record NoteResponse(</span>
+    UUID id,
+    UUID recipientId,
+    LocalDate date,
+    String mood,
+    String appetite,
+    String sleep,
+    String mobility,
+    String medicationStatus,
+    Boolean medicationVerified,
+    Integer painScore,
+    Boolean fallReported,
+    String freeText,
+    long addendumCount,
+    Instant createdAt,
+    NoteObservations observations,
+    long correctionCount) {
+
+  static NoteResponse from(DailyNote note, long addendumCount) {
+<span class="nc" id="L28">    return from(note, addendumCount, 0);</span>
+  }
+  static NoteResponse from(DailyNote note, long addendumCount, long correctionCount) {
+<span class="fc" id="L31">    NoteObservations observations = note.observations();</span>
+<span class="fc" id="L32">    return new NoteResponse(</span>
+<span class="fc" id="L33">        note.getId(),</span>
+<span class="fc" id="L34">        note.getRecipient().getId(),</span>
+<span class="fc" id="L35">        note.getDate(),</span>
+<span class="fc" id="L36">        observations.mood().compatibilityValue(),</span>
+<span class="fc" id="L37">        observations.appetite().compatibilityValue(),</span>
+<span class="fc" id="L38">        observations.sleep().compatibilityValue(),</span>
+<span class="fc" id="L39">        observations.mobility().compatibilityValue(),</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        observations.medicationStatus().state() == ObservationState.UNKNOWN</span>
+<span class="fc" id="L41">            ? &quot;UNKNOWN&quot; : observations.medicationStatus().compatibilityValue(),</span>
+<span class="fc" id="L42">        note.getMedicationVerified(),</span>
+<span class="fc" id="L43">        observations.painScore().compatibilityValue(),</span>
+<span class="fc" id="L44">        observations.fallReported().compatibilityValue(),</span>
+<span class="fc" id="L45">        observations.freeText().compatibilityValue(),</span>
+        addendumCount,
+<span class="fc" id="L47">        note.getCreatedAt(),</span>
+        observations,
+        correctionCount);
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

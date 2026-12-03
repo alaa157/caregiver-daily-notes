@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CachedBodyRequestWrapper.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.ratelimit</a> &gt; <span class="el_source">CachedBodyRequestWrapper.java</span></div><h1>CachedBodyRequestWrapper.java</h1><pre class="source lang-java linenums">package com.caregiver.ratelimit;
+
+import jakarta.servlet.ReadListener;
+import jakarta.servlet.ServletInputStream;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequestWrapper;
+
+import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+
+/**
+ * Buffers a small request body so the rate-limit filter can inspect it and the
+ * controller still receives a fresh, unread stream. Unlike
+ * {@code ContentCachingRequestWrapper}, each {@link #getInputStream()} call
+ * returns a new stream over the cached bytes.
+ */
+final class CachedBodyRequestWrapper extends HttpServletRequestWrapper {
+
+  private static final int MAX_BODY_BYTES = 64 * 1024;
+
+  private final byte[] body;
+
+  CachedBodyRequestWrapper(HttpServletRequest request, byte[] body) {
+<span class="fc" id="L26">    super(request);</span>
+<span class="fc" id="L27">    this.body = body;</span>
+<span class="fc" id="L28">  }</span>
+
+  /** Reads at most {@link #MAX_BODY_BYTES}; auth bodies are small JSON. */
+  static byte[] readBody(HttpServletRequest request) {
+    try {
+<span class="fc" id="L33">      return request.getInputStream().readNBytes(MAX_BODY_BYTES);</span>
+<span class="nc" id="L34">    } catch (Exception unreadable) {</span>
+<span class="nc" id="L35">      return new byte[0];</span>
+    }
+  }
+
+  byte[] body() {
+<span class="nc" id="L40">    return body;</span>
+  }
+
+  @Override
+  public ServletInputStream getInputStream() {
+<span class="fc" id="L45">    return new ByteArrayServletInputStream(new ByteArrayInputStream(body));</span>
+  }
+
+  @Override
+  public BufferedReader getReader() {
+<span class="nc" id="L50">    String encoding = getCharacterEncoding();</span>
+<span class="nc bnc" id="L51" title="All 2 branches missed.">    var charset = encoding == null ? StandardCharsets.UTF_8 : java.nio.charset.Charset.forName(encoding);</span>
+<span class="nc" id="L52">    return new BufferedReader(new InputStreamReader(new ByteArrayInputStream(body), charset));</span>
+  }
+
+  @Override
+  public int getContentLength() {
+<span class="nc" id="L57">    return body.length;</span>
+  }
+
+  @Override
+  public long getContentLengthLong() {
+<span class="nc" id="L62">    return body.length;</span>
+  }
+
+  private static final class ByteArrayServletInputStream extends ServletInputStream {
+    private final ByteArrayInputStream delegate;
+
+<span class="fc" id="L68">    private ByteArrayServletInputStream(ByteArrayInputStream delegate) {</span>
+<span class="fc" id="L69">      this.delegate = delegate;</span>
+<span class="fc" id="L70">    }</span>
+
+    @Override
+    public boolean isFinished() {
+<span class="nc bnc" id="L74" title="All 2 branches missed.">      return delegate.available() == 0;</span>
+    }
+
+    @Override
+    public boolean isReady() {
+<span class="nc" id="L79">      return true;</span>
+    }
+
+    @Override
+    public void setReadListener(ReadListener readListener) {
+<span class="nc" id="L84">      throw new UnsupportedOperationException(&quot;Async reads are not supported for cached bodies&quot;);</span>
+    }
+
+    @Override
+    public int read() {
+<span class="fc" id="L89">      return delegate.read();</span>
+    }
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

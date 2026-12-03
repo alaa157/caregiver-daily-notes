@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DailyNote.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.notes</a> &gt; <span class="el_source">DailyNote.java</span></div><h1>DailyNote.java</h1><pre class="source lang-java linenums">package com.caregiver.notes;
+
+import com.caregiver.auth.Caregiver;
+import com.caregiver.common.NoteObservations;
+import com.caregiver.recipient.CareRecipient;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.UUID;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UuidGenerator;
+
+@Entity
+@Table(
+    name = &quot;daily_notes&quot;,
+    uniqueConstraints = {
+        @UniqueConstraint(name = &quot;uk_daily_note_recipient_date&quot;, columnNames = {&quot;recipient_id&quot;, &quot;note_date&quot;}),
+        @UniqueConstraint(name = &quot;uk_daily_note_owner_idempotency&quot;, columnNames = {&quot;caregiver_id&quot;, &quot;idempotency_key&quot;})
+    },
+    indexes = {
+        @Index(name = &quot;idx_daily_notes_owner_date&quot;, columnList = &quot;caregiver_id,note_date&quot;),
+        @Index(name = &quot;idx_daily_notes_recipient_date&quot;, columnList = &quot;recipient_id,note_date&quot;)
+    })
+public class DailyNote extends ObservationColumns {
+  @Id
+  @UuidGenerator
+  @Column(nullable = false, updatable = false)
+  private UUID id;
+
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = &quot;caregiver_id&quot;, nullable = false, updatable = false)
+  private Caregiver caregiver;
+
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = &quot;recipient_id&quot;, nullable = false, updatable = false)
+  private CareRecipient recipient;
+
+  @Column(name = &quot;note_date&quot;, nullable = false, updatable = false)
+  private LocalDate date;
+
+  @Column(name = &quot;idempotency_key&quot;, length = 100, updatable = false)
+  private String idempotencyKey;
+
+  @CreationTimestamp
+  @Column(name = &quot;created_at&quot;, nullable = false, updatable = false)
+  private Instant createdAt;
+
+<span class="fc" id="L56">  protected DailyNote() {}</span>
+
+  public DailyNote(
+      Caregiver caregiver,
+      CareRecipient recipient,
+      LocalDate date,
+      NoteObservations observations,
+      boolean medicationVerificationProvided,
+      String idempotencyKey) {
+<span class="fc" id="L65">    super(observations, medicationVerificationProvided);</span>
+<span class="fc" id="L66">    this.caregiver = caregiver;</span>
+<span class="fc" id="L67">    this.recipient = recipient;</span>
+<span class="fc" id="L68">    this.date = date;</span>
+<span class="fc" id="L69">    this.idempotencyKey = idempotencyKey;</span>
+<span class="fc" id="L70">  }</span>
+
+<span class="fc" id="L72">  public UUID getId() { return id; }</span>
+<span class="fc" id="L73">  public Caregiver getCaregiver() { return caregiver; }</span>
+<span class="fc" id="L74">  public CareRecipient getRecipient() { return recipient; }</span>
+<span class="fc" id="L75">  public LocalDate getDate() { return date; }</span>
+<span class="fc" id="L76">  public String getIdempotencyKey() { return idempotencyKey; }</span>
+<span class="fc" id="L77">  public Instant getCreatedAt() { return createdAt; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

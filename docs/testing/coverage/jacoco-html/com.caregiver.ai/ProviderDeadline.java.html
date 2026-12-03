@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProviderDeadline.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.ai</a> &gt; <span class="el_source">ProviderDeadline.java</span></div><h1>ProviderDeadline.java</h1><pre class="source lang-java linenums">package com.caregiver.ai;
+
+import jakarta.annotation.PreDestroy;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+/** A bounded HTTP-facing provider budget; provider workers never read ownership or write plans. */
+@Component
+public class ProviderDeadline implements AutoCloseable {
+  private final LlmClient delegate;
+  private final long budgetMillis;
+<span class="fc" id="L19">  private final ThreadPoolExecutor workers = new ThreadPoolExecutor(4, 4, 0, TimeUnit.MILLISECONDS,</span>
+<span class="fc" id="L20">      new ArrayBlockingQueue&lt;&gt;(16), task -&gt; { Thread thread = new Thread(task, &quot;caregiver-provider&quot;); thread.setDaemon(true); return thread; });</span>
+<span class="fc" id="L21">  @Autowired public ProviderDeadline(LlmClient delegate) { this(delegate, 40_000); }</span>
+<span class="fc" id="L22">  ProviderDeadline(LlmClient delegate, long budgetMillis) { this.delegate = delegate; this.budgetMillis = budgetMillis; }</span>
+  public LlmResult complete(LlmRequest request) {
+<span class="pc bpc" id="L24" title="1 of 2 branches missed.">    if (Thread.currentThread().isInterrupted()) throw new CancellationException(&quot;Provider call interrupted&quot;);</span>
+<span class="fc" id="L25">    Future&lt;LlmResult&gt; future = null;</span>
+    try {
+<span class="fc" id="L27">      future = workers.submit(() -&gt; delegate.complete(request));</span>
+<span class="fc" id="L28">      LlmResult result = future.get(budgetMillis, TimeUnit.MILLISECONDS);</span>
+<span class="pc bpc" id="L29" title="1 of 2 branches missed.">      if (Thread.currentThread().isInterrupted()) throw new CancellationException(&quot;Provider call interrupted&quot;);</span>
+<span class="pc bpc" id="L30" title="1 of 2 branches missed.">      return result == null ? unavailable() : result;</span>
+<span class="fc" id="L31">    } catch (InterruptedException interrupted) {</span>
+<span class="fc" id="L32">      Thread.currentThread().interrupt();</span>
+<span class="fc" id="L33">      CancellationException cancelled = new CancellationException(&quot;Provider call interrupted&quot;);</span>
+<span class="fc" id="L34">      cancelled.initCause(interrupted);</span>
+<span class="fc" id="L35">      throw cancelled;</span>
+<span class="nc" id="L36">    } catch (CancellationException cancelled) {</span>
+<span class="nc" id="L37">      throw cancelled;</span>
+<span class="fc" id="L38">    } catch (ExecutionException failed) {</span>
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">      if (failed.getCause() instanceof CancellationException cancelled) throw cancelled;</span>
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">      if (Thread.currentThread().isInterrupted()) throw new CancellationException(&quot;Provider call interrupted&quot;);</span>
+<span class="fc" id="L41">      return unavailable();</span>
+<span class="fc" id="L42">    } catch (TimeoutException providerTimeout) {</span>
+<span class="pc bpc" id="L43" title="1 of 2 branches missed.">      if (Thread.currentThread().isInterrupted()) throw new CancellationException(&quot;Provider call interrupted&quot;);</span>
+<span class="fc" id="L44">      throw new ProviderDeadlineExceededException(&quot;Provider deadline exceeded&quot;);</span>
+<span class="nc" id="L45">    } catch (RuntimeException providerFailure) {</span>
+<span class="nc bnc" id="L46" title="All 2 branches missed.">      if (Thread.currentThread().isInterrupted()) throw new CancellationException(&quot;Provider call interrupted&quot;);</span>
+<span class="nc" id="L47">      return unavailable();</span>
+    } finally {
+<span class="pc bpc" id="L49" title="1 of 4 branches missed.">      if (future != null &amp;&amp; !future.isDone()) future.cancel(true);</span>
+    }
+  }
+<span class="fc" id="L52">  private LlmResult unavailable() { return new LlmResult(LlmStatus.FALLBACK, &quot;&quot;, &quot;AI_UNAVAILABLE&quot;); }</span>
+<span class="fc" id="L53">  @PreDestroy @Override public void close() { workers.shutdownNow(); }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

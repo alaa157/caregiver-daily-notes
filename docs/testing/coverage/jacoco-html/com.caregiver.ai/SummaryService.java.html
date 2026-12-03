@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SummaryService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.ai</a> &gt; <span class="el_source">SummaryService.java</span></div><h1>SummaryService.java</h1><pre class="source lang-java linenums">package com.caregiver.ai;
+
+import com.caregiver.common.NoteSignals;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+
+/**
+ * Orchestrates grounded summarization: builds the delimited data block,
+ * calls the provider, parses strictly, and checks evidence fail-closed per
+ * observation: unverifiable quotes and unsafe text are dropped individually
+ * and counted, while structural failures still fail the whole request. Safety
+ * and trends always come from deterministic backend code. A provider fallback
+ * or a response with no surviving observations yields an explicit unavailable
+ * summary with safety intact — never an invented one.
+ */
+public class SummaryService {
+
+  private final LlmClient llm;
+  private final SafetySignalEvaluator evaluator;
+  private final TrendCalculator trends;
+
+<span class="fc" id="L28">  public SummaryService(LlmClient llm, SafetySignalEvaluator evaluator, TrendCalculator trends) {</span>
+<span class="fc" id="L29">    this.llm = Objects.requireNonNull(llm, &quot;llm&quot;);</span>
+<span class="fc" id="L30">    this.evaluator = Objects.requireNonNull(evaluator, &quot;evaluator&quot;);</span>
+<span class="fc" id="L31">    this.trends = Objects.requireNonNull(trends, &quot;trends&quot;);</span>
+<span class="fc" id="L32">  }</span>
+
+  public SummaryResult summarize(SummaryRequest request, List&lt;SummaryNote&gt; notes, List&lt;NoteSignals&gt; signals) {
+<span class="fc" id="L35">    return summarize(request, notes, signals, null);</span>
+  }
+  public SummaryResult summarize(SummaryRequest request, List&lt;SummaryNote&gt; notes, List&lt;NoteSignals&gt; signals,
+      ProviderCredentials credentials) {
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">    if (request == null) {</span>
+<span class="nc" id="L40">      throw new IllegalArgumentException(&quot;request&quot;);</span>
+    }
+<span class="fc" id="L42">    LocalDate end = request.periodEndInclusive();</span>
+<span class="fc" id="L43">    int days = request.periodDays();</span>
+<span class="fc" id="L44">    List&lt;SummaryNote&gt; windowed = windowed(notes, end, days);</span>
+    // Cap the untrusted note text before the request and only ground quotes in
+    // what was actually sent. Coverage still describes the full window.
+<span class="fc" id="L47">    SummaryInputBudget.Result budget = SummaryInputBudget.apply(windowed, end, days);</span>
+<span class="fc" id="L48">    List&lt;SummaryNote&gt; sent = budget.notes();</span>
+
+<span class="fc" id="L50">    Map&lt;String, String&gt; noteTextsById = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">    for (SummaryNote note : sent) {</span>
+<span class="fc" id="L52">      noteTextsById.putIfAbsent(note.noteId(), note.text());</span>
+<span class="fc" id="L53">    }</span>
+<span class="fc" id="L54">    int daysWithNotes = (int) windowed.stream().map(SummaryNote::date).distinct().count();</span>
+<span class="fc" id="L55">    String block = budget.block();</span>
+
+<span class="pc bpc" id="L57" title="1 of 2 branches missed.">    List&lt;NoteSignals&gt; safeSignals = signals == null ? List.of() : signals;</span>
+<span class="fc" id="L58">    SafetyEvaluation safety = evaluator.evaluate(safeSignals, end, days);</span>
+<span class="fc" id="L59">    List&lt;TrendResult&gt; trendResults = TrendWindows.compute(trends, safeSignals, end, days);</span>
+
+<span class="fc" id="L61">    LlmResult result = llm.complete(new LlmRequest(SummaryPrompts.systemPrompt(request.language()), block, credentials));</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">    if (result.status() == LlmStatus.FALLBACK) {</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">      String unavailableReason = result.failureReason() == null</span>
+<span class="fc" id="L64">          ? FailureReason.PROVIDER_UNAVAILABLE.name()</span>
+<span class="fc" id="L65">          : result.failureReason().name();</span>
+<span class="fc" id="L66">      return new SummaryResult(</span>
+          new GroundedSummary(
+<span class="fc" id="L68">              List.of(),</span>
+<span class="fc" id="L69">              List.of(new SummaryUncertainty(&quot;availability&quot;, &quot;AI unavailable&quot;)),</span>
+              true,
+              unavailableReason),
+          safety,
+          trendResults,
+          daysWithNotes,
+          days,
+<span class="fc" id="L76">          budget.truncatedNoteCount());</span>
+    }
+<span class="fc" id="L78">    ModelSummary parsed =</span>
+<span class="fc" id="L79">        StrictJsonParser.parse(result.text(), ModelSummary.class, Set.of(&quot;observations&quot;, &quot;uncertainties&quot;));</span>
+<span class="fc" id="L80">    EvidenceValidation validation = EvidenceValidator.validatePartial(</span>
+<span class="fc" id="L81">        new GroundedSummary(parsed.observations(), parsed.uncertainties(), false), noteTextsById);</span>
+<span class="fc" id="L82">    int droppedEvidence = validation.rejected().size();</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">    String evidenceReason = droppedEvidence == 0 ? null : validation.reason();</span>
+
+    // Content screening is per item, like evidence validation, so one unsafe
+    // observation does not erase the rest of the summary.
+<span class="fc" id="L87">    SummaryTextSafety.Screened screened = SummaryTextSafety.screen(</span>
+<span class="fc" id="L88">        validation.accepted(), parsed.uncertainties());</span>
+<span class="fc" id="L89">    int droppedContent = screened.removedCount();</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">    String contentReason = droppedContent == 0 ? null : SummaryTextSafety.REASON_UNSAFE_CONTENT;</span>
+
+<span class="fc bfc" id="L92" title="All 4 branches covered.">    if (screened.observations().isEmpty() &amp;&amp; !parsed.observations().isEmpty()) {</span>
+      // Nothing survived verification and screening: fail cleanly with an
+      // explicit state rather than presenting an empty summary as a success.
+<span class="fc" id="L95">      return new SummaryResult(new GroundedSummary(List.of(), List.of(), true,</span>
+<span class="fc" id="L96">          FailureReason.INVALID_OUTPUT.name(), droppedEvidence, evidenceReason, droppedContent, contentReason),</span>
+<span class="fc" id="L97">          safety, trendResults, daysWithNotes, days, budget.truncatedNoteCount());</span>
+    }
+<span class="fc" id="L99">    GroundedSummary grounded = new GroundedSummary(screened.observations(), screened.uncertainties(), false,</span>
+        null, droppedEvidence, evidenceReason, droppedContent, contentReason);
+<span class="fc" id="L101">    return new SummaryResult(grounded, safety, trendResults, daysWithNotes, days, budget.truncatedNoteCount());</span>
+  }
+
+  /** The model's permitted JSON shape; provider status is owned by this service. */
+<span class="fc" id="L105">  public record ModelSummary(List&lt;SummaryObservation&gt; observations, List&lt;SummaryUncertainty&gt; uncertainties) {</span>
+  }
+
+  private static List&lt;SummaryNote&gt; windowed(List&lt;SummaryNote&gt; notes, LocalDate end, int days) {
+<span class="pc bpc" id="L109" title="2 of 4 branches missed.">    if (notes == null || notes.isEmpty()) {</span>
+<span class="nc" id="L110">      return List.of();</span>
+    }
+<span class="fc" id="L112">    LocalDate start = end.minusDays((long) days - 1);</span>
+<span class="fc" id="L113">    List&lt;SummaryNote&gt; windowed = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">    for (SummaryNote note : notes) {</span>
+<span class="pc bpc" id="L115" title="2 of 4 branches missed.">      if (note != null &amp;&amp; note.date() != null</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">          &amp;&amp; !note.date().isBefore(start)</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">          &amp;&amp; !note.date().isAfter(end)) {</span>
+<span class="fc" id="L118">        windowed.add(note);</span>
+      }
+<span class="fc" id="L120">    }</span>
+<span class="fc" id="L121">    return windowed;</span>
+  }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

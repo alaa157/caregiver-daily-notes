@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>NoteSignalService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.notes</a> &gt; <span class="el_source">NoteSignalService.java</span></div><h1>NoteSignalService.java</h1><pre class="source lang-java linenums">package com.caregiver.notes;
+
+import com.caregiver.common.NoteSignals;
+import com.caregiver.common.NoteObservations;
+import com.caregiver.common.Observation;
+import com.caregiver.common.ObservationState;
+import com.caregiver.common.VerificationState;
+
+import com.caregiver.auth.AuthContext;
+import com.caregiver.recipient.CareRecipientRepository;
+import com.caregiver.recipient.RecipientNotFoundException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@Service
+public class NoteSignalService {
+  private final DailyNoteRepository notes;
+  private final NoteAddendumRepository addenda;
+  private final CareRecipientRepository recipients;
+
+  public NoteSignalService(DailyNoteRepository notes, NoteAddendumRepository addenda,
+<span class="fc" id="L32">      CareRecipientRepository recipients) {</span>
+<span class="fc" id="L33">    this.notes = notes;</span>
+<span class="fc" id="L34">    this.addenda = addenda;</span>
+<span class="fc" id="L35">    this.recipients = recipients;</span>
+<span class="fc" id="L36">  }</span>
+
+  @Transactional(readOnly = true)
+  public List&lt;NoteSignals&gt; forRange(UUID recipientId, LocalDate from, LocalDate to) {
+<span class="fc" id="L40">    UUID caregiverId = AuthContext.currentCaregiverId();</span>
+<span class="pc bpc" id="L41" title="3 of 8 branches missed.">    if (recipientId == null || from == null || to == null || from.isAfter(to)) {</span>
+<span class="fc" id="L42">      throw new IllegalArgumentException(&quot;recipientId, from and to are required, and from must be on or before to.&quot;);</span>
+    }
+<span class="fc bfc" id="L44" title="All 2 branches covered.">    if (recipients.findByIdAndCaregiver_Id(recipientId, caregiverId).isEmpty()) {</span>
+<span class="fc" id="L45">      throw new RecipientNotFoundException();</span>
+    }
+<span class="fc" id="L47">    List&lt;DailyNote&gt; found = notes.findAllByCaregiver_IdAndRecipient_IdAndDateBetweenOrderByDateAsc(</span>
+        caregiverId, recipientId, from, to);
+    // One batched addenda read for the whole range instead of one query per note.
+<span class="fc" id="L50">    Map&lt;UUID, List&lt;NoteAddendum&gt;&gt; addendaByNote = Map.of();</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">    if (!found.isEmpty()) {</span>
+<span class="fc" id="L52">      Collection&lt;UUID&gt; noteIds = found.stream().map(DailyNote::getId).toList();</span>
+<span class="fc" id="L53">      addendaByNote = addenda</span>
+<span class="fc" id="L54">          .findAllByNote_IdInAndCaregiver_IdOrderByCreatedAtAscIdAsc(noteIds, caregiverId)</span>
+<span class="fc" id="L55">          .stream()</span>
+<span class="fc" id="L56">          .collect(Collectors.groupingBy(addendum -&gt; addendum.getNote().getId()));</span>
+    }
+<span class="fc" id="L58">    final Map&lt;UUID, List&lt;NoteAddendum&gt;&gt; grouped = addendaByNote;</span>
+<span class="fc" id="L59">    return found.stream()</span>
+<span class="fc" id="L60">        .map(note -&gt; merge(note, grouped.getOrDefault(note.getId(), List.of())).toNoteSignals())</span>
+<span class="fc" id="L61">        .toList();</span>
+  }
+
+  /**
+   * Merges one note with its chronological addenda into a single signal.
+   *
+   * &lt;p&gt;Observation state, field presence, and medication verification are
+   * independent. Addendum presence determines whether a field supersedes the
+   * prior effective value; an explicit {@code NOT_RECORDED} is therefore
+   * different from omission. Conflicting recorded medication reports produce
+   * an effective {@code UNKNOWN} observation without rewriting history or
+   * changing verification. Later medication reports supersede earlier ones;
+   * conflicting reports created at the same instant remain unknown. Explicit
+   * {@code UNVERIFIED} verification is retained for safety review.
+   */
+  private NoteSignalResponse merge(DailyNote note, List&lt;NoteAddendum&gt; addendaForNote) {
+<span class="fc" id="L77">    NoteObservations original = note.observations();</span>
+<span class="fc" id="L78">    Observation&lt;String&gt; mood = original.mood();</span>
+<span class="fc" id="L79">    Observation&lt;String&gt; appetite = original.appetite();</span>
+<span class="fc" id="L80">    Observation&lt;String&gt; sleep = original.sleep();</span>
+<span class="fc" id="L81">    Observation&lt;String&gt; mobility = original.mobility();</span>
+<span class="fc" id="L82">    Observation&lt;Boolean&gt; fall = original.fallReported();</span>
+<span class="fc" id="L83">    Observation&lt;Integer&gt; pain = original.painScore();</span>
+<span class="fc" id="L84">    Observation&lt;String&gt; medication = original.medicationStatus();</span>
+<span class="fc" id="L85">    Instant latestMedicationReportAt = note.getCreatedAt();</span>
+<span class="fc" id="L86">    List&lt;String&gt; statusesAtLatestReportTime = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L87">    addRecordedMedication(statusesAtLatestReportTime, medication);</span>
+<span class="fc" id="L88">    Observation&lt;String&gt; freeText = original.freeText();</span>
+<span class="fc" id="L89">    VerificationState medicationVerification = original.medicationVerification();</span>
+
+    // Presence is persisted separately so explicit NOT_RECORDED differs from omission.
+<span class="fc bfc" id="L92" title="All 2 branches covered.">    for (NoteAddendum addendum : addendaForNote) {</span>
+<span class="fc" id="L93">      NoteObservations correction = addendum.observations();</span>
+<span class="fc" id="L94">      ObservationPresence provided = addendum.observationPresence();</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">      if (provided.mood()) mood = correction.mood();</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">      if (provided.appetite()) appetite = correction.appetite();</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">      if (provided.sleep()) sleep = correction.sleep();</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">      if (provided.mobility()) mobility = correction.mobility();</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">      if (provided.fallReported()) fall = correction.fallReported();</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">      if (provided.painScore()) pain = correction.painScore();</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">      if (provided.medicationStatus()) {</span>
+<span class="fc" id="L102">        medication = correction.medicationStatus();</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">        if (!addendum.getCreatedAt().equals(latestMedicationReportAt)) {</span>
+<span class="fc" id="L104">          latestMedicationReportAt = addendum.getCreatedAt();</span>
+<span class="fc" id="L105">          statusesAtLatestReportTime.clear();</span>
+        }
+<span class="fc" id="L107">        addRecordedMedication(statusesAtLatestReportTime, medication);</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">        if (!addendum.isMedicationVerificationProvided()) {</span>
+<span class="fc" id="L109">          medicationVerification = VerificationState.NOT_ASSERTED;</span>
+        }
+      }
+<span class="fc bfc" id="L112" title="All 2 branches covered.">      if (provided.freeText()) freeText = correction.freeText();</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">      if (addendum.isMedicationVerificationProvided()) {</span>
+<span class="fc" id="L114">        medicationVerification = correction.medicationVerification();</span>
+      }
+<span class="fc" id="L116">    }</span>
+
+    // Only reports at the same point in the timeline contradict each other.
+<span class="fc bfc" id="L119" title="All 2 branches covered.">    boolean contradictory = statusesAtLatestReportTime.contains(&quot;TAKEN&quot;)</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        &amp;&amp; statusesAtLatestReportTime.contains(&quot;MISSED&quot;);</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">    if (contradictory) {</span>
+<span class="fc" id="L122">      medication = Observation.state(ObservationState.UNKNOWN);</span>
+    }
+
+<span class="fc bfc" id="L125" title="All 2 branches covered.">    boolean medicationUnverified = medicationVerification == VerificationState.UNVERIFIED;</span>
+<span class="fc" id="L126">    Boolean missedMedication = null;</span>
+    // The recorded value is an event claim independent of verification.
+    // Only an explicit UNVERIFIED suppresses the event projection.
+<span class="fc bfc" id="L129" title="All 4 branches covered.">    if (!medicationUnverified &amp;&amp; medication.state() == ObservationState.RECORDED) {</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">      if (&quot;MISSED&quot;.equals(medication.value())) missedMedication = true;</span>
+<span class="pc bpc" id="L131" title="1 of 2 branches missed.">      else if (&quot;TAKEN&quot;.equals(medication.value())) missedMedication = false;</span>
+    }
+
+<span class="fc" id="L134">    NoteObservations effective = new NoteObservations(</span>
+        mood, appetite, sleep, mobility, medication, pain, fall, freeText, medicationVerification);
+<span class="fc" id="L136">    return new NoteSignalResponse(</span>
+<span class="fc" id="L137">        note.getRecipient().getId(),</span>
+<span class="fc" id="L138">        note.getDate(),</span>
+<span class="fc" id="L139">        recorded(mood),</span>
+<span class="fc" id="L140">        recorded(appetite),</span>
+<span class="fc" id="L141">        recorded(sleep),</span>
+<span class="fc" id="L142">        recorded(mobility),</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">        medication.state() == ObservationState.UNKNOWN ? &quot;UNKNOWN&quot; : recorded(medication),</span>
+<span class="fc" id="L144">        recorded(fall),</span>
+<span class="fc" id="L145">        recorded(pain),</span>
+        missedMedication,
+        medicationUnverified,
+<span class="fc bfc" id="L148" title="All 2 branches covered.">        appetite.state() == ObservationState.RECORDED ? poor(appetite.value()) : null,</span>
+<span class="fc" id="L149">        recorded(freeText),</span>
+        effective);
+  }
+
+  private void addRecordedMedication(List&lt;String&gt; values, Observation&lt;String&gt; observation) {
+<span class="fc bfc" id="L154" title="All 2 branches covered.">    if (observation.state() == ObservationState.RECORDED</span>
+<span class="pc bpc" id="L155" title="1 of 4 branches missed.">        &amp;&amp; (&quot;TAKEN&quot;.equals(observation.value()) || &quot;MISSED&quot;.equals(observation.value()))) {</span>
+<span class="fc" id="L156">      values.add(observation.value());</span>
+    }
+<span class="fc" id="L158">  }</span>
+
+  private &lt;T&gt; T recorded(Observation&lt;T&gt; observation) {
+<span class="fc bfc" id="L161" title="All 2 branches covered.">    return observation.state() == ObservationState.RECORDED ? observation.value() : null;</span>
+  }
+
+  private Boolean poor(String value) {
+<span class="pc bpc" id="L165" title="1 of 2 branches missed.">    if (value == null) return null;</span>
+<span class="fc bfc" id="L166" title="All 3 branches covered.">    return switch (value.trim().toUpperCase(Locale.ROOT)) {</span>
+<span class="fc" id="L167">      case &quot;POOR&quot;, &quot;LOW&quot;, &quot;POOR_APPETITE&quot;, &quot;REFUSED&quot; -&gt; true;</span>
+<span class="fc" id="L168">      case &quot;GOOD&quot;, &quot;NORMAL&quot;, &quot;FAIR&quot; -&gt; false;</span>
+<span class="fc" id="L169">      default -&gt; null;</span>
+    };
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

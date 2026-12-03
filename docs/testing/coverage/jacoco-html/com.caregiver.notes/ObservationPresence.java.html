@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ObservationPresence.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.notes</a> &gt; <span class="el_source">ObservationPresence.java</span></div><h1>ObservationPresence.java</h1><pre class="source lang-java linenums">package com.caregiver.notes;
+
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
+<span class="fc" id="L7">public record ObservationPresence(</span>
+    boolean mood,
+    boolean appetite,
+    boolean sleep,
+    boolean mobility,
+    boolean medicationStatus,
+    boolean painScore,
+    boolean fallReported,
+    boolean freeText) {
+
+  public boolean any() {
+<span class="pc bpc" id="L18" title="2 of 16 branches missed.">    return mood || appetite || sleep || mobility || medicationStatus</span>
+        || painScore || fallReported || freeText;
+  }
+
+  public List&lt;String&gt; fieldNames() {
+<span class="fc" id="L23">    Set&lt;String&gt; fields = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">    if (mood) fields.add(&quot;mood&quot;);</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">    if (appetite) fields.add(&quot;appetite&quot;);</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">    if (sleep) fields.add(&quot;sleep&quot;);</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">    if (mobility) fields.add(&quot;mobility&quot;);</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">    if (medicationStatus) fields.add(&quot;medicationStatus&quot;);</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">    if (painScore) fields.add(&quot;painScore&quot;);</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">    if (fallReported) fields.add(&quot;fallReported&quot;);</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">    if (freeText) fields.add(&quot;freeText&quot;);</span>
+<span class="fc" id="L32">    return List.copyOf(fields);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

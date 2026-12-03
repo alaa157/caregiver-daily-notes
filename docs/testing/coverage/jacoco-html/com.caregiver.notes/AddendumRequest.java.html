@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AddendumRequest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.notes</a> &gt; <span class="el_source">AddendumRequest.java</span></div><h1>AddendumRequest.java</h1><pre class="source lang-java linenums">package com.caregiver.notes;
+
+import com.caregiver.common.NoteObservations;
+import com.caregiver.common.Observation;
+import com.caregiver.common.ObservationState;
+import com.caregiver.common.VerificationState;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+
+@ValidAddendumObservationRequest
+<span class="fc" id="L14">public record AddendumRequest(</span>
+    @Size(max = 40) String mood,
+    @Size(max = 40) String appetite,
+    @Size(max = 40) String sleep,
+    @Size(max = 40) String mobility,
+    @Pattern(regexp = &quot;TAKEN|MISSED|UNKNOWN&quot;) String medicationStatus,
+    Boolean medicationVerified,
+    @Min(0) @Max(10) Integer painScore,
+    Boolean fallReported,
+    @Size(max = 20000) String freeText,
+    @Valid ObservationSetRequest observations,
+    VerificationState medicationVerification) {
+
+  public AddendumRequest(
+      String mood, String appetite, String sleep, String mobility, String medicationStatus,
+      Boolean medicationVerified, Integer painScore, Boolean fallReported, String freeText) {
+<span class="nc" id="L30">    this(mood, appetite, sleep, mobility, medicationStatus, medicationVerified, painScore,</span>
+        fallReported, freeText, null, null);
+<span class="nc" id="L32">  }</span>
+
+  boolean hasLegacyObservationFields() {
+<span class="pc bpc" id="L35" title="9 of 18 branches missed.">    return mood != null || appetite != null || sleep != null || mobility != null</span>
+        || medicationStatus != null || medicationVerified != null || painScore != null
+        || fallReported != null || freeText != null;
+  }
+
+  public NoteObservations toObservations() {
+<span class="fc bfc" id="L41" title="All 2 branches covered.">    VerificationState verification = medicationVerification != null</span>
+<span class="fc" id="L42">        ? medicationVerification</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        : medicationVerified == null ? VerificationState.NOT_ASSERTED</span>
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">        : medicationVerified ? VerificationState.VERIFIED : VerificationState.UNVERIFIED;</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">    if (observations != null) {</span>
+<span class="fc" id="L46">      return observations.toDomain(verification);</span>
+    }
+<span class="fc" id="L48">    return ObservationSetRequest.fromLegacy(mood, appetite, sleep, mobility, medicationStatus,</span>
+        painScore, fallReported, freeText, verification);
+  }
+
+  public boolean verificationWasSupplied() {
+<span class="fc bfc" id="L53" title="All 4 branches covered.">    return medicationVerification != null || medicationVerified != null;</span>
+  }
+
+  public ObservationPresence observationPresence() {
+<span class="fc bfc" id="L57" title="All 2 branches covered.">    if (observations == null) {</span>
+<span class="fc bfc" id="L58" title="All 16 branches covered.">      return new ObservationPresence(</span>
+          mood != null, appetite != null, sleep != null, mobility != null,
+          medicationStatus != null, painScore != null, fallReported != null, freeText != null);
+    }
+<span class="fc" id="L62">    return new ObservationPresence(</span>
+<span class="pc bpc" id="L63" title="3 of 6 branches missed.">        observations.mood() != null, observations.appetite() != null, observations.sleep() != null,</span>
+<span class="pc bpc" id="L64" title="2 of 4 branches missed.">        observations.mobility() != null, observations.medicationStatus() != null,</span>
+<span class="pc bpc" id="L65" title="2 of 4 branches missed.">        observations.painScore() != null, observations.fallReported() != null,</span>
+<span class="pc bpc" id="L66" title="1 of 2 branches missed.">        observations.freeText() != null);</span>
+  }
+
+  public boolean hasObservationOrVerification() {
+<span class="fc bfc" id="L70" title="All 2 branches covered.">    if (verificationWasSupplied()) {</span>
+<span class="fc" id="L71">      return true;</span>
+    }
+<span class="fc" id="L73">    return observationPresence().any();</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

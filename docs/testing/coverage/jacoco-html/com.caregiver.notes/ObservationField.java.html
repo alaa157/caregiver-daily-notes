@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ObservationField.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.notes</a> &gt; <span class="el_source">ObservationField.java</span></div><h1>ObservationField.java</h1><pre class="source lang-java linenums">package com.caregiver.notes;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import java.util.Set;
+
+/** Canonical note fields and their existing wire/storage value types. */
+<span class="fc" id="L7">public enum ObservationField {</span>
+<span class="fc" id="L8">  MOOD(&quot;mood&quot;, Kind.TEXT, 40), APPETITE(&quot;appetite&quot;, Kind.TEXT, 40),</span>
+<span class="fc" id="L9">  SLEEP(&quot;sleep&quot;, Kind.TEXT, 40), MOBILITY(&quot;mobility&quot;, Kind.TEXT, 40),</span>
+<span class="fc" id="L10">  MEDICATION_STATUS(&quot;medicationStatus&quot;, Kind.MEDICATION, 0),</span>
+<span class="fc" id="L11">  PAIN_SCORE(&quot;painScore&quot;, Kind.PAIN, 0), FALL_REPORTED(&quot;fallReported&quot;, Kind.BOOLEAN, 0),</span>
+<span class="fc" id="L12">  FREE_TEXT(&quot;freeText&quot;, Kind.TEXT, 20000);</span>
+
+  private final String wireName;
+  private final Kind kind;
+  private final int maxLength;
+<span class="fc" id="L17">  ObservationField(String wireName, Kind kind, int maxLength) {</span>
+<span class="fc" id="L18">    this.wireName = wireName; this.kind = kind; this.maxLength = maxLength;</span>
+<span class="fc" id="L19">  }</span>
+<span class="fc" id="L20">  public String wireName() { return wireName; }</span>
+  public static ObservationField fromWire(String name) {
+<span class="pc bpc" id="L22" title="1 of 4 branches missed.">    for (ObservationField field : values()) if (field.wireName.equals(name)) return field;</span>
+<span class="nc" id="L23">    throw new IllegalArgumentException(&quot;Unsupported observation field: &quot; + name);</span>
+  }
+  public void validate(JsonNode value) {
+<span class="pc bpc" id="L26" title="2 of 4 branches missed.">    if (value == null || value.isNull()) throw new IllegalArgumentException(&quot;SET requires a non-null value for &quot; + wireName + &quot;.&quot;);</span>
+<span class="fc bfc" id="L27" title="All 4 branches covered.">    boolean valid = switch (kind) {</span>
+<span class="pc bpc" id="L28" title="2 of 4 branches missed.">      case TEXT -&gt; value.isTextual() &amp;&amp; value.textValue().length() &lt;= maxLength;</span>
+<span class="fc" id="L29">      case BOOLEAN -&gt; value.isBoolean();</span>
+<span class="pc bpc" id="L30" title="4 of 8 branches missed.">      case PAIN -&gt; value.isIntegralNumber() &amp;&amp; value.canConvertToInt() &amp;&amp; value.intValue() &gt;= 0 &amp;&amp; value.intValue() &lt;= 10;</span>
+      // In the canonical observation model UNKNOWN is a state, not a recorded medication value.
+<span class="pc bpc" id="L32" title="2 of 4 branches missed.">      case MEDICATION -&gt; value.isTextual() &amp;&amp; Set.of(&quot;TAKEN&quot;, &quot;MISSED&quot;).contains(value.textValue());</span>
+    };
+<span class="fc bfc" id="L34" title="All 2 branches covered.">    if (!valid) throw new IllegalArgumentException(&quot;Invalid SET value for &quot; + wireName + &quot;.&quot;);</span>
+<span class="fc" id="L35">  }</span>
+<span class="fc" id="L36">  private enum Kind { TEXT, BOOLEAN, PAIN, MEDICATION }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

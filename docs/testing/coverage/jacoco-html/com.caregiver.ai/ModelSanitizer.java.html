@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ModelSanitizer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.ai</a> &gt; <span class="el_source">ModelSanitizer.java</span></div><h1>ModelSanitizer.java</h1><pre class="source lang-java linenums">package com.caregiver.ai;
+
+import java.util.regex.Pattern;
+
+/**
+ * Strips model-output wrappers before parsing: chain-of-thought
+ * {@code &lt;think&gt;} blocks and triple-backtick code fences. Pure function —
+ * prompt-injection text in the content itself is left untouched for the
+ * parser to reject on shape, never interpreted here.
+ */
+public final class ModelSanitizer {
+
+<span class="fc" id="L13">  private static final Pattern THINK_BLOCK =</span>
+<span class="fc" id="L14">      Pattern.compile(&quot;&lt;think&gt;.*?&lt;/think&gt;&quot;, Pattern.CASE_INSENSITIVE | Pattern.DOTALL);</span>
+<span class="fc" id="L15">  private static final Pattern FENCE = Pattern.compile(&quot;```[A-Za-z]*&quot;);</span>
+
+  private ModelSanitizer() {
+  }
+
+  /**
+   * Removes think blocks and fences, then trims. Null yields {@code &quot;&quot;}.
+   */
+  public static String strip(String raw) {
+<span class="fc bfc" id="L24" title="All 2 branches covered.">    if (raw == null) {</span>
+<span class="fc" id="L25">      return &quot;&quot;;</span>
+    }
+<span class="fc" id="L27">    return FENCE.matcher(THINK_BLOCK.matcher(raw).replaceAll(&quot;&quot;)).replaceAll(&quot;&quot;).trim();</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

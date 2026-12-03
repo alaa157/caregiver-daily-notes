@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ObservationColumns.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.notes</a> &gt; <span class="el_source">ObservationColumns.java</span></div><h1>ObservationColumns.java</h1><pre class="source lang-java linenums">package com.caregiver.notes;
+
+import com.caregiver.common.NoteObservations;
+import com.caregiver.common.Observation;
+import com.caregiver.common.ObservationState;
+import com.caregiver.common.VerificationState;
+import jakarta.persistence.Column;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.MappedSuperclass;
+
+@MappedSuperclass
+abstract class ObservationColumns {
+  @Column(name = &quot;mood&quot;, length = 40, updatable = false) private String legacyMood;
+  @Enumerated(EnumType.STRING) @Column(name = &quot;mood_state&quot;, nullable = false, length = 32, updatable = false) private ObservationState moodState;
+  @Column(name = &quot;mood_value&quot;, length = 40, updatable = false) private String moodValue;
+  @Column(name = &quot;appetite&quot;, length = 40, updatable = false) private String legacyAppetite;
+  @Enumerated(EnumType.STRING) @Column(name = &quot;appetite_state&quot;, nullable = false, length = 32, updatable = false) private ObservationState appetiteState;
+  @Column(name = &quot;appetite_value&quot;, length = 40, updatable = false) private String appetiteValue;
+  @Column(name = &quot;sleep&quot;, length = 40, updatable = false) private String legacySleep;
+  @Enumerated(EnumType.STRING) @Column(name = &quot;sleep_state&quot;, nullable = false, length = 32, updatable = false) private ObservationState sleepState;
+  @Column(name = &quot;sleep_value&quot;, length = 40, updatable = false) private String sleepValue;
+  @Column(name = &quot;mobility&quot;, length = 40, updatable = false) private String legacyMobility;
+  @Enumerated(EnumType.STRING) @Column(name = &quot;mobility_state&quot;, nullable = false, length = 32, updatable = false) private ObservationState mobilityState;
+  @Column(name = &quot;mobility_value&quot;, length = 40, updatable = false) private String mobilityValue;
+  @Column(name = &quot;medication_status&quot;, length = 20, updatable = false) private String legacyMedicationStatus;
+  @Enumerated(EnumType.STRING) @Column(name = &quot;medication_status_state&quot;, nullable = false, length = 32, updatable = false) private ObservationState medicationStatusState;
+  @Column(name = &quot;medication_status_value&quot;, length = 20, updatable = false) private String medicationStatusValue;
+  @Column(name = &quot;medication_verified&quot;, updatable = false) private Boolean legacyMedicationVerified;
+  @Enumerated(EnumType.STRING) @Column(name = &quot;medication_verification_state&quot;, nullable = false, length = 20, updatable = false) private VerificationState medicationVerification;
+  @Column(name = &quot;medication_verification_provided&quot;, nullable = false, updatable = false) private boolean medicationVerificationProvided;
+  @Column(name = &quot;pain_score&quot;, updatable = false) private Integer legacyPainScore;
+  @Enumerated(EnumType.STRING) @Column(name = &quot;pain_score_state&quot;, nullable = false, length = 32, updatable = false) private ObservationState painScoreState;
+  @Column(name = &quot;pain_score_value&quot;, updatable = false) private Integer painScoreValue;
+  @Column(name = &quot;fall_reported&quot;, updatable = false) private Boolean legacyFallReported;
+  @Enumerated(EnumType.STRING) @Column(name = &quot;fall_reported_state&quot;, nullable = false, length = 32, updatable = false) private ObservationState fallReportedState;
+  @Column(name = &quot;fall_reported_value&quot;, updatable = false) private Boolean fallReportedValue;
+  @Column(name = &quot;free_text&quot;, columnDefinition = &quot;TEXT&quot;, updatable = false) private String legacyFreeText;
+  @Enumerated(EnumType.STRING) @Column(name = &quot;free_text_state&quot;, nullable = false, length = 32, updatable = false) private ObservationState freeTextState;
+  @Column(name = &quot;free_text_value&quot;, columnDefinition = &quot;TEXT&quot;, updatable = false) private String freeTextValue;
+
+<span class="fc" id="L42">  protected ObservationColumns() {}</span>
+
+<span class="fc" id="L44">  protected ObservationColumns(NoteObservations observations, boolean verificationProvided) {</span>
+<span class="fc" id="L45">    setMood(observations.mood());</span>
+<span class="fc" id="L46">    setAppetite(observations.appetite());</span>
+<span class="fc" id="L47">    setSleep(observations.sleep());</span>
+<span class="fc" id="L48">    setMobility(observations.mobility());</span>
+<span class="fc" id="L49">    setMedicationStatus(observations.medicationStatus());</span>
+<span class="fc" id="L50">    medicationVerification = observations.medicationVerification();</span>
+<span class="fc" id="L51">    medicationVerificationProvided = verificationProvided;</span>
+<span class="fc bfc" id="L52" title="All 3 branches covered.">    legacyMedicationVerified = switch (medicationVerification) {</span>
+<span class="fc" id="L53">      case VERIFIED -&gt; true;</span>
+<span class="fc" id="L54">      case UNVERIFIED -&gt; false;</span>
+<span class="fc" id="L55">      case NOT_ASSERTED -&gt; null;</span>
+    };
+<span class="fc" id="L57">    setPainScore(observations.painScore());</span>
+<span class="fc" id="L58">    setFallReported(observations.fallReported());</span>
+<span class="fc" id="L59">    setFreeText(observations.freeText());</span>
+<span class="fc" id="L60">  }</span>
+
+  private void setMood(Observation&lt;String&gt; observation) {
+<span class="fc" id="L63">    moodState = observation.state();</span>
+<span class="fc" id="L64">    moodValue = observation.value();</span>
+<span class="fc" id="L65">    legacyMood = compatibilityValue(observation);</span>
+<span class="fc" id="L66">  }</span>
+
+  private void setAppetite(Observation&lt;String&gt; observation) {
+<span class="fc" id="L69">    appetiteState = observation.state();</span>
+<span class="fc" id="L70">    appetiteValue = observation.value();</span>
+<span class="fc" id="L71">    legacyAppetite = compatibilityValue(observation);</span>
+<span class="fc" id="L72">  }</span>
+
+  private void setSleep(Observation&lt;String&gt; observation) {
+<span class="fc" id="L75">    sleepState = observation.state();</span>
+<span class="fc" id="L76">    sleepValue = observation.value();</span>
+<span class="fc" id="L77">    legacySleep = compatibilityValue(observation);</span>
+<span class="fc" id="L78">  }</span>
+
+  private void setMobility(Observation&lt;String&gt; observation) {
+<span class="fc" id="L81">    mobilityState = observation.state();</span>
+<span class="fc" id="L82">    mobilityValue = observation.value();</span>
+<span class="fc" id="L83">    legacyMobility = compatibilityValue(observation);</span>
+<span class="fc" id="L84">  }</span>
+
+  private void setMedicationStatus(Observation&lt;String&gt; observation) {
+<span class="fc" id="L87">    medicationStatusState = observation.state();</span>
+<span class="fc" id="L88">    medicationStatusValue = observation.value();</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">    legacyMedicationStatus = observation.state() == ObservationState.UNKNOWN</span>
+<span class="fc" id="L90">        ? &quot;UNKNOWN&quot; : compatibilityValue(observation);</span>
+<span class="fc" id="L91">  }</span>
+
+  private void setPainScore(Observation&lt;Integer&gt; observation) {
+<span class="fc" id="L94">    painScoreState = observation.state();</span>
+<span class="fc" id="L95">    painScoreValue = observation.value();</span>
+<span class="fc" id="L96">    legacyPainScore = compatibilityValue(observation);</span>
+<span class="fc" id="L97">  }</span>
+
+  private void setFallReported(Observation&lt;Boolean&gt; observation) {
+<span class="fc" id="L100">    fallReportedState = observation.state();</span>
+<span class="fc" id="L101">    fallReportedValue = observation.value();</span>
+<span class="fc" id="L102">    legacyFallReported = compatibilityValue(observation);</span>
+<span class="fc" id="L103">  }</span>
+
+  private void setFreeText(Observation&lt;String&gt; observation) {
+<span class="fc" id="L106">    freeTextState = observation.state();</span>
+<span class="fc" id="L107">    freeTextValue = observation.value();</span>
+<span class="fc" id="L108">    legacyFreeText = compatibilityValue(observation);</span>
+<span class="fc" id="L109">  }</span>
+
+  private static &lt;T&gt; T compatibilityValue(Observation&lt;T&gt; observation) {
+<span class="fc bfc" id="L112" title="All 2 branches covered.">    return observation.state() == ObservationState.RECORDED</span>
+<span class="fc" id="L113">        ? observation.value()</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        : observation.state() == ObservationState.LEGACY_AMBIGUOUS ? observation.rawValue() : null;</span>
+  }
+
+  public final NoteObservations observations() {
+<span class="fc" id="L118">    return new NoteObservations(</span>
+<span class="fc" id="L119">        observation(moodState, moodValue, legacyMood),</span>
+<span class="fc" id="L120">        observation(appetiteState, appetiteValue, legacyAppetite),</span>
+<span class="fc" id="L121">        observation(sleepState, sleepValue, legacySleep),</span>
+<span class="fc" id="L122">        observation(mobilityState, mobilityValue, legacyMobility),</span>
+<span class="fc" id="L123">        observation(medicationStatusState, medicationStatusValue, legacyMedicationStatus),</span>
+<span class="fc" id="L124">        observation(painScoreState, painScoreValue, legacyPainScore),</span>
+<span class="fc" id="L125">        observation(fallReportedState, fallReportedValue, legacyFallReported),</span>
+<span class="fc" id="L126">        observation(freeTextState, freeTextValue, legacyFreeText),</span>
+        // Rows created without a medication report carry a null verification
+        // column; the canonical default is NOT_ASSERTED (see notRecorded()).
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        medicationVerification == null ? VerificationState.NOT_ASSERTED : medicationVerification);</span>
+  }
+
+  private static &lt;T&gt; Observation&lt;T&gt; observation(
+      ObservationState state, T value, T legacyValue) {
+    // A null state column means the field was never recorded on this note.
+    // Map it to NOT_RECORDED instead of letting Observation.requireNonNull fail.
+<span class="fc bfc" id="L136" title="All 2 branches covered.">    if (state == null) {</span>
+<span class="fc" id="L137">      return new Observation&lt;&gt;(ObservationState.NOT_RECORDED, null, null);</span>
+    }
+<span class="fc bfc" id="L139" title="All 2 branches covered.">    return state == ObservationState.LEGACY_AMBIGUOUS</span>
+<span class="fc" id="L140">        ? Observation.legacyAmbiguous(legacyValue)</span>
+<span class="fc" id="L141">        : new Observation&lt;&gt;(state, value, null);</span>
+  }
+
+<span class="fc" id="L144">  String getMood() { return display(moodState, moodValue, legacyMood); }</span>
+<span class="fc" id="L145">  String getAppetite() { return display(appetiteState, appetiteValue, legacyAppetite); }</span>
+<span class="fc" id="L146">  String getSleep() { return display(sleepState, sleepValue, legacySleep); }</span>
+<span class="fc" id="L147">  String getMobility() { return display(mobilityState, mobilityValue, legacyMobility); }</span>
+  String getMedicationStatus() {
+<span class="pc bpc" id="L149" title="1 of 2 branches missed.">    if (medicationStatusState == ObservationState.UNKNOWN) return &quot;UNKNOWN&quot;;</span>
+<span class="fc" id="L150">    return display(medicationStatusState, medicationStatusValue, legacyMedicationStatus);</span>
+  }
+<span class="fc" id="L152">  Integer getPainScore() { return display(painScoreState, painScoreValue, legacyPainScore); }</span>
+<span class="fc" id="L153">  Boolean getFallReported() { return display(fallReportedState, fallReportedValue, legacyFallReported); }</span>
+<span class="fc" id="L154">  String getFreeText() { return display(freeTextState, freeTextValue, legacyFreeText); }</span>
+<span class="fc" id="L155">  Boolean getMedicationVerified() { return legacyMedicationVerified; }</span>
+<span class="nc" id="L156">  VerificationState getMedicationVerification() { return medicationVerification; }</span>
+<span class="fc" id="L157">  boolean isMedicationVerificationProvided() { return medicationVerificationProvided; }</span>
+
+  private static &lt;T&gt; T display(ObservationState state, T value, T legacyValue) {
+<span class="fc bfc" id="L160" title="All 2 branches covered.">    return state == ObservationState.RECORDED</span>
+<span class="pc bpc" id="L161" title="1 of 2 branches missed.">        ? value : state == ObservationState.LEGACY_AMBIGUOUS ? legacyValue : null;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LlmClientConfig.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.config</a> &gt; <span class="el_source">LlmClientConfig.java</span></div><h1>LlmClientConfig.java</h1><pre class="source lang-java linenums">package com.caregiver.config;
+
+import com.caregiver.ai.ChatCompletionsLlmClient;
+import com.caregiver.ai.HttpExchange;
+import com.caregiver.ai.LlmClient;
+import com.caregiver.ai.Sleeper;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+/**
+ * Production LLM wiring: one chat-completions client with no configured
+ * provider. Every request must carry request-scoped BYOK credentials; calls
+ * without them fail closed. No test touches the network (beans only
+ * construct the clients).
+ */
+@Configuration
+@EnableConfigurationProperties(LlmProperties.class)
+<span class="fc" id="L19">public class LlmClientConfig {</span>
+
+  @Bean
+  public HttpExchange httpExchange() {
+    // Reuse the single exchange implementation: it throws ProviderHttpException
+    // for non-2xx responses so the client can classify the failure. A local
+    // copy that threw a plain IOException made every status look like an outage.
+<span class="fc" id="L26">    return HttpExchange.defaultExchange();</span>
+  }
+
+  @Bean
+  public Sleeper sleeper() {
+<span class="fc" id="L31">    return Thread::sleep;</span>
+  }
+
+  @Bean
+  public LlmClient llmClient(LlmProperties props, HttpExchange exchange, Sleeper sleeper) {
+<span class="fc" id="L36">    return new ChatCompletionsLlmClient(</span>
+        &quot;&quot;,
+        &quot;&quot;,
+        &quot;&quot;,
+<span class="fc" id="L40">        props.maxTokens(),</span>
+        null,
+<span class="fc" id="L42">        props.timeout(),</span>
+<span class="fc" id="L43">        props.maxAttempts(),</span>
+<span class="fc" id="L44">        props.backoffBaseMs(),</span>
+        exchange,
+        sleeper);
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

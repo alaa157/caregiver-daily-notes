@@ -1,0 +1,396 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DailyNoteService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.notes</a> &gt; <span class="el_source">DailyNoteService.java</span></div><h1>DailyNoteService.java</h1><pre class="source lang-java linenums">package com.caregiver.notes;
+
+import com.caregiver.audit.AuditService;
+import com.caregiver.auth.AuthContext;
+import com.caregiver.auth.CaregiverRepository;
+import com.caregiver.recipient.CareRecipientRepository;
+import com.caregiver.recipient.RecipientNotFoundException;
+import com.caregiver.recipient.InactiveRecipientException;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/**
+ * Caregiver-scoped daily notes with race-safe idempotent writes.
+ *
+ * &lt;p&gt;Ownership is always derived from the authenticated principal; request
+ * bodies never carry a caregiver id. Cross-caregiver access resolves to
+ * {@code 404} through owner-scoped queries so one caregiver's data is never
+ * distinguishable from missing data.
+ *
+ * &lt;p&gt;Idempotency is enforced by the database unique constraints
+ * ({@code uk_daily_note_owner_idempotency},
+ * {@code uk_note_addenda_owner_idempotency}) rather than by the
+ * check-then-insert fast path alone. Concurrent requests with the same key
+ * therefore serialize on the constraint: the winner commits, and every loser
+ * recovers by reading the winner's committed row in a fresh transaction and
+ * either returning it (identical payload) or rejecting the reuse with
+ * {@link IdempotencyConflictException} (different payload). The write itself
+ * runs in its own transaction so a constraint violation can never poison the
+ * recovery read. Unattributed integrity violations are rethrown untouched.
+ *
+ * &lt;p&gt;Replaying a request with the same key and payload returns the original
+ * result with the normal {@code 201} status; clients must compare bodies, not
+ * statuses, to detect a replay.
+ *
+ * &lt;p&gt;Every successful write records an audit event in the same transaction
+ * (via {@link AuditService}, which joins the caller transaction), carrying
+ * only identifiers — never free-text note contents.
+ */
+@Service
+public class DailyNoteService {
+
+  private static final int MAX_IDEMPOTENCY_KEY_LENGTH = 100;
+
+  private final DailyNoteRepository notes;
+  private final NoteAddendumRepository addenda;
+  private final NoteCorrectionEventRepository corrections;
+  private final CareRecipientRepository recipients;
+  private final CaregiverRepository caregivers;
+  private final AuditService audit;
+  private final Clock clock;
+  private final TransactionTemplate writeTx;
+  private final TransactionTemplate readTx;
+
+  public DailyNoteService(DailyNoteRepository notes,
+      NoteAddendumRepository addenda,
+      NoteCorrectionEventRepository corrections,
+      CareRecipientRepository recipients,
+      CaregiverRepository caregivers,
+      AuditService audit,
+      PlatformTransactionManager transactionManager,
+<span class="fc" id="L75">      Clock clock) {</span>
+<span class="fc" id="L76">    this.notes = notes;</span>
+<span class="fc" id="L77">    this.addenda = addenda;</span>
+<span class="fc" id="L78">    this.corrections = corrections;</span>
+<span class="fc" id="L79">    this.recipients = recipients;</span>
+<span class="fc" id="L80">    this.caregivers = caregivers;</span>
+<span class="fc" id="L81">    this.audit = audit;</span>
+<span class="fc" id="L82">    this.clock = clock;</span>
+<span class="fc" id="L83">    this.writeTx = new TransactionTemplate(transactionManager);</span>
+<span class="fc" id="L84">    this.writeTx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);</span>
+<span class="fc" id="L85">    this.readTx = new TransactionTemplate(transactionManager);</span>
+<span class="fc" id="L86">    this.readTx.setReadOnly(true);</span>
+<span class="fc" id="L87">  }</span>
+
+  public NoteResponse create(NoteRequest request, String key) {
+<span class="fc" id="L90">    UUID owner = AuthContext.currentCaregiverId();</span>
+<span class="fc" id="L91">    validateNoteDate(request.date());</span>
+<span class="fc" id="L92">    String idempotencyKey = normalizeKey(key);</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">    if (idempotencyKey != null) {</span>
+<span class="fc" id="L94">      NoteResponse replay = readTx.execute(status -&gt; notes</span>
+<span class="fc" id="L95">          .findByCaregiver_IdAndIdempotencyKey(owner, idempotencyKey)</span>
+<span class="fc" id="L96">          .map(existing -&gt; {</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">            if (!sameRequest(existing, request)) {</span>
+<span class="fc" id="L98">              throw new IdempotencyConflictException();</span>
+            }
+<span class="fc" id="L100">            return response(existing);</span>
+          })
+<span class="fc" id="L102">          .orElse(null));</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">      if (replay != null) {</span>
+<span class="fc" id="L104">        return replay;</span>
+      }
+    }
+    try {
+<span class="fc" id="L108">      return writeTx.execute(status -&gt; {</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        if (idempotencyKey != null) {</span>
+<span class="fc" id="L110">          var existing = notes.findByCaregiver_IdAndIdempotencyKey(owner, idempotencyKey);</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">          if (existing.isPresent()) {</span>
+<span class="pc bpc" id="L112" title="1 of 2 branches missed.">            if (!sameRequest(existing.get(), request)) {</span>
+<span class="nc" id="L113">              throw new IdempotencyConflictException();</span>
+            }
+<span class="fc" id="L115">            return response(existing.get());</span>
+          }
+        }
+<span class="fc" id="L118">        var recipient = recipients.findOwnedForUpdate(request.recipientId(), owner)</span>
+<span class="fc" id="L119">            .orElseThrow(RecipientNotFoundException::new);</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        if (!recipient.isActive()) {</span>
+<span class="fc" id="L121">          throw new InactiveRecipientException();</span>
+        }
+<span class="pc bpc" id="L123" title="1 of 2 branches missed.">        if (!caregivers.existsById(owner)) {</span>
+<span class="nc" id="L124">          throw new RecipientNotFoundException();</span>
+        }
+<span class="fc" id="L126">        var saved = notes.saveAndFlush(new DailyNote(</span>
+<span class="fc" id="L127">            caregivers.getReferenceById(owner),</span>
+<span class="fc" id="L128">            recipients.getReferenceById(request.recipientId()),</span>
+<span class="fc" id="L129">            request.date(), request.toObservations(), request.verificationWasSupplied(), idempotencyKey));</span>
+<span class="fc" id="L130">        audit.record(&quot;NOTE_CREATED&quot;, &quot;DAILY_NOTE&quot;, saved.getId().toString(),</span>
+<span class="fc" id="L131">            &quot;recipientId=&quot; + request.recipientId() + &quot;;date=&quot; + request.date());</span>
+<span class="fc" id="L132">        return response(saved);</span>
+      });
+<span class="fc" id="L134">    } catch (DataIntegrityViolationException e) {</span>
+<span class="fc" id="L135">      return recoverCreate(owner, idempotencyKey, request, e);</span>
+    }
+  }
+
+  /**
+   * Resolves a write that lost the unique-constraint race. Runs in a fresh
+   * read transaction so it always observes the winner's committed row.
+   */
+  private NoteResponse recoverCreate(UUID owner, String idempotencyKey, NoteRequest request,
+      DataIntegrityViolationException failure) {
+<span class="fc" id="L145">    return readTx.execute(status -&gt; {</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">      if (idempotencyKey != null) {</span>
+<span class="fc" id="L147">        var existing = notes.findByCaregiver_IdAndIdempotencyKey(owner, idempotencyKey);</span>
+<span class="pc bpc" id="L148" title="1 of 2 branches missed.">        if (existing.isPresent()) {</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">          if (!sameRequest(existing.get(), request)) {</span>
+<span class="fc" id="L150">            throw new IdempotencyConflictException();</span>
+          }
+<span class="fc" id="L152">          return response(existing.get());</span>
+        }
+      }
+<span class="fc" id="L155">      if (notes.findByRecipient_IdAndCaregiver_IdAndDate(request.recipientId(), owner, request.date())</span>
+<span class="pc bpc" id="L156" title="1 of 2 branches missed.">          .isPresent()) {</span>
+<span class="fc" id="L157">        throw new NoteConflictException();</span>
+      }
+<span class="nc" id="L159">      throw failure;</span>
+    });
+  }
+
+  public NoteAddendumResponse append(UUID noteId, AddendumRequest request, String key) {
+<span class="fc" id="L164">    UUID owner = AuthContext.currentCaregiverId();</span>
+<span class="fc" id="L165">    String idempotencyKey = normalizeKey(key);</span>
+<span class="fc" id="L166">    requireAddendumContent(request);</span>
+<span class="fc bfc" id="L167" title="All 2 branches covered.">    if (idempotencyKey != null) {</span>
+<span class="fc" id="L168">      NoteAddendumResponse replay = readTx.execute(status -&gt; addenda</span>
+<span class="fc" id="L169">          .findByCaregiver_IdAndIdempotencyKey(owner, idempotencyKey)</span>
+<span class="fc" id="L170">          .map(existing -&gt; {</span>
+<span class="fc bfc" id="L171" title="All 4 branches covered.">            if (!existing.getNote().getId().equals(noteId) || !sameRequest(existing, request)) {</span>
+<span class="fc" id="L172">              throw new IdempotencyConflictException();</span>
+            }
+<span class="fc" id="L174">            return NoteAddendumResponse.from(existing);</span>
+          })
+<span class="fc" id="L176">          .orElse(null));</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">      if (replay != null) {</span>
+<span class="fc" id="L178">        return replay;</span>
+      }
+    }
+    try {
+<span class="fc" id="L182">      return writeTx.execute(status -&gt; {</span>
+<span class="fc bfc" id="L183" title="All 2 branches covered.">        if (idempotencyKey != null) {</span>
+<span class="fc" id="L184">          var existing = addenda.findByCaregiver_IdAndIdempotencyKey(owner, idempotencyKey);</span>
+<span class="pc bpc" id="L185" title="1 of 2 branches missed.">          if (existing.isPresent()) {</span>
+<span class="nc bnc" id="L186" title="All 2 branches missed.">            if (!existing.get().getNote().getId().equals(noteId)</span>
+<span class="nc bnc" id="L187" title="All 2 branches missed.">                || !sameRequest(existing.get(), request)) {</span>
+<span class="nc" id="L188">              throw new IdempotencyConflictException();</span>
+            }
+<span class="nc" id="L190">            return NoteAddendumResponse.from(existing.get());</span>
+          }
+        }
+<span class="fc" id="L193">        var note = notes.findByIdAndCaregiver_Id(noteId, owner)</span>
+<span class="fc" id="L194">            .orElseThrow(NoteNotFoundException::new);</span>
+<span class="fc" id="L195">        var recipient = recipients.findOwnedForUpdate(note.getRecipient().getId(), owner)</span>
+<span class="fc" id="L196">            .orElseThrow(NoteNotFoundException::new);</span>
+<span class="fc bfc" id="L197" title="All 2 branches covered.">        if (!recipient.isActive()) {</span>
+<span class="fc" id="L198">          throw new InactiveRecipientException();</span>
+        }
+<span class="pc bpc" id="L200" title="1 of 2 branches missed.">        if (!caregivers.existsById(owner)) {</span>
+<span class="nc" id="L201">          throw new NoteNotFoundException();</span>
+        }
+<span class="fc" id="L203">        var saved = addenda.saveAndFlush(new NoteAddendum(</span>
+<span class="fc" id="L204">            note, caregivers.getReferenceById(owner),</span>
+<span class="fc" id="L205">            request.toObservations(), request.observationPresence(),</span>
+<span class="fc" id="L206">            request.verificationWasSupplied(), idempotencyKey));</span>
+<span class="fc" id="L207">        audit.record(&quot;NOTE_ADDENDUM_CREATED&quot;, &quot;NOTE_ADDENDUM&quot;, saved.getId().toString(),</span>
+            &quot;noteId=&quot; + noteId);
+<span class="fc" id="L209">        return NoteAddendumResponse.from(saved);</span>
+      });
+<span class="fc" id="L211">    } catch (DataIntegrityViolationException e) {</span>
+<span class="fc" id="L212">      return recoverAppend(owner, noteId, idempotencyKey, request, e);</span>
+    }
+  }
+
+  /** Resolves an addendum write that lost the idempotency race. */
+  private NoteAddendumResponse recoverAppend(UUID owner, UUID noteId, String idempotencyKey,
+      AddendumRequest request, DataIntegrityViolationException failure) {
+<span class="fc" id="L219">    return readTx.execute(status -&gt; {</span>
+<span class="pc bpc" id="L220" title="1 of 2 branches missed.">      if (idempotencyKey != null) {</span>
+<span class="fc" id="L221">        var existing = addenda.findByCaregiver_IdAndIdempotencyKey(owner, idempotencyKey);</span>
+<span class="pc bpc" id="L222" title="1 of 2 branches missed.">        if (existing.isPresent()) {</span>
+<span class="pc bpc" id="L223" title="1 of 2 branches missed.">          if (!existing.get().getNote().getId().equals(noteId)</span>
+<span class="pc bpc" id="L224" title="1 of 2 branches missed.">              || !sameRequest(existing.get(), request)) {</span>
+<span class="nc" id="L225">            throw new IdempotencyConflictException();</span>
+          }
+<span class="fc" id="L227">          return NoteAddendumResponse.from(existing.get());</span>
+        }
+      }
+<span class="nc" id="L230">      throw failure;</span>
+    });
+  }
+
+  @Transactional(readOnly = true)
+  public NoteDetailResponse getDetail(UUID id) {
+<span class="fc" id="L236">    UUID owner = AuthContext.currentCaregiverId();</span>
+<span class="fc" id="L237">    DailyNote note = notes.findByIdAndCaregiver_Id(id, owner)</span>
+<span class="fc" id="L238">        .orElseThrow(NoteNotFoundException::new);</span>
+<span class="fc" id="L239">    List&lt;NoteAddendumResponse&gt; ordered = addenda</span>
+<span class="fc" id="L240">        .findAllByNote_IdAndCaregiver_IdOrderByCreatedAtAscIdAsc(id, owner)</span>
+<span class="fc" id="L241">        .stream().map(NoteAddendumResponse::from).toList();</span>
+<span class="fc" id="L242">    return NoteDetailResponse.from(note, ordered);</span>
+  }
+
+  @Transactional(readOnly = true)
+  public NoteDetailResponse getByRecipientDateDetail(UUID recipientId, LocalDate date) {
+<span class="fc" id="L247">    UUID owner = AuthContext.currentCaregiverId();</span>
+<span class="fc" id="L248">    DailyNote note = notes.findByRecipient_IdAndCaregiver_IdAndDate(recipientId, owner, date)</span>
+<span class="fc" id="L249">        .orElseThrow(NoteNotFoundException::new);</span>
+<span class="fc" id="L250">    List&lt;NoteAddendumResponse&gt; ordered = addenda</span>
+<span class="fc" id="L251">        .findAllByNote_IdAndCaregiver_IdOrderByCreatedAtAscIdAsc(note.getId(), owner)</span>
+<span class="fc" id="L252">        .stream().map(NoteAddendumResponse::from).toList();</span>
+<span class="fc" id="L253">    return NoteDetailResponse.from(note, ordered);</span>
+  }
+
+  @Transactional(readOnly = true)
+  public NoteResponse get(UUID id) {
+<span class="nc" id="L258">    UUID owner = AuthContext.currentCaregiverId();</span>
+<span class="nc" id="L259">    return notes.findByIdAndCaregiver_Id(id, owner).map(this::response)</span>
+<span class="nc" id="L260">        .orElseThrow(NoteNotFoundException::new);</span>
+  }
+
+  @Transactional(readOnly = true)
+  public NoteResponse getByRecipientDate(UUID recipientId, LocalDate date) {
+<span class="nc" id="L265">    UUID owner = AuthContext.currentCaregiverId();</span>
+<span class="nc" id="L266">    return notes.findByRecipient_IdAndCaregiver_IdAndDate(recipientId, owner, date)</span>
+<span class="nc" id="L267">        .map(this::response).orElseThrow(NoteNotFoundException::new);</span>
+  }
+
+  @Transactional(readOnly = true)
+  public Page&lt;NoteResponse&gt; history(UUID recipientId, LocalDate from, LocalDate to, int page, int size) {
+<span class="fc" id="L272">    UUID owner = AuthContext.currentCaregiverId();</span>
+<span class="pc bpc" id="L273" title="2 of 4 branches missed.">    if (from == null || to == null) {</span>
+<span class="nc" id="L274">      throw new IllegalArgumentException(&quot;from and to are required.&quot;);</span>
+    }
+<span class="fc bfc" id="L276" title="All 2 branches covered.">    if (from.isAfter(to)) {</span>
+<span class="fc" id="L277">      throw new IllegalArgumentException(&quot;from must be on or before to.&quot;);</span>
+    }
+<span class="fc bfc" id="L279" title="All 6 branches covered.">    if (page &lt; 0 || size &lt; 1 || size &gt; 100) {</span>
+<span class="fc" id="L280">      throw new IllegalArgumentException(&quot;page must be non-negative and size must be 1-100.&quot;);</span>
+    }
+<span class="fc" id="L282">    var pageable =</span>
+<span class="fc" id="L283">        PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, &quot;date&quot;).and(Sort.by(Sort.Direction.DESC, &quot;id&quot;)));</span>
+<span class="fc bfc" id="L284" title="All 2 branches covered.">    Page&lt;DailyNote&gt; rows = recipientId == null</span>
+<span class="fc" id="L285">        ? notes.findAllByCaregiver_IdAndDateBetween(owner, from, to, pageable)</span>
+<span class="fc" id="L286">        : notes.findAllByCaregiver_IdAndRecipient_IdAndDateBetween(owner, recipientId, from, to, pageable);</span>
+    // One aggregate query for the whole page instead of one count per row.
+<span class="fc" id="L288">    Map&lt;UUID, Long&gt; counts = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L289">    Map&lt;UUID, Long&gt; correctionCounts = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L290">    List&lt;UUID&gt; ids = rows.map(DailyNote::getId).toList();</span>
+<span class="fc bfc" id="L291" title="All 2 branches covered.">    if (!ids.isEmpty()) {</span>
+<span class="fc bfc" id="L292" title="All 2 branches covered.">      for (Object[] row : notes.countAddendaByNoteIds(ids, owner)) {</span>
+<span class="fc" id="L293">        counts.put((UUID) row[0], (Long) row[1]);</span>
+<span class="fc" id="L294">      }</span>
+<span class="pc bpc" id="L295" title="1 of 2 branches missed.">      for (Object[] row : corrections.countByNoteIds(ids, owner)) {</span>
+<span class="nc" id="L296">        correctionCounts.put((UUID) row[0], (Long) row[1]);</span>
+<span class="nc" id="L297">      }</span>
+    }
+<span class="fc" id="L299">    return rows.map(note -&gt; response(note, counts.getOrDefault(note.getId(), 0L), correctionCounts.getOrDefault(note.getId(), 0L)));</span>
+  }
+
+  @Transactional(readOnly = true)
+  public List&lt;NoteAddendumResponse&gt; addenda(UUID noteId) {
+<span class="fc" id="L304">    UUID owner = AuthContext.currentCaregiverId();</span>
+<span class="fc bfc" id="L305" title="All 2 branches covered.">    if (!notes.existsByIdAndCaregiver_Id(noteId, owner)) {</span>
+<span class="fc" id="L306">      throw new NoteNotFoundException();</span>
+    }
+<span class="fc" id="L308">    return addenda.findAllByNote_IdAndCaregiver_IdOrderByCreatedAtAscIdAsc(noteId, owner)</span>
+<span class="fc" id="L309">        .stream().map(NoteAddendumResponse::from).toList();</span>
+  }
+
+  private boolean sameRequest(DailyNote note, NoteRequest request) {
+<span class="pc bpc" id="L313" title="1 of 2 branches missed.">    if (!Objects.equals(note.getRecipient().getId(), request.recipientId())</span>
+<span class="fc bfc" id="L314" title="All 2 branches covered.">        || !Objects.equals(note.getDate(), request.date())) {</span>
+<span class="fc" id="L315">      return false;</span>
+    }
+<span class="pc bpc" id="L317" title="2 of 4 branches missed.">    if (request.observations() != null || request.medicationVerification() != null) {</span>
+<span class="nc bnc" id="L318" title="All 2 branches missed.">      return Objects.equals(note.observations(), request.toObservations())</span>
+<span class="nc bnc" id="L319" title="All 2 branches missed.">          &amp;&amp; note.isMedicationVerificationProvided() == request.verificationWasSupplied();</span>
+    }
+<span class="pc bpc" id="L321" title="1 of 2 branches missed.">    return Objects.equals(note.getMood(), request.mood())</span>
+<span class="pc bpc" id="L322" title="1 of 2 branches missed.">        &amp;&amp; Objects.equals(note.getAppetite(), request.appetite())</span>
+<span class="pc bpc" id="L323" title="1 of 2 branches missed.">        &amp;&amp; Objects.equals(note.getSleep(), request.sleep())</span>
+<span class="pc bpc" id="L324" title="1 of 2 branches missed.">        &amp;&amp; Objects.equals(note.getMobility(), request.mobility())</span>
+<span class="pc bpc" id="L325" title="1 of 2 branches missed.">        &amp;&amp; Objects.equals(note.getMedicationStatus(), request.medicationStatus())</span>
+<span class="pc bpc" id="L326" title="1 of 2 branches missed.">        &amp;&amp; Objects.equals(note.getMedicationVerified(), request.medicationVerified())</span>
+<span class="pc bpc" id="L327" title="1 of 2 branches missed.">        &amp;&amp; Objects.equals(note.getPainScore(), request.painScore())</span>
+<span class="pc bpc" id="L328" title="1 of 2 branches missed.">        &amp;&amp; Objects.equals(note.getFallReported(), request.fallReported())</span>
+<span class="pc bpc" id="L329" title="1 of 2 branches missed.">        &amp;&amp; Objects.equals(note.getFreeText(), request.freeText());</span>
+  }
+
+  private boolean sameRequest(NoteAddendum addendum, AddendumRequest request) {
+<span class="pc bpc" id="L333" title="1 of 4 branches missed.">    if (request.observations() != null || request.medicationVerification() != null) {</span>
+<span class="pc bpc" id="L334" title="1 of 2 branches missed.">      return Objects.equals(addendum.observations(), request.toObservations())</span>
+<span class="pc bpc" id="L335" title="1 of 2 branches missed.">          &amp;&amp; Objects.equals(addendum.observationPresence(), request.observationPresence())</span>
+<span class="pc bpc" id="L336" title="1 of 2 branches missed.">          &amp;&amp; addendum.isMedicationVerificationProvided() == request.verificationWasSupplied();</span>
+    }
+<span class="pc bpc" id="L338" title="1 of 2 branches missed.">    return Objects.equals(addendum.getMood(), request.mood())</span>
+<span class="pc bpc" id="L339" title="1 of 2 branches missed.">        &amp;&amp; Objects.equals(addendum.getAppetite(), request.appetite())</span>
+<span class="pc bpc" id="L340" title="1 of 2 branches missed.">        &amp;&amp; Objects.equals(addendum.getSleep(), request.sleep())</span>
+<span class="pc bpc" id="L341" title="1 of 2 branches missed.">        &amp;&amp; Objects.equals(addendum.getMobility(), request.mobility())</span>
+<span class="pc bpc" id="L342" title="1 of 2 branches missed.">        &amp;&amp; Objects.equals(addendum.getMedicationStatus(), request.medicationStatus())</span>
+<span class="pc bpc" id="L343" title="1 of 2 branches missed.">        &amp;&amp; Objects.equals(addendum.getMedicationVerified(), request.medicationVerified())</span>
+<span class="fc bfc" id="L344" title="All 2 branches covered.">        &amp;&amp; Objects.equals(addendum.getPainScore(), request.painScore())</span>
+<span class="pc bpc" id="L345" title="1 of 2 branches missed.">        &amp;&amp; Objects.equals(addendum.getFallReported(), request.fallReported())</span>
+<span class="pc bpc" id="L346" title="1 of 2 branches missed.">        &amp;&amp; Objects.equals(addendum.getFreeText(), request.freeText());</span>
+  }
+
+  private NoteResponse response(DailyNote note) {
+<span class="fc" id="L350">    UUID owner = note.getCaregiver().getId();</span>
+<span class="fc" id="L351">    return response(note, addenda.countByNote_IdAndCaregiver_Id(note.getId(), owner),</span>
+<span class="fc" id="L352">        corrections.countByNote_IdAndCaregiver_Id(note.getId(), owner));</span>
+  }
+
+  private NoteResponse response(DailyNote note, long count) {
+<span class="nc" id="L356">    return response(note, count, corrections.countByNote_IdAndCaregiver_Id(note.getId(), note.getCaregiver().getId()));</span>
+  }
+
+  private NoteResponse response(DailyNote note, long count, long correctionCount) {
+<span class="fc" id="L360">    return NoteResponse.from(note, count, correctionCount);</span>
+  }
+
+  private String normalizeKey(String key) {
+<span class="fc bfc" id="L364" title="All 4 branches covered.">    if (key == null || key.isBlank()) {</span>
+<span class="fc" id="L365">      return null;</span>
+    }
+<span class="fc bfc" id="L367" title="All 2 branches covered.">    if (key.length() &gt; MAX_IDEMPOTENCY_KEY_LENGTH) {</span>
+<span class="fc" id="L368">      throw new IllegalArgumentException(&quot;Idempotency-Key must be 1-100 characters.&quot;);</span>
+    }
+<span class="fc" id="L370">    return key;</span>
+  }
+
+  /**
+   * Rejects a note dated after today. &quot;Today&quot; is read from the injected clock,
+   * which is configured as UTC ({@code SecurityBeans.systemClock()}) instead of
+   * the JVM's default zone: note dates are calendar dates rendered in UTC by
+   * the web client, so the rule is identical wherever the server runs. That
+   * explicit zone is the time-zone allowance — comparing against the host's
+   * local zone is precisely what would block a caregiver whose clock is set
+   * differently. There is deliberately no extra day of grace: a note dated
+   * tomorrow does not describe care that has happened yet, so it is always a
+   * 400. Backdated notes remain valid.
+   */
+  private void validateNoteDate(LocalDate date) {
+<span class="pc bpc" id="L385" title="1 of 4 branches missed.">    if (date == null || date.isAfter(LocalDate.now(clock))) {</span>
+<span class="fc" id="L386">      throw new FutureNoteDateException();</span>
+    }
+<span class="fc" id="L388">  }</span>
+
+  private void requireAddendumContent(AddendumRequest request) {
+<span class="fc bfc" id="L391" title="All 2 branches covered.">    if (!request.hasObservationOrVerification()) {</span>
+<span class="fc" id="L392">      throw new IllegalArgumentException(&quot;Addendum must correct at least one field.&quot;);</span>
+    }
+<span class="fc" id="L394">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

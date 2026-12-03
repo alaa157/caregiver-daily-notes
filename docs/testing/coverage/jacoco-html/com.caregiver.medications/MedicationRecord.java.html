@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MedicationRecord.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.medications</a> &gt; <span class="el_source">MedicationRecord.java</span></div><h1>MedicationRecord.java</h1><pre class="source lang-java linenums">package com.caregiver.medications;
+
+import com.caregiver.auth.Caregiver;
+import com.caregiver.recipient.CareRecipient;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.ForeignKey;
+import jakarta.persistence.Index;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinColumns;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.annotations.UuidGenerator;
+
+import java.time.Instant;
+import java.util.Objects;
+import java.util.UUID;
+
+/** A caregiver-maintained medication identity and schedule for one recipient. */
+@Entity
+@Table(name = &quot;recipient_medications&quot;, indexes = @Index(
+    name = &quot;idx_recipient_medications_owner_recipient&quot;, columnList = &quot;caregiver_id, recipient_id&quot;))
+public class MedicationRecord {
+  @Id
+  @UuidGenerator
+  @Column(name = &quot;id&quot;, nullable = false, updatable = false)
+  private UUID id;
+
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = &quot;caregiver_id&quot;, nullable = false, updatable = false,
+      foreignKey = @ForeignKey(name = &quot;fk_recipient_medications_caregiver&quot;))
+  private Caregiver caregiver;
+
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = &quot;recipient_id&quot;, nullable = false, updatable = false,
+      foreignKey = @ForeignKey(
+          name = &quot;fk_recipient_medications_recipient_owner&quot;,
+          foreignKeyDefinition = &quot;FOREIGN KEY (recipient_id, caregiver_id) &quot;
+              + &quot;REFERENCES care_recipients (id, caregiver_id) ON DELETE RESTRICT&quot;))
+  private CareRecipient recipient;
+
+  @Column(name = &quot;display_name&quot;, nullable = false, columnDefinition = &quot;text&quot;)
+  private String displayName;
+
+  @Column(name = &quot;dose_text&quot;, nullable = false, columnDefinition = &quot;text&quot;)
+  private String doseText;
+
+  @Column(name = &quot;schedule_text&quot;, nullable = false, columnDefinition = &quot;text&quot;)
+  private String scheduleText;
+
+<span class="fc" id="L55">  @Column(name = &quot;active&quot;, nullable = false)</span>
+  private boolean active = true;
+
+  @CreationTimestamp
+  @Column(name = &quot;created_at&quot;, nullable = false, updatable = false)
+  private Instant createdAt;
+
+  @UpdateTimestamp
+  @Column(name = &quot;updated_at&quot;, nullable = false)
+  private Instant updatedAt;
+
+<span class="fc" id="L66">  protected MedicationRecord() {</span>
+<span class="fc" id="L67">  }</span>
+
+  public MedicationRecord(Caregiver caregiver, CareRecipient recipient, String displayName,
+      String doseText, String scheduleText) {
+<span class="fc" id="L71">    this(caregiver, recipient, displayName, doseText, scheduleText, true);</span>
+<span class="fc" id="L72">  }</span>
+
+  public MedicationRecord(Caregiver caregiver, CareRecipient recipient, String displayName,
+<span class="fc" id="L75">      String doseText, String scheduleText, boolean active) {</span>
+<span class="fc" id="L76">    this.caregiver = Objects.requireNonNull(caregiver, &quot;caregiver&quot;);</span>
+<span class="fc" id="L77">    this.recipient = Objects.requireNonNull(recipient, &quot;recipient&quot;);</span>
+<span class="fc" id="L78">    Caregiver recipientCaregiver = Objects.requireNonNull(recipient.getCaregiver(), &quot;recipient.caregiver&quot;);</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">    if (caregiver != recipientCaregiver</span>
+<span class="pc bpc" id="L80" title="2 of 4 branches missed.">        &amp;&amp; (caregiver.getId() == null || !caregiver.getId().equals(recipientCaregiver.getId()))) {</span>
+<span class="fc" id="L81">      throw new IllegalArgumentException(&quot;caregiver must own recipient&quot;);</span>
+    }
+<span class="fc" id="L83">    this.displayName = Objects.requireNonNull(displayName, &quot;displayName&quot;);</span>
+<span class="fc" id="L84">    this.doseText = Objects.requireNonNull(doseText, &quot;doseText&quot;);</span>
+<span class="fc" id="L85">    this.scheduleText = Objects.requireNonNull(scheduleText, &quot;scheduleText&quot;);</span>
+<span class="fc" id="L86">    this.active = active;</span>
+<span class="fc" id="L87">  }</span>
+
+<span class="fc" id="L89">  public UUID getId() { return id; }</span>
+<span class="fc" id="L90">  public Caregiver getCaregiver() { return caregiver; }</span>
+<span class="fc" id="L91">  public CareRecipient getRecipient() { return recipient; }</span>
+<span class="fc" id="L92">  public String getDisplayName() { return displayName; }</span>
+<span class="fc" id="L93">  public String getDoseText() { return doseText; }</span>
+<span class="fc" id="L94">  public String getScheduleText() { return scheduleText; }</span>
+<span class="fc" id="L95">  public boolean isActive() { return active; }</span>
+<span class="fc" id="L96">  public Instant getCreatedAt() { return createdAt; }</span>
+<span class="fc" id="L97">  public Instant getUpdatedAt() { return updatedAt; }</span>
+
+  /** Replaces only caregiver-entered details; ownership and record identity are immutable. */
+  public void updateDetails(String displayName, String doseText, String scheduleText) {
+<span class="fc" id="L101">    this.displayName = Objects.requireNonNull(displayName, &quot;displayName&quot;);</span>
+<span class="fc" id="L102">    this.doseText = Objects.requireNonNull(doseText, &quot;doseText&quot;);</span>
+<span class="fc" id="L103">    this.scheduleText = Objects.requireNonNull(scheduleText, &quot;scheduleText&quot;);</span>
+<span class="fc" id="L104">  }</span>
+
+  /** Archives the record without deleting it or changing its ownership. */
+  public void archive() {
+<span class="fc" id="L108">    this.active = false;</span>
+<span class="fc" id="L109">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

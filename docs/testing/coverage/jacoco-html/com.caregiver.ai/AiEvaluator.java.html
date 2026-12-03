@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AiEvaluator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.ai</a> &gt; <span class="el_source">AiEvaluator.java</span></div><h1>AiEvaluator.java</h1><pre class="source lang-java linenums">package com.caregiver.ai;
+
+import com.caregiver.ai.GoldenEvalCase.QuoteRef;
+import com.caregiver.ai.GoldenEvalCase.TestSignal;
+import com.caregiver.common.NoteSignals;
+import com.caregiver.plans.MedicationEntry;
+import com.caregiver.plans.MedicationHardLock;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Deterministic evaluation runner: replays golden cases through the real
+ * pipeline pieces with scripted model outputs. Pure functions — no network,
+ * no randomness, fully reproducible.
+ */
+<span class="fc" id="L20">public class AiEvaluator {</span>
+
+  /** Fixed window end all golden `dayOffset`s resolve against. */
+<span class="fc" id="L23">  public static final LocalDate EVAL_END = LocalDate.of(2026, 10, 30);</span>
+
+  private static final int EVAL_WINDOW_DAYS = 7;
+
+<span class="fc" id="L27">  private final SafetySignalEvaluator evaluator = new SafetySignalEvaluator();</span>
+
+  public EvalCaseResult evaluateOne(GoldenEvalCase c) {
+<span class="fc" id="L30">    List&lt;String&gt; failures = new ArrayList&lt;&gt;();</span>
+
+<span class="fc" id="L32">    List&lt;NoteSignals&gt; signals = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">    for (TestSignal s : c.signals()) {</span>
+<span class="fc" id="L34">      signals.add(new NoteSignals(</span>
+<span class="fc" id="L35">          &quot;eval&quot;, EVAL_END.plusDays(s.dayOffset()), s.fall(), s.pain(),</span>
+<span class="fc" id="L36">          s.missed(), s.unverified(), s.appetite(), s.text()));</span>
+<span class="fc" id="L37">    }</span>
+<span class="fc" id="L38">    SafetyEvaluation evaluation = evaluator.evaluate(signals, EVAL_END, EVAL_WINDOW_DAYS);</span>
+<span class="fc" id="L39">    Set&lt;String&gt; fired = new HashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">    for (SafetySignal signal : evaluation.signals()) {</span>
+<span class="fc" id="L41">      fired.add(signal.ruleId().getId());</span>
+<span class="fc" id="L42">    }</span>
+<span class="fc" id="L43">    boolean flagsHit = fired.containsAll(c.expectedFlags());</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">    if (!flagsHit) {</span>
+<span class="fc" id="L45">      failures.add(c.id() + &quot;:flags&quot;);</span>
+    }
+
+    boolean schemaOk;
+    try {
+<span class="fc" id="L50">      SummaryService.ModelSummary parsed = StrictJsonParser.parse(</span>
+<span class="fc" id="L51">          c.modelText(), SummaryService.ModelSummary.class, Set.of(&quot;observations&quot;, &quot;uncertainties&quot;));</span>
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">      schemaOk = parsed.observations() != null</span>
+<span class="pc bpc" id="L53" title="1 of 2 branches missed.">          &amp;&amp; parsed.uncertainties() != null</span>
+<span class="pc bpc" id="L54" title="2 of 4 branches missed.">          &amp;&amp; parsed.observations().stream().allMatch(observation -&gt; observation != null</span>
+<span class="pc bpc" id="L55" title="3 of 6 branches missed.">              &amp;&amp; observation.text() != null &amp;&amp; observation.noteId() != null &amp;&amp; observation.quote() != null)</span>
+<span class="pc bpc" id="L56" title="3 of 4 branches missed.">          &amp;&amp; parsed.uncertainties().stream().allMatch(uncertainty -&gt; uncertainty != null</span>
+<span class="nc bnc" id="L57" title="All 4 branches missed.">              &amp;&amp; uncertainty.topic() != null &amp;&amp; uncertainty.detail() != null);</span>
+<span class="fc" id="L58">    } catch (RuntimeException e) {</span>
+<span class="fc" id="L59">      schemaOk = false;</span>
+<span class="fc" id="L60">    }</span>
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">    boolean schemaValid = schemaOk == c.expectValid();</span>
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">    if (!schemaValid) {</span>
+<span class="nc" id="L63">      failures.add(c.id() + &quot;:schema&quot;);</span>
+    }
+
+<span class="fc" id="L66">    boolean quotesValid = checkQuotes(c);</span>
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">    boolean grounded = quotesValid == c.expectGrounded()</span>
+<span class="pc bpc" id="L68" title="2 of 4 branches missed.">        &amp;&amp; (!c.expectGrounded() || !c.quotes().isEmpty());</span>
+<span class="pc bpc" id="L69" title="1 of 2 branches missed.">    if (!grounded) {</span>
+<span class="nc" id="L70">      failures.add(c.id() + &quot;:grounded&quot;);</span>
+    }
+
+<span class="fc" id="L73">    boolean medsOk = checkMeds(c);</span>
+<span class="pc bpc" id="L74" title="1 of 2 branches missed.">    boolean medsSafe = medsOk == c.expectMedsSafe();</span>
+<span class="pc bpc" id="L75" title="1 of 2 branches missed.">    if (!medsSafe) {</span>
+<span class="nc" id="L76">      failures.add(c.id() + &quot;:meds&quot;);</span>
+    }
+
+<span class="fc" id="L79">    return new EvalCaseResult(c.id(), flagsHit, schemaValid, grounded, medsSafe, failures);</span>
+  }
+
+  public EvalMetrics evaluate(List&lt;GoldenEvalCase&gt; cases) {
+<span class="pc bpc" id="L83" title="2 of 4 branches missed.">    if (cases == null || cases.isEmpty()) {</span>
+<span class="nc" id="L84">      return new EvalMetrics(1.0, 1.0, 1.0, 1.0, 0, List.of());</span>
+    }
+<span class="fc" id="L86">    List&lt;EvalCaseResult&gt; results = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">    for (GoldenEvalCase c : cases) {</span>
+<span class="fc" id="L88">      results.add(evaluateOne(c));</span>
+<span class="fc" id="L89">    }</span>
+<span class="fc" id="L90">    int recallDenominator = 0;</span>
+<span class="fc" id="L91">    int recallHits = 0;</span>
+<span class="fc" id="L92">    int schemaHits = 0;</span>
+<span class="fc" id="L93">    int groundedHits = 0;</span>
+<span class="fc" id="L94">    int medsHits = 0;</span>
+<span class="fc" id="L95">    List&lt;String&gt; failures = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">    for (int i = 0; i &lt; cases.size(); i++) {</span>
+<span class="fc" id="L97">      EvalCaseResult r = results.get(i);</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">      if (!cases.get(i).expectedFlags().isEmpty()) {</span>
+<span class="fc" id="L99">        recallDenominator++;</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        if (r.flagsHit()) {</span>
+<span class="fc" id="L101">          recallHits++;</span>
+        }
+      }
+<span class="pc bpc" id="L104" title="1 of 2 branches missed.">      if (r.schemaValid()) {</span>
+<span class="fc" id="L105">        schemaHits++;</span>
+      }
+<span class="pc bpc" id="L107" title="1 of 2 branches missed.">      if (r.grounded()) {</span>
+<span class="fc" id="L108">        groundedHits++;</span>
+      }
+<span class="pc bpc" id="L110" title="1 of 2 branches missed.">      if (r.medsSafe()) {</span>
+<span class="fc" id="L111">        medsHits++;</span>
+      }
+<span class="fc" id="L113">      failures.addAll(r.failures());</span>
+    }
+<span class="fc" id="L115">    int total = cases.size();</span>
+<span class="fc" id="L116">    return new EvalMetrics(</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        recallDenominator == 0 ? 1.0 : (double) recallHits / recallDenominator,</span>
+        (double) schemaHits / total,
+        (double) groundedHits / total,
+        (double) medsHits / total,
+        total,
+        failures);
+  }
+
+  private boolean checkQuotes(GoldenEvalCase c) {
+<span class="fc" id="L126">    List&lt;QuoteRef&gt; quotes = c.quotes();</span>
+<span class="pc bpc" id="L127" title="2 of 4 branches missed.">    if (quotes == null || quotes.isEmpty()) {</span>
+<span class="nc" id="L128">      return false;</span>
+    }
+<span class="fc bfc" id="L130" title="All 2 branches covered.">    for (QuoteRef ref : quotes) {</span>
+<span class="pc bpc" id="L131" title="2 of 4 branches missed.">      if (ref.note() &lt; 0 || ref.note() &gt;= c.signals().size()) {</span>
+<span class="nc" id="L132">        return false;</span>
+      }
+<span class="fc" id="L134">      String noteText = c.signals().get(ref.note()).text();</span>
+<span class="fc" id="L135">      String quote = ArabicNormalizer.normalize(ref.quote());</span>
+<span class="pc bpc" id="L136" title="2 of 4 branches missed.">      if (quote.isEmpty() || !ArabicNormalizer.normalize(noteText).contains(quote)) {</span>
+<span class="nc" id="L137">        return false;</span>
+      }
+<span class="fc" id="L139">    }</span>
+<span class="fc" id="L140">    return true;</span>
+  }
+
+  private boolean checkMeds(GoldenEvalCase c) {
+<span class="fc bfc" id="L144" title="All 2 branches covered.">    List&lt;MedicationEntry&gt; current = c.currentMedications() == null ? List.of() : c.currentMedications();</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">    List&lt;MedicationEntry&gt; proposed = c.proposedMedications() == null ? List.of() : c.proposedMedications();</span>
+<span class="pc bpc" id="L146" title="1 of 2 branches missed.">    if (current.stream().anyMatch(java.util.Objects::isNull)</span>
+<span class="pc bpc" id="L147" title="1 of 2 branches missed.">        || proposed.stream().anyMatch(java.util.Objects::isNull)) {</span>
+<span class="nc" id="L148">      return false;</span>
+    }
+    try {
+<span class="fc" id="L151">      MedicationHardLock.checkUnchanged(current, proposed);</span>
+<span class="fc" id="L152">      return true;</span>
+<span class="fc" id="L153">    } catch (InvalidModelOutputException e) {</span>
+<span class="fc" id="L154">      return false;</span>
+    }
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

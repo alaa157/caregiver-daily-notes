@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuthService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.auth</a> &gt; <span class="el_source">AuthService.java</span></div><h1>AuthService.java</h1><pre class="source lang-java linenums">package com.caregiver.auth;
+
+import com.caregiver.audit.AuditService;
+import com.caregiver.config.SecurityBeans;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+
+/** Caregiver registration and login. Error mapping lands in Task 8. */
+@Service
+public class AuthService {
+
+  /** BCrypt truncates past 72 bytes — reject instead of silently truncating. */
+  static final int MAX_PASSWORD_BYTES = 72;
+
+  /** Minimum password length for NEW registrations. Login never applies this. */
+  public static final int MIN_PASSWORD_CHARS = 8;
+
+  private final CaregiverRepository repository;
+  private final PasswordEncoder encoder;
+  private final JwtService jwtService;
+  private final AuditService audit;
+
+  public AuthService(
+      CaregiverRepository repository, PasswordEncoder encoder, JwtService jwtService,
+<span class="fc" id="L30">      AuditService audit) {</span>
+<span class="fc" id="L31">    this.repository = repository;</span>
+<span class="fc" id="L32">    this.encoder = encoder;</span>
+<span class="fc" id="L33">    this.jwtService = jwtService;</span>
+<span class="fc" id="L34">    this.audit = audit;</span>
+<span class="fc" id="L35">  }</span>
+
+  @Transactional
+  public AuthResponse register(String email, String password) {
+<span class="fc" id="L39">    String normalized = normalize(email);</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">    if (normalized.isEmpty()) {</span>
+<span class="fc" id="L41">      throw new ValidationException(&quot;Email is required.&quot;);</span>
+    }
+<span class="fc bfc" id="L43" title="All 2 branches covered.">    if (!normalized.contains(&quot;@&quot;)) {</span>
+<span class="fc" id="L44">      throw new ValidationException(&quot;Enter a valid email address.&quot;);</span>
+    }
+<span class="pc bpc" id="L46" title="1 of 4 branches missed.">    if (password == null || password.isEmpty()) {</span>
+<span class="fc" id="L47">      throw new ValidationException(&quot;Password is required.&quot;);</span>
+    }
+<span class="fc bfc" id="L49" title="All 2 branches covered.">    if (password.length() &lt; MIN_PASSWORD_CHARS) {</span>
+<span class="fc" id="L50">      throw new FieldValidationException(&quot;password&quot;,</span>
+          &quot;Password must be at least &quot; + MIN_PASSWORD_CHARS + &quot; characters.&quot;);
+    }
+<span class="fc bfc" id="L53" title="All 2 branches covered.">    if (password.getBytes(StandardCharsets.UTF_8).length &gt; MAX_PASSWORD_BYTES) {</span>
+<span class="fc" id="L54">      throw new ValidationException(&quot;Password must be at most 72 bytes.&quot;);</span>
+    }
+<span class="fc bfc" id="L56" title="All 2 branches covered.">    if (repository.existsByEmail(normalized)) {</span>
+<span class="fc" id="L57">      throw new DuplicateEmailException(&quot;Email is already registered.&quot;);</span>
+    }
+<span class="fc" id="L59">    Caregiver caregiver = new Caregiver();</span>
+<span class="fc" id="L60">    caregiver.setEmail(normalized);</span>
+<span class="fc" id="L61">    caregiver.setPasswordHash(encoder.encode(password));</span>
+    try {
+<span class="fc" id="L63">      caregiver = repository.saveAndFlush(caregiver);</span>
+<span class="fc" id="L64">    } catch (DataIntegrityViolationException e) {</span>
+      // Lost a concurrent registration race — but only an email conflict
+      // becomes a duplicate; anything else is an unexpected failure.
+<span class="fc bfc" id="L67" title="All 2 branches covered.">      if (isEmailConflict(e)) {</span>
+<span class="fc" id="L68">        throw new DuplicateEmailException(&quot;Email is already registered.&quot;);</span>
+      }
+<span class="fc" id="L70">      throw e;</span>
+<span class="fc" id="L71">    }</span>
+<span class="fc" id="L72">    audit.recordForActor(caregiver.getId(), &quot;CAREGIVER_REGISTERED&quot;, &quot;CAREGIVER&quot;,</span>
+<span class="fc" id="L73">        caregiver.getId().toString(), null);</span>
+<span class="fc" id="L74">    return new AuthResponse(jwtService.issue(caregiver.getId()));</span>
+  }
+
+  @Transactional
+  public AuthResponse login(String email, String password) {
+<span class="fc" id="L79">    String normalized = normalize(email);</span>
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">    if (password == null</span>
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">        || password.isEmpty()</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        || password.getBytes(StandardCharsets.UTF_8).length &gt; MAX_PASSWORD_BYTES) {</span>
+<span class="fc" id="L83">      throw new ValidationException(&quot;Invalid email or password.&quot;);</span>
+    }
+<span class="fc" id="L85">    var caregiver = repository.findByEmail(normalized);</span>
+    // Always verify: the dummy hash keeps unknown-email logins as expensive
+    // as wrong-password ones. Require both presence and match — a matching
+    // dummy hash must never authenticate a missing caregiver.
+<span class="fc" id="L89">    boolean matched = encoder.matches(</span>
+<span class="fc" id="L90">        password, caregiver.map(Caregiver::getPasswordHash).orElse(SecurityBeans.DUMMY_HASH));</span>
+<span class="fc bfc" id="L91" title="All 4 branches covered.">    if (caregiver.isEmpty() || !matched) {</span>
+<span class="fc" id="L92">      throw new BadCredentialsException();</span>
+    }
+<span class="fc" id="L94">    audit.recordForActor(caregiver.get().getId(), &quot;CAREGIVER_LOGIN_SUCCEEDED&quot;, &quot;CAREGIVER&quot;,</span>
+<span class="fc" id="L95">        caregiver.get().getId().toString(), null);</span>
+<span class="fc" id="L96">    return new AuthResponse(jwtService.issue(caregiver.get().getId()));</span>
+  }
+
+  static String normalize(String email) {
+<span class="pc bpc" id="L100" title="1 of 2 branches missed.">    return email == null ? &quot;&quot; : email.trim().toLowerCase(Locale.ROOT);</span>
+  }
+
+  /**
+   * True only for violations of {@code uk_caregivers_email}, identified via
+   * Hibernate's structured constraint name — never broad message matching.
+   * H2 reports the backing index, which it derives from the constraint name
+   * with an {@code _INDEX_n} suffix; Postgres reports the exact name.
+   */
+  static boolean isEmailConflict(DataIntegrityViolationException e) {
+<span class="fc" id="L110">    Throwable cause = e;</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">    while (cause != null) {</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">      if (cause instanceof org.hibernate.exception.ConstraintViolationException cve</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">          &amp;&amp; matchesEmailConstraint(cve.getConstraintName())) {</span>
+<span class="fc" id="L114">        return true;</span>
+      }
+<span class="fc" id="L116">      cause = cause.getCause();</span>
+    }
+<span class="fc" id="L118">    return false;</span>
+  }
+
+  private static boolean matchesEmailConstraint(String name) {
+<span class="pc bpc" id="L122" title="1 of 2 branches missed.">    if (name == null) {</span>
+<span class="nc" id="L123">      return false;</span>
+    }
+<span class="fc bfc" id="L125" title="All 2 branches covered.">    String simple = name.contains(&quot;.&quot;) ? name.substring(name.lastIndexOf('.') + 1) : name;</span>
+<span class="fc" id="L126">    String upper = simple.toUpperCase(Locale.ROOT);</span>
+<span class="fc bfc" id="L127" title="All 4 branches covered.">    return upper.equals(&quot;UK_CAREGIVERS_EMAIL&quot;) || upper.startsWith(&quot;UK_CAREGIVERS_EMAIL_INDEX&quot;);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

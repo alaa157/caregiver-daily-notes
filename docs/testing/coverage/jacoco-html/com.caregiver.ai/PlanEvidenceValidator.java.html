@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PlanEvidenceValidator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.ai</a> &gt; <span class="el_source">PlanEvidenceValidator.java</span></div><h1>PlanEvidenceValidator.java</h1><pre class="source lang-java linenums">package com.caregiver.ai;
+
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+/** Shared membership checks for AI-generated and caregiver-authored plan evidence. */
+public final class PlanEvidenceValidator {
+  private PlanEvidenceValidator() {}
+
+  public static UUID parseNoteId(String noteId, int changeIndex) {
+    try {
+<span class="fc" id="L13">      return UUID.fromString(noteId);</span>
+<span class="nc" id="L14">    } catch (IllegalArgumentException invalidId) {</span>
+<span class="nc" id="L15">      throw unknownNote(changeIndex, noteId, invalidId);</span>
+    }
+  }
+
+  public static void validateNoteIds(List&lt;String&gt; noteIds, Set&lt;String&gt; validNoteIds, int changeIndex) {
+<span class="fc bfc" id="L20" title="All 2 branches covered.">    for (String noteId : noteIds) {</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">      if (!validNoteIds.contains(noteId)) {</span>
+<span class="fc" id="L22">        throw unknownNote(changeIndex, noteId, null);</span>
+      }
+<span class="fc" id="L24">    }</span>
+<span class="fc" id="L25">  }</span>
+
+  public static void validateRecipientNoteIds(
+      List&lt;String&gt; noteIds, Set&lt;UUID&gt; validNoteIds, int changeIndex) {
+<span class="fc bfc" id="L29" title="All 2 branches covered.">    for (String noteId : noteIds) {</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">      if (!validNoteIds.contains(parseNoteId(noteId, changeIndex))) {</span>
+<span class="fc" id="L31">        throw unknownNote(changeIndex, noteId, null);</span>
+      }
+<span class="fc" id="L33">    }</span>
+<span class="fc" id="L34">  }</span>
+
+  private static InvalidModelOutputException unknownNote(int changeIndex, String noteId, Throwable cause) {
+<span class="fc bfc" id="L37" title="All 2 branches covered.">    String source = changeIndex &lt; 0 ? &quot;Plan&quot; : &quot;Change &quot; + changeIndex;</span>
+<span class="fc" id="L38">    String message = source + &quot; cites unknown note: &quot; + noteId;</span>
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">    return cause == null</span>
+<span class="fc" id="L40">        ? new InvalidModelOutputException(message)</span>
+<span class="nc" id="L41">        : new InvalidModelOutputException(message, cause);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

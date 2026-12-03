@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SummaryDataBuilder.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.ai</a> &gt; <span class="el_source">SummaryDataBuilder.java</span></div><h1>SummaryDataBuilder.java</h1><pre class="source lang-java linenums">package com.caregiver.ai;
+
+import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * Renders in-window notes as delimited untrusted data for the model. Notes
+ * outside {@code [end-days+1, end]} are excluded; the rest sort by date,
+ * then id, so identical input always renders identically.
+ */
+public final class SummaryDataBuilder {
+
+  private SummaryDataBuilder() {
+  }
+
+  public static String build(List&lt;SummaryNote&gt; notes, LocalDate end, int days) {
+<span class="pc bpc" id="L19" title="2 of 8 branches missed.">    if (notes == null || notes.isEmpty() || end == null || days &lt;= 0) {</span>
+<span class="fc" id="L20">      return &quot;&quot;;</span>
+    }
+<span class="fc" id="L22">    LocalDate start = end.minusDays((long) days - 1);</span>
+<span class="fc" id="L23">    return notes.stream()</span>
+<span class="pc bpc" id="L24" title="2 of 4 branches missed.">        .filter(n -&gt; n != null &amp;&amp; n.date() != null</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">            &amp;&amp; !n.date().isBefore(start)</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">            &amp;&amp; !n.date().isAfter(end))</span>
+<span class="fc" id="L27">        .sorted(Comparator.comparing(SummaryNote::date).thenComparing(SummaryNote::noteId))</span>
+<span class="fc" id="L28">        .map(n -&gt; &quot;[NOTE id=\&quot;&quot; + n.noteId() + &quot;\&quot; date=&quot; + n.date() + &quot;]\n&quot; + n.text() + &quot;\n[/NOTE]&quot;)</span>
+<span class="fc" id="L29">        .collect(Collectors.joining(&quot;\n&quot;));</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

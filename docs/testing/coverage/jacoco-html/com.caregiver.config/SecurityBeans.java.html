@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SecurityBeans.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.config</a> &gt; <span class="el_source">SecurityBeans.java</span></div><h1>SecurityBeans.java</h1><pre class="source lang-java linenums">package com.caregiver.config;
+
+import com.caregiver.auth.JwtService;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.time.Clock;
+
+/** Password hashing beans. Plaintext passwords are never stored. */
+@Configuration
+<span class="fc" id="L13">public class SecurityBeans {</span>
+
+  /**
+   * Fixed, valid BCrypt hash of the sentinel {@code &quot;dummy-password-for-timing-parity&quot;}.
+   * Used only to run a real hash verification on unknown-email logins so missing
+   * and wrong credentials take the same time. It is not a caregiver record and
+   * verifies no real password.
+   */
+  public static final String DUMMY_HASH =
+      &quot;$2a$10$BJNSE3OBC2mkUIMWe8/7OOYloIGE1qiru6OM.Frb2yxSf0hJX/PtC&quot;;
+
+  @Bean
+  public PasswordEncoder passwordEncoder() {
+<span class="fc" id="L26">    return new BCryptPasswordEncoder();</span>
+  }
+
+  @Bean
+  public Clock systemClock() {
+<span class="fc" id="L31">    return Clock.systemUTC();</span>
+  }
+
+  @Bean
+  public JwtService jwtService(AuthProperties properties, Clock systemClock) {
+<span class="fc" id="L36">    return new JwtService(properties, systemClock);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

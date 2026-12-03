@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SummaryRequest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.ai</a> &gt; <span class="el_source">SummaryRequest.java</span></div><h1>SummaryRequest.java</h1><pre class="source lang-java linenums">package com.caregiver.ai;
+
+import java.time.LocalDate;
+import java.util.Objects;
+import java.util.Set;
+
+/**
+ * A request for an on-demand summary over a fixed window. Only 7, 14, and
+ * 30-day periods are supported.
+ */
+public record SummaryRequest(String recipientId, LocalDate periodEndInclusive, int periodDays, String language) {
+
+  /** The only supported summary windows in days. */
+<span class="fc" id="L14">  public static final Set&lt;Integer&gt; ALLOWED_PERIODS = Set.of(7, 14, 30);</span>
+
+  public SummaryRequest(String recipientId, LocalDate periodEndInclusive, int periodDays) {
+<span class="fc" id="L17">    this(recipientId, periodEndInclusive, periodDays, null);</span>
+<span class="fc" id="L18">  }</span>
+
+<span class="fc" id="L20">  public SummaryRequest {</span>
+<span class="pc bpc" id="L21" title="1 of 4 branches missed.">    if (recipientId == null || recipientId.isBlank()) {</span>
+<span class="fc" id="L22">      throw new IllegalArgumentException(&quot;recipientId must be non-blank&quot;);</span>
+    }
+<span class="fc" id="L24">    Objects.requireNonNull(periodEndInclusive, &quot;periodEndInclusive&quot;);</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">    if (!ALLOWED_PERIODS.contains(periodDays)) {</span>
+<span class="fc" id="L26">      throw new IllegalArgumentException(&quot;periodDays must be one of &quot; + ALLOWED_PERIODS);</span>
+    }
+<span class="fc" id="L28">    language = AiOutputLanguage.normalize(language);</span>
+<span class="fc" id="L29">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

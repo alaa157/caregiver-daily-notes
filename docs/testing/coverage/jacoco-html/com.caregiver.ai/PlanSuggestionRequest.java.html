@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PlanSuggestionRequest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.ai</a> &gt; <span class="el_source">PlanSuggestionRequest.java</span></div><h1>PlanSuggestionRequest.java</h1><pre class="source lang-java linenums">package com.caregiver.ai;
+
+import com.caregiver.plans.MedicationEntry;
+import com.caregiver.plans.StoredPlanVersion;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * Input for one suggestion call: the grounded summary, authoritative
+ * safety, citable note texts, the previously accepted version (or null for
+ * a first plan), and the server-owned current medication section that is
+ * copied onto the saved suggestion (issue #751).
+ */
+public record PlanSuggestionRequest(
+    String recipientId,
+    GroundedSummary summary,
+    SafetyEvaluation safety,
+    Map&lt;String, String&gt; noteTextsById,
+    StoredPlanVersion lastAccepted,
+    List&lt;MedicationEntry&gt; currentMedications,
+    String language) {
+
+  public PlanSuggestionRequest(
+      String recipientId,
+      GroundedSummary summary,
+      SafetyEvaluation safety,
+      Map&lt;String, String&gt; noteTextsById,
+      StoredPlanVersion lastAccepted,
+      List&lt;MedicationEntry&gt; currentMedications) {
+<span class="fc" id="L32">    this(recipientId, summary, safety, noteTextsById, lastAccepted, currentMedications, null);</span>
+<span class="fc" id="L33">  }</span>
+
+<span class="fc" id="L35">  public PlanSuggestionRequest {</span>
+<span class="pc bpc" id="L36" title="2 of 4 branches missed.">    if (recipientId == null || recipientId.isBlank()) {</span>
+<span class="nc" id="L37">      throw new IllegalArgumentException(&quot;recipientId must be non-blank&quot;);</span>
+    }
+<span class="fc" id="L39">    Objects.requireNonNull(summary, &quot;summary&quot;);</span>
+<span class="fc" id="L40">    Objects.requireNonNull(safety, &quot;safety&quot;);</span>
+<span class="fc" id="L41">    Objects.requireNonNull(noteTextsById, &quot;noteTextsById&quot;);</span>
+<span class="fc" id="L42">    noteTextsById = Map.copyOf(noteTextsById);</span>
+<span class="fc" id="L43">    Objects.requireNonNull(currentMedications, &quot;currentMedications&quot;);</span>
+<span class="fc" id="L44">    currentMedications = List.copyOf(currentMedications);</span>
+<span class="fc" id="L45">    language = AiOutputLanguage.normalize(language);</span>
+<span class="fc" id="L46">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

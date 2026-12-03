@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MedicationHardLock.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.plans</a> &gt; <span class="el_source">MedicationHardLock.java</span></div><h1>MedicationHardLock.java</h1><pre class="source lang-java linenums">package com.caregiver.plans;
+
+import com.caregiver.ai.InvalidModelOutputException;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Hard lock on medication sections: the proposed list must contain exactly
+ * the same entries as the current list, compared as an order-insensitive
+ * multiset of exact strings. Any addition, removal, or field change throws —
+ * checked before anything persists.
+ *
+ * &lt;p&gt;Scope note (issue #751): this guard compares server-owned values on plan
+ * documents and suggestions. It is &lt;em&gt;reserved for future use&lt;/em&gt; against the
+ * recipient's real medication records — it is not currently connected to them.
+ * AI generation no longer asks the model to echo medications; the saved plan
+ * takes its medication list from the server-owned baseline, so a model-supplied
+ * echo can no longer cause a lock failure. The lock itself remains a hard
+ * guard, never a warning.&lt;/p&gt;
+ */
+public final class MedicationHardLock {
+
+  private MedicationHardLock() {
+  }
+
+  public static void checkUnchanged(List&lt;MedicationEntry&gt; current, List&lt;MedicationEntry&gt; proposed) {
+<span class="fc" id="L30">    Map&lt;MedicationEntry, Integer&gt; counts = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">    if (current != null) {</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">      for (MedicationEntry entry : current) {</span>
+<span class="fc" id="L33">        counts.merge(entry, 1, Integer::sum);</span>
+<span class="fc" id="L34">      }</span>
+    }
+<span class="fc bfc" id="L36" title="All 2 branches covered.">    if (proposed != null) {</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">      for (MedicationEntry entry : proposed) {</span>
+<span class="fc" id="L38">        counts.merge(entry, -1, Integer::sum);</span>
+<span class="fc" id="L39">      }</span>
+    }
+<span class="fc" id="L41">    List&lt;String&gt; diff = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">    for (Map.Entry&lt;MedicationEntry, Integer&gt; e : counts.entrySet()) {</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">      if (e.getValue() != 0) {</span>
+<span class="fc" id="L44">        MedicationEntry m = e.getKey();</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        diff.add((e.getValue() &gt; 0 ? &quot;removed &quot; : &quot;added &quot;) + m.name() + &quot;|&quot; + m.dose() + &quot;|&quot; + m.schedule());</span>
+      }
+<span class="fc" id="L47">    }</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">    if (!diff.isEmpty()) {</span>
+<span class="fc" id="L49">      diff.sort(String::compareTo);</span>
+<span class="fc" id="L50">      throw new InvalidModelOutputException(&quot;Medication section changed: &quot; + String.join(&quot;, &quot;, diff));</span>
+    }
+<span class="fc" id="L52">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

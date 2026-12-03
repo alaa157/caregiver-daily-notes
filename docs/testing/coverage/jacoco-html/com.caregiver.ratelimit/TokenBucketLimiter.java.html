@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TokenBucketLimiter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.ratelimit</a> &gt; <span class="el_source">TokenBucketLimiter.java</span></div><h1>TokenBucketLimiter.java</h1><pre class="source lang-java linenums">package com.caregiver.ratelimit;
+
+import java.time.Duration;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.LongSupplier;
+
+/**
+ * Small thread-safe in-memory token bucket. One bucket per key, refilling
+ * continuously at {@code capacity / window}. Intended for a single instance;
+ * a distributed deployment can swap this for a shared implementation without
+ * touching the filter.
+ */
+public final class TokenBucketLimiter {
+
+  private static final int MAX_KEYS = 10_000;
+
+  private final int capacity;
+  private final long windowMillis;
+  private final LongSupplier clockMillis;
+<span class="fc" id="L20">  private final ConcurrentHashMap&lt;String, Bucket&gt; buckets = new ConcurrentHashMap&lt;&gt;();</span>
+
+<span class="fc" id="L22">  public TokenBucketLimiter(int capacity, Duration window, LongSupplier clockMillis) {</span>
+<span class="pc bpc" id="L23" title="2 of 8 branches missed.">    if (capacity &lt;= 0 || window == null || window.isZero() || window.isNegative()) {</span>
+<span class="fc" id="L24">      throw new IllegalArgumentException(&quot;capacity and window must be positive&quot;);</span>
+    }
+<span class="fc" id="L26">    this.capacity = capacity;</span>
+<span class="fc" id="L27">    this.windowMillis = Math.max(1, window.toMillis());</span>
+<span class="fc" id="L28">    this.clockMillis = clockMillis;</span>
+<span class="fc" id="L29">  }</span>
+
+  public int capacity() {
+<span class="fc" id="L32">    return capacity;</span>
+  }
+
+  /** {@code retryAfterSeconds} is only meaningful when the decision is denied. */
+<span class="fc" id="L36">  public record Decision(boolean allowed, long retryAfterSeconds) {</span>
+
+    public static Decision allow() {
+<span class="fc" id="L39">      return new Decision(true, 0);</span>
+    }
+  }
+
+  public Decision tryConsume(String key) {
+<span class="fc" id="L44">    long now = clockMillis.getAsLong();</span>
+<span class="fc" id="L45">    Decision[] result = new Decision[1];</span>
+<span class="fc" id="L46">    buckets.compute(key, (ignored, existing) -&gt; {</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">      Bucket bucket = existing == null ? new Bucket(capacity, now) : existing;</span>
+<span class="fc" id="L48">      long elapsed = Math.max(0, now - bucket.lastRefillMillis);</span>
+<span class="fc" id="L49">      bucket.tokens = Math.min(capacity, bucket.tokens + (double) elapsed * capacity / windowMillis);</span>
+<span class="fc" id="L50">      bucket.lastRefillMillis = now;</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">      if (bucket.tokens &gt;= 1.0) {</span>
+<span class="fc" id="L52">        bucket.tokens -= 1.0;</span>
+<span class="fc" id="L53">        result[0] = Decision.allow();</span>
+      } else {
+<span class="fc" id="L55">        long waitMillis = (long) Math.ceil((1.0 - bucket.tokens) * windowMillis / capacity);</span>
+        // Retry-After is in whole seconds and must never be zero.
+<span class="fc" id="L57">        result[0] = new Decision(false, Math.max(1, (waitMillis + 999) / 1000));</span>
+      }
+<span class="fc" id="L59">      return bucket;</span>
+    });
+<span class="fc" id="L61">    prune(now);</span>
+<span class="fc" id="L62">    return result[0];</span>
+  }
+
+  /** Bound memory when many distinct IPs/accounts pass through. */
+  private void prune(long now) {
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">    if (buckets.size() &lt;= MAX_KEYS) {</span>
+<span class="fc" id="L68">      return;</span>
+    }
+<span class="nc" id="L70">    buckets.entrySet().removeIf(entry -&gt; {</span>
+<span class="nc" id="L71">      Bucket bucket = entry.getValue();</span>
+<span class="nc bnc" id="L72" title="All 4 branches missed.">      return now - bucket.lastRefillMillis &gt; windowMillis &amp;&amp; bucket.tokens &gt;= capacity;</span>
+    });
+<span class="nc" id="L74">  }</span>
+
+  private static final class Bucket {
+    private double tokens;
+    private long lastRefillMillis;
+
+<span class="fc" id="L80">    private Bucket(double tokens, long lastRefillMillis) {</span>
+<span class="fc" id="L81">      this.tokens = tokens;</span>
+<span class="fc" id="L82">      this.lastRefillMillis = lastRefillMillis;</span>
+<span class="fc" id="L83">    }</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

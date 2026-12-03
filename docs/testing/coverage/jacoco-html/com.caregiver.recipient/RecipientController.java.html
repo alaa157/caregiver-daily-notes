@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RecipientController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.recipient</a> &gt; <span class="el_source">RecipientController.java</span></div><h1>RecipientController.java</h1><pre class="source lang-java linenums">package com.caregiver.recipient;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping(&quot;/api/recipients&quot;)
+@Tag(name = &quot;Care recipients&quot;, description = &quot;Authenticated caregiver-owned recipient management.&quot;)
+public class RecipientController {
+  private final RecipientService service;
+<span class="fc" id="L26">  public RecipientController(RecipientService service) { this.service = service; }</span>
+
+  @PostMapping
+  @ResponseStatus(HttpStatus.CREATED)
+  @Operation(summary = &quot;Create an ACTIVE recipient for the authenticated caregiver&quot;)
+  public RecipientResponse create(@Valid @RequestBody RecipientRequest request,
+      @RequestHeader(value = &quot;Idempotency-Key&quot;, required = false) String key) {
+<span class="fc" id="L33">    return service.create(request, key);</span>
+  }
+
+  @GetMapping
+  @Operation(summary = &quot;List all owned recipients or filter by lifecycle status&quot;)
+  public List&lt;RecipientResponse&gt; listMine(@RequestParam(required = false) RecipientLifecycleStatus status) {
+<span class="fc" id="L39">    return service.listMine(status);</span>
+  }
+
+  @GetMapping(&quot;/{id}&quot;)
+  @Operation(summary = &quot;Get an owned recipient, including archived historical records&quot;)
+<span class="fc" id="L44">  public RecipientResponse getMine(@PathVariable UUID id) { return service.getMine(id); }</span>
+
+  @PutMapping(&quot;/{id}&quot;)
+  @Operation(summary = &quot;Update an ACTIVE, owned recipient&quot;)
+  public RecipientResponse update(@PathVariable UUID id, @Valid @RequestBody RecipientRequest request) {
+<span class="fc" id="L49">    return service.update(id, request);</span>
+  }
+
+  @PatchMapping(&quot;/{id}/care-details&quot;)
+  @Operation(summary = &quot;Replace the optional care details of an ACTIVE, owned recipient&quot;)
+  public RecipientResponse updateCareDetails(@PathVariable UUID id,
+      @RequestBody RecipientCareDetailsRequest request) {
+<span class="fc" id="L56">    return service.updateCareDetails(id, request);</span>
+  }
+
+  @PatchMapping(&quot;/{id}/archive&quot;)
+  @Operation(summary = &quot;Archive an ACTIVE owned recipient without deleting history&quot;)
+<span class="fc" id="L61">  public RecipientResponse archive(@PathVariable UUID id) { return service.archive(id); }</span>
+
+  @PatchMapping(&quot;/{id}/restore&quot;)
+  @Operation(summary = &quot;Restore an ARCHIVED owned recipient to ACTIVE&quot;)
+<span class="fc" id="L65">  public RecipientResponse restore(@PathVariable UUID id) { return service.restore(id); }</span>
+
+  @PatchMapping(&quot;/{id}/resolve-review&quot;)
+  @Operation(summary = &quot;Resolve a LEGACY_INACTIVE_REVIEW owned recipient to ARCHIVED or ACTIVE&quot;)
+  public RecipientResponse resolveReview(@PathVariable UUID id,
+      @RequestBody(required = false) RecipientReviewResolutionRequest request) {
+<span class="fc bfc" id="L71" title="All 2 branches covered.">    return service.resolveReview(id, request == null ? null : request.resolution());</span>
+  }
+
+  /** Backward-compatible endpoint; deactivation now means reversible archive. */
+  @PatchMapping(&quot;/{id}/deactivate&quot;)
+  @Operation(summary = &quot;Backward-compatible alias for archive&quot;)
+<span class="fc" id="L77">  public RecipientResponse deactivate(@PathVariable UUID id) { return service.deactivate(id); }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

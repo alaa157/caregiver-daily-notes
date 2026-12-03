@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MedicationIntakeEvent.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.medications</a> &gt; <span class="el_source">MedicationIntakeEvent.java</span></div><h1>MedicationIntakeEvent.java</h1><pre class="source lang-java linenums">package com.caregiver.medications;
+
+import com.caregiver.auth.Caregiver;
+import com.caregiver.common.VerificationState;
+import com.caregiver.recipient.CareRecipient;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.ForeignKey;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UuidGenerator;
+
+import java.time.Instant;
+import java.util.Objects;
+import java.util.UUID;
+
+/** A caregiver-reported medication intake event tied to a specific medication record. */
+@Entity
+@Table(name = &quot;medication_intake_events&quot;,
+    indexes = @Index(
+        name = &quot;idx_medication_intake_events_caregiver_recipient_medication_time&quot;,
+        columnList = &quot;caregiver_id, recipient_id, medication_id, occurred_at, id&quot;),
+    uniqueConstraints = @UniqueConstraint(
+        name = &quot;uk_medication_intake_events_owner_key&quot;,
+        columnNames = {&quot;caregiver_id&quot;, &quot;idempotency_key&quot;}))
+public class MedicationIntakeEvent {
+<span class="fc" id="L35">  public enum IntakeState {</span>
+<span class="fc" id="L36">    TAKEN,</span>
+<span class="fc" id="L37">    MISSED,</span>
+<span class="fc" id="L38">    UNSURE</span>
+  }
+
+  @Id
+  @UuidGenerator
+  @Column(name = &quot;id&quot;, nullable = false, updatable = false)
+  private UUID id;
+
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = &quot;caregiver_id&quot;, nullable = false, updatable = false,
+      foreignKey = @ForeignKey(name = &quot;fk_medication_intake_events_caregiver&quot;))
+  private Caregiver caregiver;
+
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = &quot;recipient_id&quot;, nullable = false, updatable = false,
+      foreignKey = @ForeignKey(
+          name = &quot;fk_medication_intake_events_recipient_owner&quot;,
+          foreignKeyDefinition = &quot;FOREIGN KEY (recipient_id, caregiver_id) &quot;
+              + &quot;REFERENCES care_recipients (id, caregiver_id) ON DELETE RESTRICT&quot;))
+  private CareRecipient recipient;
+
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = &quot;medication_id&quot;, nullable = false, updatable = false,
+      foreignKey = @ForeignKey(
+          name = &quot;fk_medication_intake_events_medication_owner&quot;,
+          foreignKeyDefinition = &quot;FOREIGN KEY (medication_id, caregiver_id, recipient_id) &quot;
+              + &quot;REFERENCES recipient_medications (id, caregiver_id, recipient_id) &quot;
+              + &quot;ON DELETE RESTRICT&quot;))
+  private MedicationRecord medication;
+
+  @Enumerated(EnumType.STRING)
+  @Column(name = &quot;intake_state&quot;, nullable = false, length = 32, updatable = false)
+  private IntakeState intakeState;
+
+  @Column(name = &quot;occurred_at&quot;, nullable = false, updatable = false)
+  private Instant occurredAt;
+
+  @Enumerated(EnumType.STRING)
+  @Column(name = &quot;verification_state&quot;, nullable = false, length = 32, updatable = false)
+  private VerificationState verificationState;
+
+  @Column(name = &quot;idempotency_key&quot;, length = 100, updatable = false)
+  private String idempotencyKey;
+
+  @CreationTimestamp
+  @Column(name = &quot;created_at&quot;, nullable = false, updatable = false)
+  private Instant createdAt;
+
+  @Column(name = &quot;voided_at&quot;)
+  private Instant voidedAt;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = &quot;voided_by&quot;,
+      foreignKey = @ForeignKey(name = &quot;fk_medication_intake_events_voided_by&quot;))
+  private Caregiver voidedBy;
+
+  @Column(name = &quot;void_reason&quot;, length = 500)
+  private String voidReason;
+
+<span class="fc" id="L97">  protected MedicationIntakeEvent() {</span>
+<span class="fc" id="L98">  }</span>
+
+  public MedicationIntakeEvent(Caregiver caregiver, CareRecipient recipient,
+      MedicationRecord medication, IntakeState intakeState,
+      Instant occurredAt, VerificationState verificationState) {
+<span class="fc" id="L103">    this(caregiver, recipient, medication, intakeState, occurredAt, verificationState, null);</span>
+<span class="fc" id="L104">  }</span>
+
+  public MedicationIntakeEvent(Caregiver caregiver, CareRecipient recipient,
+      MedicationRecord medication, IntakeState intakeState,
+<span class="fc" id="L108">      Instant occurredAt, VerificationState verificationState, String idempotencyKey) {</span>
+<span class="fc" id="L109">    this.caregiver = Objects.requireNonNull(caregiver, &quot;caregiver&quot;);</span>
+<span class="fc" id="L110">    this.recipient = Objects.requireNonNull(recipient, &quot;recipient&quot;);</span>
+<span class="fc" id="L111">    this.medication = Objects.requireNonNull(medication, &quot;medication&quot;);</span>
+<span class="fc" id="L112">    this.intakeState = Objects.requireNonNull(intakeState, &quot;intakeState&quot;);</span>
+<span class="fc" id="L113">    this.occurredAt = Objects.requireNonNull(occurredAt, &quot;occurredAt&quot;);</span>
+<span class="fc" id="L114">    this.verificationState = Objects.requireNonNull(verificationState, &quot;verificationState&quot;);</span>
+<span class="fc" id="L115">    this.idempotencyKey = idempotencyKey;</span>
+
+<span class="fc" id="L117">    Caregiver recipientCaregiver = Objects.requireNonNull(recipient.getCaregiver(), &quot;recipient.caregiver&quot;);</span>
+<span class="pc bpc" id="L118" title="1 of 2 branches missed.">    if (caregiver != recipientCaregiver</span>
+<span class="nc bnc" id="L119" title="All 4 branches missed.">        &amp;&amp; (caregiver.getId() == null || !caregiver.getId().equals(recipientCaregiver.getId()))) {</span>
+<span class="nc" id="L120">      throw new IllegalArgumentException(&quot;caregiver must own recipient&quot;);</span>
+    }
+
+<span class="fc" id="L123">    Caregiver medicationCaregiver = Objects.requireNonNull(medication.getCaregiver(), &quot;medication.caregiver&quot;);</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">    if (caregiver != medicationCaregiver</span>
+<span class="pc bpc" id="L125" title="2 of 4 branches missed.">        &amp;&amp; (caregiver.getId() == null || !caregiver.getId().equals(medicationCaregiver.getId()))) {</span>
+<span class="fc" id="L126">      throw new IllegalArgumentException(&quot;caregiver must own medication&quot;);</span>
+    }
+
+<span class="fc" id="L129">    CareRecipient medicationRecipient = Objects.requireNonNull(medication.getRecipient(), &quot;medication.recipient&quot;);</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">    if (recipient != medicationRecipient</span>
+<span class="pc bpc" id="L131" title="2 of 4 branches missed.">        &amp;&amp; (recipient.getId() == null || !recipient.getId().equals(medicationRecipient.getId()))) {</span>
+<span class="fc" id="L132">      throw new IllegalArgumentException(&quot;medication must belong to recipient&quot;);</span>
+    }
+<span class="fc" id="L134">  }</span>
+
+  public UUID getId() {
+<span class="fc" id="L137">    return id;</span>
+  }
+
+  public Caregiver getCaregiver() {
+<span class="fc" id="L141">    return caregiver;</span>
+  }
+
+  public CareRecipient getRecipient() {
+<span class="fc" id="L145">    return recipient;</span>
+  }
+
+  public MedicationRecord getMedication() {
+<span class="fc" id="L149">    return medication;</span>
+  }
+
+  public IntakeState getIntakeState() {
+<span class="fc" id="L153">    return intakeState;</span>
+  }
+
+  public Instant getOccurredAt() {
+<span class="fc" id="L157">    return occurredAt;</span>
+  }
+
+  public VerificationState getVerificationState() {
+<span class="fc" id="L161">    return verificationState;</span>
+  }
+
+  public String getIdempotencyKey() {
+<span class="nc" id="L165">    return idempotencyKey;</span>
+  }
+
+  public Instant getCreatedAt() {
+<span class="fc" id="L169">    return createdAt;</span>
+  }
+
+  public Instant getVoidedAt() {
+<span class="fc" id="L173">    return voidedAt;</span>
+  }
+
+  public Caregiver getVoidedBy() {
+<span class="fc" id="L177">    return voidedBy;</span>
+  }
+
+  public String getVoidReason() {
+<span class="fc" id="L181">    return voidReason;</span>
+  }
+
+  public boolean isVoided() {
+<span class="fc bfc" id="L185" title="All 2 branches covered.">    return voidedAt != null;</span>
+  }
+
+  /** Marks this event as retracted without deleting or rewriting what happened. */
+  public void markVoided(Instant at, Caregiver actor, String reason) {
+<span class="pc bpc" id="L190" title="1 of 2 branches missed.">    if (isVoided()) {</span>
+<span class="nc" id="L191">      throw new IntakeAlreadyVoidedException();</span>
+    }
+<span class="fc" id="L193">    this.voidedAt = java.util.Objects.requireNonNull(at, &quot;voidedAt&quot;);</span>
+<span class="fc" id="L194">    this.voidedBy = java.util.Objects.requireNonNull(actor, &quot;voidedBy&quot;);</span>
+<span class="fc" id="L195">    this.voidReason = reason;</span>
+<span class="fc" id="L196">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

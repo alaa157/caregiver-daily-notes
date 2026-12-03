@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PlanTextSafety.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.plans</a> &gt; <span class="el_source">PlanTextSafety.java</span></div><h1>PlanTextSafety.java</h1><pre class="source lang-java linenums">package com.caregiver.plans;
+
+import java.text.Normalizer;
+import java.util.Locale;
+import java.util.regex.Pattern;
+
+/**
+ * Blocks obvious diagnosis, prescription, medication and dietary instructions
+ * in plan text. Both English and Arabic are checked. A match requires a
+ * directive shape (verb followed by the medical noun), so a reason that merely
+ * describes an event - &quot;increase in confusion after missed medication&quot; - is
+ * not mistaken for medical advice.
+ */
+public final class PlanTextSafety {
+
+  private static final String EN_LINK =
+      &quot;(?:(?:the|your|a|an|this|that|my|his|her|their|our|taking|using|of|on|to)\\s+)*&quot;;
+  private static final String AR_START = &quot;(?&lt;!\\p{L})&quot;;
+  private static final String AR_END = &quot;(?!\\p{L})&quot;;
+  private static final String AR_LINK = &quot;(?:(?:في|من|على|الى|ب)\\s+)*&quot;;
+
+<span class="fc" id="L22">  private static final Pattern DIAGNOSIS_OR_PRESCRIPTION = Pattern.compile(</span>
+      &quot;\\bdiagnos(?:e|es|ed|ing|is)\\b|\\bprescri(?:be|bes|bed|bing|ption)\\b&quot;);
+
+<span class="fc" id="L25">  private static final Pattern MEDICATION_INSTRUCTION = Pattern.compile(</span>
+      &quot;\\b(?:start|stop|take|give|administer|increase|decrease|double|halve|skip|change|adjust)\\b\\s+&quot;
+          + EN_LINK
+          + &quot;(?:medications?|medicines?|drugs?|antibiotics?|pills?|tablets?|doses?|dosage)\\b&quot;);
+
+<span class="fc" id="L30">  private static final Pattern DIETARY_INSTRUCTION = Pattern.compile(</span>
+      &quot;\\b(?:avoid|eat|consume|restrict|increase|decrease|reduce|eliminate)\\b\\s+&quot;
+          + EN_LINK
+          + &quot;(?:salt|sodium|sugar|carbs?|fat|protein|calories|food|meals?|diet)\\b&quot;);
+
+<span class="fc" id="L35">  private static final Pattern AR_DIAGNOSIS_OR_PRESCRIPTION = Pattern.compile(</span>
+      AR_START + &quot;(?:تشخيص|تشخيصات|روشت[هة]|وصفه\\s+طبيه|وصف\\s+(?:دواء|عقار))&quot; + AR_END);
+
+<span class="fc" id="L38">  private static final Pattern AR_MEDICATION_INSTRUCTION = Pattern.compile(</span>
+      AR_START
+          + &quot;(?:زيد|زد|زياد[هة]|قلل|تقليل|نقص|انقاص|اوقف|ايقاف|توقف|وقف|ابدا|بدء|خذ|تناول|اعط|اعطاء&quot;
+          + &quot;|ضاعف|مضاعف[هة]|تخطى|تجاوز|غير|تغيير|بدل|تبديل|عدل|تعديل)\\s+&quot;
+          + AR_LINK
+          + &quot;(?:ال)?(?:دواء|ادوي[هة]|عقار|عقارات|جرع[هة]|جرعات|حبوب|حب[هة]|قرص|اقراص|مضاد\\s+حيوي)&quot;
+          + AR_END);
+
+<span class="fc" id="L46">  private static final Pattern AR_DIETARY_INSTRUCTION = Pattern.compile(</span>
+      AR_START
+          + &quot;(?:تجنب|امتنع|قلل|تقليل|خفض|تخفيض|خفف|الغى|الغاء|تناول|كل|اكل|استهلك|حصر)\\s+&quot;
+          + AR_LINK
+          + &quot;(?:ال)?(?:ملح|صوديوم|سكر|سكريات|كربوهيدرات|دهون|بروتين|سعرات|طعام|اكل|غذاء&quot;
+          + &quot;|وجب[هة]|وجبات|حمي[هة]|نظام\\s+غذائي)&quot;
+          + AR_END);
+
+  private PlanTextSafety() {}
+
+  /** True when the text contains an obvious medical instruction or diagnosis. */
+  public static boolean isUnsafe(String value) {
+<span class="pc bpc" id="L58" title="1 of 4 branches missed.">    if (value == null || value.isBlank()) {</span>
+<span class="fc" id="L59">      return false;</span>
+    }
+<span class="fc" id="L61">    String normalized = normalize(value);</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">    return DIAGNOSIS_OR_PRESCRIPTION.matcher(normalized).find()</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        || AR_DIAGNOSIS_OR_PRESCRIPTION.matcher(normalized).find()</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        || MEDICATION_INSTRUCTION.matcher(normalized).find()</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        || AR_MEDICATION_INSTRUCTION.matcher(normalized).find()</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        || DIETARY_INSTRUCTION.matcher(normalized).find()</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        || AR_DIETARY_INSTRUCTION.matcher(normalized).find();</span>
+  }
+
+  static void requireSafe(String value) {
+<span class="fc bfc" id="L71" title="All 2 branches covered.">    if (isUnsafe(value)) {</span>
+<span class="fc" id="L72">      throw new IllegalArgumentException(&quot;plan text contains medical advice&quot;);</span>
+    }
+<span class="fc" id="L74">  }</span>
+
+  /** Folds Arabic letter variants and strips diacritics so the patterns see bare letters. */
+  private static String normalize(String value) {
+<span class="fc" id="L78">    String folded = Normalizer.normalize(value, Normalizer.Form.NFKC)</span>
+<span class="fc" id="L79">        .toLowerCase(Locale.ROOT)</span>
+<span class="fc" id="L80">        .replaceAll(&quot;[\\u064B-\\u065F\\u0670\\u0640]&quot;, &quot;&quot;);</span>
+<span class="fc" id="L81">    return folded.replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا')</span>
+<span class="fc" id="L82">        .replace('ى', 'ي').replace('ؤ', 'و').replace('ئ', 'ي')</span>
+<span class="fc" id="L83">        .replace('ة', 'ه');</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

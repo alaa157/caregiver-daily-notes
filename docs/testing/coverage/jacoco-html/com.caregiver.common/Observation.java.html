@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Observation.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.common</a> &gt; <span class="el_source">Observation.java</span></div><h1>Observation.java</h1><pre class="source lang-java linenums">package com.caregiver.common;
+
+import java.util.Objects;
+
+/**
+ * One typed observation. Legacy source data is kept separately from the active
+ * value so an ambiguous value can never be consumed as a confirmed observation.
+ */
+public record Observation&lt;T&gt;(ObservationState state, T value, T rawValue) {
+<span class="fc" id="L10">  public Observation {</span>
+<span class="fc" id="L11">    Objects.requireNonNull(state, &quot;state&quot;);</span>
+<span class="pc bpc" id="L12" title="1 of 4 branches missed.">    if (state == ObservationState.RECORDED &amp;&amp; value == null) {</span>
+<span class="nc" id="L13">      throw new IllegalArgumentException(&quot;RECORDED observations require a value.&quot;);</span>
+    }
+<span class="pc bpc" id="L15" title="1 of 4 branches missed.">    if (state != ObservationState.RECORDED &amp;&amp; value != null) {</span>
+<span class="nc" id="L16">      throw new IllegalArgumentException(&quot;Only RECORDED observations may have an active value.&quot;);</span>
+    }
+<span class="pc bpc" id="L18" title="1 of 4 branches missed.">    if (state != ObservationState.LEGACY_AMBIGUOUS &amp;&amp; rawValue != null) {</span>
+<span class="nc" id="L19">      throw new IllegalArgumentException(&quot;Raw values are only valid for LEGACY_AMBIGUOUS observations.&quot;);</span>
+    }
+<span class="fc" id="L21">  }</span>
+
+  public static &lt;T&gt; Observation&lt;T&gt; recorded(T value) {
+<span class="fc" id="L24">    return new Observation&lt;&gt;(ObservationState.RECORDED, Objects.requireNonNull(value), null);</span>
+  }
+
+  public static &lt;T&gt; Observation&lt;T&gt; state(ObservationState state) {
+<span class="fc" id="L28">    return new Observation&lt;&gt;(state, null, null);</span>
+  }
+
+  public static &lt;T&gt; Observation&lt;T&gt; legacyAmbiguous(T rawValue) {
+<span class="fc" id="L32">    return new Observation&lt;&gt;(ObservationState.LEGACY_AMBIGUOUS, null, rawValue);</span>
+  }
+
+  public T compatibilityValue() {
+<span class="fc bfc" id="L36" title="All 2 branches covered.">    return state == ObservationState.RECORDED ? value : rawValue;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

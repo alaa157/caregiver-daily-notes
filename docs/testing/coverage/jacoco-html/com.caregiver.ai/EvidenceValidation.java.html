@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EvidenceValidation.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.ai</a> &gt; <span class="el_source">EvidenceValidation.java</span></div><h1>EvidenceValidation.java</h1><pre class="source lang-java linenums">package com.caregiver.ai;
+
+import java.util.List;
+
+/**
+ * Outcome of checking each model observation against its cited notes.
+ *
+ * &lt;p&gt;Observations that fail the (unchanged) grounding check are rejected
+ * individually; the rest survive. Only a structurally unusable response still
+ * fails the whole request. {@link #reason()} is the stable response code used
+ * by clients to explain how many observations were dropped and why.&lt;/p&gt;
+ */
+public record EvidenceValidation(
+    List&lt;SummaryObservation&gt; accepted,
+    List&lt;Rejected&gt; rejected,
+    String reason) {
+
+  /** Stable machine-readable reason for a dropped observation. */
+  public static final String REASON_UNVERIFIED_QUOTE = &quot;UNVERIFIED_QUOTE&quot;;
+
+<span class="fc" id="L21">  public EvidenceValidation {</span>
+<span class="fc" id="L22">    accepted = List.copyOf(accepted);</span>
+<span class="fc" id="L23">    rejected = List.copyOf(rejected);</span>
+<span class="fc" id="L24">  }</span>
+
+  /** One dropped observation and the human-readable detail behind it. */
+<span class="fc" id="L27">  public record Rejected(int index, String detail) {</span>
+  }
+
+  public static EvidenceValidation allAccepted(List&lt;SummaryObservation&gt; observations) {
+<span class="nc" id="L31">    return new EvidenceValidation(observations, List.of(), REASON_UNVERIFIED_QUOTE);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
