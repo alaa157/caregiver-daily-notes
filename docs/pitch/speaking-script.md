@@ -14,7 +14,7 @@ Rafeek means companion: the goal is to help caregivers keep everyday observation
 
 I’m Alaa Shehata, project lead. Ebrahim focused on the daily-notes backend and its validation and history contracts. Mahmoud built the React and TypeScript caregiver experience, including accessibility and RTL. Mohamed worked on authentication, security, care plans and audit logging.
 
-Our supervisor is Mina Yonan, and our training partner is GlobalKnowledge. The official group code will be added once confirmed.
+Our supervisor is Mina Yonan, and our training partner is GlobalKnowledge. Our official DEPI group code is ONL5_SWD6_S2.
 
 ### [SLIDE 3 — the problem · 0:40]
 
