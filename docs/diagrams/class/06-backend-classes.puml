@@ -109,20 +109,4 @@ note bottom of DailyNote
   Entity state is held in private fields.
 end note
 
-package "Polymorphism example (AI testing)" {
-  interface LlmClient {
-    + complete(request)
-  }
-  class ChatCompletionsLlmClient
-  class FakeLlmClient
-  LlmClient <|.. ChatCompletionsLlmClient
-  LlmClient <|.. FakeLlmClient
-}
-
-note bottom of LlmClient
-  OOP: POLYMORPHISM
-  The service can use a real or fake client
-  through the same interface.
-end note
-
 @enduml
