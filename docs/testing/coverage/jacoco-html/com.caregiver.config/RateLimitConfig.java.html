@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RateLimitConfig.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.config</a> &gt; <span class="el_source">RateLimitConfig.java</span></div><h1>RateLimitConfig.java</h1><pre class="source lang-java linenums">package com.caregiver.config;
+
+import com.caregiver.ratelimit.RateLimitFilter;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+/** Wires the rate-limit filter into the security chain only (not the servlet chain). */
+@Configuration
+@EnableConfigurationProperties(RateLimitProperties.class)
+<span class="fc" id="L13">public class RateLimitConfig {</span>
+
+  @Bean
+  RateLimitFilter rateLimitFilter(RateLimitProperties properties, ObjectMapper objectMapper) {
+<span class="fc" id="L17">    return new RateLimitFilter(properties, objectMapper, System::currentTimeMillis);</span>
+  }
+
+  /** Prevent Boot from also registering the filter directly with the container. */
+  @Bean
+  FilterRegistrationBean&lt;RateLimitFilter&gt; rateLimitFilterRegistration(RateLimitFilter filter) {
+<span class="fc" id="L23">    var registration = new FilterRegistrationBean&lt;&gt;(filter);</span>
+<span class="fc" id="L24">    registration.setEnabled(false);</span>
+<span class="fc" id="L25">    return registration;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RateLimitFilter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.ratelimit</a> &gt; <span class="el_source">RateLimitFilter.java</span></div><h1>RateLimitFilter.java</h1><pre class="source lang-java linenums">package com.caregiver.ratelimit;
+
+import com.caregiver.auth.AuthContext;
+import com.caregiver.common.ApiError;
+import com.caregiver.config.RateLimitProperties;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.Locale;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.LongSupplier;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+/**
+ * Applies per-IP and per-account ceilings to the open auth endpoints and a
+ * per-caregiver ceiling to the BYOK AI routes. Runs inside the security chain
+ * after the JWT filter so a verified caregiver id is available.
+ *
+ * &lt;p&gt;Only the configured paths are touched; normal usage is unaffected. Each
+ * denial renders the shared {@code {&quot;code&quot;,&quot;message&quot;}} error envelope with a
+ * stable {@code RATE_LIMITED} code and a {@code Retry-After} header.&lt;/p&gt;
+ */
+public final class RateLimitFilter extends OncePerRequestFilter {
+
+  public static final String ERROR_CODE = &quot;RATE_LIMITED&quot;;
+<span class="fc" id="L34">  private static final Set&lt;String&gt; AUTH_PATHS = Set.of(&quot;/api/auth/login&quot;, &quot;/api/auth/register&quot;);</span>
+<span class="fc" id="L35">  private static final Set&lt;String&gt; AI_PATHS = Set.of(</span>
+      &quot;/api/summaries/byok&quot;, &quot;/api/plans/generate/byok&quot;, &quot;/api/ai/byok/connection-test&quot;);
+
+  private final RateLimitProperties properties;
+  private final ObjectMapper objectMapper;
+  private final TokenBucketLimiter authIpLimiter;
+  private final TokenBucketLimiter authAccountLimiter;
+  private final TokenBucketLimiter aiLimiter;
+
+<span class="fc" id="L44">  public RateLimitFilter(RateLimitProperties properties, ObjectMapper objectMapper, LongSupplier clockMillis) {</span>
+<span class="fc" id="L45">    this.properties = properties;</span>
+<span class="fc" id="L46">    this.objectMapper = objectMapper;</span>
+<span class="fc" id="L47">    this.authIpLimiter = new TokenBucketLimiter(</span>
+<span class="fc" id="L48">        properties.authIpMaxRequests(), properties.authIpWindow(), clockMillis);</span>
+<span class="fc" id="L49">    this.authAccountLimiter = new TokenBucketLimiter(</span>
+<span class="fc" id="L50">        properties.authAccountMaxRequests(), properties.authAccountWindow(), clockMillis);</span>
+<span class="fc" id="L51">    this.aiLimiter = new TokenBucketLimiter(properties.aiMaxRequests(), properties.aiWindow(), clockMillis);</span>
+<span class="fc" id="L52">  }</span>
+
+  @Override
+  protected boolean shouldNotFilter(HttpServletRequest request) {
+<span class="fc bfc" id="L56" title="All 4 branches covered.">    return !properties.enabled() || !isTarget(request);</span>
+  }
+
+  @Override
+  protected void doFilterInternal(
+      HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+      throws ServletException, IOException {
+<span class="fc" id="L63">    String path = path(request);</span>
+<span class="fc" id="L64">    HttpServletRequest downstream = request;</span>
+
+<span class="fc bfc" id="L66" title="All 2 branches covered.">    if (AUTH_PATHS.contains(path)) {</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">      if (!allow(&quot;ip:&quot; + request.getRemoteAddr(), authIpLimiter, response)) {</span>
+<span class="fc" id="L68">        return;</span>
+      }
+      // Login/register bodies are small JSON. Cache what we read so the
+      // controller still sees an unread body after the per-account check.
+<span class="fc" id="L72">      byte[] body = CachedBodyRequestWrapper.readBody(request);</span>
+<span class="fc" id="L73">      downstream = new CachedBodyRequestWrapper(request, body);</span>
+<span class="fc" id="L74">      String email = extractEmail(body);</span>
+<span class="pc bpc" id="L75" title="1 of 4 branches missed.">      if (email != null &amp;&amp; !allow(&quot;account:&quot; + email, authAccountLimiter, response)) {</span>
+<span class="fc" id="L76">        return;</span>
+      }
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">    } else if (AI_PATHS.contains(path)) {</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">      if (!allow(aiKey(request), aiLimiter, response)) {</span>
+<span class="fc" id="L80">        return;</span>
+      }
+    }
+
+<span class="fc" id="L84">    chain.doFilter(downstream, response);</span>
+<span class="fc" id="L85">  }</span>
+
+  private boolean allow(String key, TokenBucketLimiter limiter, HttpServletResponse response) throws IOException {
+<span class="fc" id="L88">    TokenBucketLimiter.Decision decision = limiter.tryConsume(key);</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">    if (decision.allowed()) {</span>
+<span class="fc" id="L90">      return true;</span>
+    }
+<span class="fc" id="L92">    deny(response, decision.retryAfterSeconds(), limiter.capacity());</span>
+<span class="fc" id="L93">    return false;</span>
+  }
+
+  private void deny(HttpServletResponse response, long retryAfterSeconds, int limit) throws IOException {
+<span class="fc" id="L97">    response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());</span>
+<span class="fc" id="L98">    response.setHeader(HttpHeaders.RETRY_AFTER, Long.toString(retryAfterSeconds));</span>
+<span class="fc" id="L99">    response.setHeader(&quot;X-RateLimit-Limit&quot;, Integer.toString(limit));</span>
+<span class="fc" id="L100">    response.setContentType(MediaType.APPLICATION_JSON_VALUE);</span>
+<span class="fc" id="L101">    objectMapper.writeValue(response.getWriter(),</span>
+        new ApiError(ERROR_CODE, &quot;Too many requests. Please try again later.&quot;));
+<span class="fc" id="L103">  }</span>
+
+  /** Verified caregiver id when present, otherwise the source IP as a fallback. */
+  private String aiKey(HttpServletRequest request) {
+    try {
+<span class="fc" id="L108">      UUID caregiverId = AuthContext.currentCaregiverId();</span>
+<span class="fc" id="L109">      return &quot;caregiver:&quot; + caregiverId;</span>
+<span class="fc" id="L110">    } catch (RuntimeException noVerifiedPrincipal) {</span>
+<span class="fc" id="L111">      return &quot;ip:&quot; + request.getRemoteAddr();</span>
+    }
+  }
+
+  private String extractEmail(byte[] body) {
+    try {
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">      if (body.length == 0) {</span>
+<span class="nc" id="L118">        return null;</span>
+      }
+<span class="fc" id="L120">      JsonNode json = objectMapper.readTree(body);</span>
+<span class="pc bpc" id="L121" title="3 of 6 branches missed.">      if (json == null || !json.isObject() || !json.hasNonNull(&quot;email&quot;)) {</span>
+<span class="nc" id="L122">        return null;</span>
+      }
+<span class="fc" id="L124">      String email = json.get(&quot;email&quot;).asText(null);</span>
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">      if (email == null) {</span>
+<span class="nc" id="L126">        return null;</span>
+      }
+<span class="fc" id="L128">      email = email.trim().toLowerCase(Locale.ROOT);</span>
+<span class="pc bpc" id="L129" title="1 of 2 branches missed.">      return email.isEmpty() ? null : email;</span>
+<span class="nc" id="L130">    } catch (Exception malformedOrUnreadable) {</span>
+      // Malformed bodies are reported by MVC validation; the IP limit still
+      // applies, so never fail the request here.
+<span class="nc" id="L133">      return null;</span>
+    }
+  }
+
+  private static boolean isTarget(HttpServletRequest request) {
+<span class="fc bfc" id="L138" title="All 2 branches covered.">    if (!&quot;POST&quot;.equalsIgnoreCase(request.getMethod())) {</span>
+<span class="fc" id="L139">      return false;</span>
+    }
+<span class="fc" id="L141">    String path = path(request);</span>
+<span class="fc bfc" id="L142" title="All 4 branches covered.">    return AUTH_PATHS.contains(path) || AI_PATHS.contains(path);</span>
+  }
+
+  private static String path(HttpServletRequest request) {
+<span class="fc" id="L146">    String uri = request.getRequestURI();</span>
+<span class="fc" id="L147">    String context = request.getContextPath();</span>
+<span class="pc bpc" id="L148" title="4 of 6 branches missed.">    return context != null &amp;&amp; !context.isEmpty() &amp;&amp; uri.startsWith(context)</span>
+<span class="pc" id="L149">        ? uri.substring(context.length()) : uri;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

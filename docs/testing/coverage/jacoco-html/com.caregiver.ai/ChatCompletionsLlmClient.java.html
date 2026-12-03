@@ -1,0 +1,389 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ChatCompletionsLlmClient.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.ai</a> &gt; <span class="el_source">ChatCompletionsLlmClient.java</span></div><h1>ChatCompletionsLlmClient.java</h1><pre class="source lang-java linenums">package com.caregiver.ai;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import java.io.IOException;
+import java.net.http.HttpTimeoutException;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.CancellationException;
+
+/**
+ * OpenAI-compatible chat-completions provider behind {@link LlmClient}.
+ * One instance serves one endpoint: construct one for the primary provider
+ * and one for the backup with their own base URL, model, key, and budgets.
+ * Retries failed attempts with exponential backoff, spends one JSON-repair
+ * retry on malformed output, then falls back to an explicit
+ * {@code AI_UNAVAILABLE} result. A {@code finish_reason} other than
+ * {@code &quot;stop&quot;} (notably {@code &quot;length&quot;}) counts as a failed attempt, never
+ * as content. Cancellation and interruption propagate rather than becoming a
+ * fallback result.
+ */
+public class ChatCompletionsLlmClient implements LlmClient {
+
+  /** Request timeout mirror; configuration wins at runtime. */
+<span class="fc" id="L30">  public static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(30);</span>
+
+  /** Default total attempts when configuration supplies a non-positive value. */
+  public static final int MAX_ATTEMPTS = 3;
+
+  /** Default backoff base in ms when configuration supplies a negative value. */
+  public static final long BACKOFF_BASE_MS = 200;
+
+  /** JSON-repair retries per call, spent only on malformed output. */
+  public static final int REPAIR_ATTEMPTS = 1;
+
+  /** Error marker on every fallback result; fallback text is always empty. */
+  public static final String FALLBACK_MARKER = &quot;AI_UNAVAILABLE&quot;;
+
+  /** Delimiters wrapping caregiver notes in the request input. */
+  public static final String DATA_BEGIN = &quot;&lt;&lt;&lt;NOTES_DATA&gt;&gt;&gt;&quot;;
+  public static final String DATA_END = &quot;&lt;&lt;&lt;END_NOTES_DATA&gt;&gt;&gt;&quot;;
+
+  /** Instruction appended to the single repair attempt. */
+  public static final String REPAIR_SUFFIX = &quot;\nReturn ONLY valid JSON, no fences, no commentary.&quot;;
+
+  /** Fixed sampling temperature for deterministic structured output. */
+  public static final double TEMPERATURE = 0.2;
+
+<span class="fc" id="L54">  private static final ObjectMapper JSON = new ObjectMapper();</span>
+
+  private final String baseUrl;
+  private final String model;
+  private final String apiKey;
+  private final int maxTokens;
+  private final Long reasoningMaxTokens;
+  private final Duration timeout;
+  private final int maxAttempts;
+  private final long backoffBaseMs;
+  private final HttpExchange exchange;
+  private final Sleeper sleeper;
+
+  /** Non-secret endpoint, exposed for wiring verification. */
+  public String baseUrl() {
+<span class="fc" id="L69">    return baseUrl;</span>
+  }
+
+  /** Non-secret model id, exposed for wiring verification. */
+  public String model() {
+<span class="fc" id="L74">    return model;</span>
+  }
+
+  public ChatCompletionsLlmClient(
+      String baseUrl,
+      String model,
+      String apiKey,
+      int maxTokens,
+      Long reasoningMaxTokens,
+      Duration timeout,
+      int maxAttempts,
+      long backoffBaseMs,
+      HttpExchange exchange,
+<span class="fc" id="L87">      Sleeper sleeper) {</span>
+<span class="fc" id="L88">    this.baseUrl = Objects.requireNonNull(baseUrl, &quot;baseUrl&quot;);</span>
+<span class="fc" id="L89">    this.model = Objects.requireNonNull(model, &quot;model&quot;);</span>
+<span class="fc" id="L90">    this.apiKey = apiKey;</span>
+<span class="fc" id="L91">    this.maxTokens = maxTokens;</span>
+<span class="fc" id="L92">    this.reasoningMaxTokens = reasoningMaxTokens;</span>
+<span class="fc" id="L93">    this.timeout = timeout;</span>
+<span class="fc" id="L94">    this.exchange = Objects.requireNonNull(exchange, &quot;exchange&quot;);</span>
+<span class="fc" id="L95">    this.sleeper = Objects.requireNonNull(sleeper, &quot;sleeper&quot;);</span>
+<span class="fc" id="L96">    this.maxAttempts = maxAttempts;</span>
+<span class="fc" id="L97">    this.backoffBaseMs = backoffBaseMs;</span>
+<span class="fc" id="L98">  }</span>
+
+  @Override
+  public LlmResult complete(LlmRequest request) {
+<span class="pc bpc" id="L102" title="1 of 2 branches missed.">    if (request == null) {</span>
+<span class="nc" id="L103">      throw new IllegalArgumentException(&quot;request&quot;);</span>
+    }
+<span class="fc" id="L105">    ProviderCredentials credentials = request.credentials();</span>
+<span class="fc bfc" id="L106" title="All 4 branches covered.">    boolean openAiRequest = credentials != null &amp;&amp; &quot;OPENAI&quot;.equals(credentials.providerId());</span>
+<span class="fc" id="L107">    String effectiveBaseUrl = baseUrl;</span>
+<span class="fc" id="L108">    String effectiveModel = model;</span>
+<span class="fc" id="L109">    String effectiveApiKey = apiKey;</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">    if (credentials != null) {</span>
+<span class="fc" id="L111">      credentials.validate();</span>
+<span class="fc" id="L112">      effectiveBaseUrl = credentials.chatCompletionsBaseUrl();</span>
+<span class="fc" id="L113">      effectiveModel = credentials.modelId();</span>
+<span class="fc" id="L114">      effectiveApiKey = credentials.apiKey();</span>
+    }
+<span class="pc bpc" id="L116" title="1 of 2 branches missed.">    if (Thread.currentThread().isInterrupted()) throw interruptedCancellation();</span>
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">    int attempts = maxAttempts &gt; 0 ? maxAttempts : MAX_ATTEMPTS;</span>
+<span class="pc bpc" id="L118" title="1 of 2 branches missed.">    Duration effectiveTimeout = timeout != null ? timeout : REQUEST_TIMEOUT;</span>
+<span class="pc bpc" id="L119" title="1 of 2 branches missed.">    long backoffBase = backoffBaseMs &gt;= 0 ? backoffBaseMs : BACKOFF_BASE_MS;</span>
+<span class="fc" id="L120">    String url = trimmedBaseUrl(effectiveBaseUrl) + &quot;/chat/completions&quot;;</span>
+<span class="fc" id="L121">    Map&lt;String, String&gt; headers = headers(effectiveApiKey);</span>
+
+<span class="fc" id="L123">    String lastError = &quot;transport failure&quot;;</span>
+<span class="fc" id="L124">    FailureReason lastFailureReason = FailureReason.PROVIDER_UNAVAILABLE;</span>
+<span class="fc" id="L125">    int repairs = 0;</span>
+    String body;
+    String repairBody;
+    try {
+<span class="fc" id="L129">      body = requestBody(</span>
+<span class="fc" id="L130">          effectiveModel, request.systemPrompt(), delimitedData(request.dataBlock()), openAiRequest);</span>
+<span class="fc" id="L131">      repairBody = requestBody(</span>
+          effectiveModel,
+<span class="fc" id="L133">          request.systemPrompt(),</span>
+<span class="fc" id="L134">          delimitedData(request.dataBlock()) + REPAIR_SUFFIX,</span>
+          openAiRequest);
+<span class="nc" id="L136">    } catch (IOException e) {</span>
+<span class="nc bnc" id="L137" title="All 2 branches missed.">      if (Thread.currentThread().isInterrupted()) throw interruptedCancellation();</span>
+<span class="nc" id="L138">      return fallback(&quot;request build failed&quot;, FailureReason.PROVIDER_UNAVAILABLE);</span>
+<span class="fc" id="L139">    }</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">    for (int attempt = 1; attempt &lt;= attempts; attempt++) {</span>
+<span class="pc bpc" id="L141" title="1 of 2 branches missed.">      if (Thread.currentThread().isInterrupted()) throw interruptedCancellation();</span>
+      String raw;
+      try {
+<span class="fc" id="L144">        raw = exchange.post(url, headers, body, effectiveTimeout);</span>
+<span class="fc" id="L145">      } catch (InterruptedException e) {</span>
+<span class="fc" id="L146">        Thread.currentThread().interrupt();</span>
+<span class="fc" id="L147">        throw interruptedCancellation(e);</span>
+<span class="nc" id="L148">      } catch (CancellationException cancelled) {</span>
+<span class="nc" id="L149">        throw cancelled;</span>
+<span class="fc" id="L150">      } catch (IOException | RuntimeException e) {</span>
+        // Transport exception messages may contain request details; never
+        // expose them through the result returned to callers.
+<span class="fc" id="L153">        lastFailureReason = failureReason(e);</span>
+<span class="fc" id="L154">        lastError = failureMessage(lastFailureReason);</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">        if (isPermanentHttpFailure(e)) {</span>
+<span class="fc" id="L156">          return fallback(lastError, lastFailureReason);</span>
+        }
+<span class="fc" id="L158">        backoff(attempt, attempts, backoffBase);</span>
+<span class="fc" id="L159">        continue;</span>
+<span class="fc" id="L160">      }</span>
+<span class="pc bpc" id="L161" title="1 of 2 branches missed.">      if (Thread.currentThread().isInterrupted()) throw interruptedCancellation();</span>
+<span class="fc" id="L162">      String text = extractText(raw);</span>
+<span class="pc bpc" id="L163" title="1 of 4 branches missed.">      if (text == null || text.isBlank()) {</span>
+<span class="fc" id="L164">        lastFailureReason = FailureReason.INVALID_OUTPUT;</span>
+<span class="fc" id="L165">        lastError = failureMessage(lastFailureReason);</span>
+<span class="fc" id="L166">        backoff(attempt, attempts, backoffBase);</span>
+<span class="fc" id="L167">        continue;</span>
+      }
+<span class="fc" id="L169">      String stripped = ModelSanitizer.strip(text);</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">      if (isValidJson(stripped)) {</span>
+<span class="pc bpc" id="L171" title="1 of 2 branches missed.">        if (Thread.currentThread().isInterrupted()) throw interruptedCancellation();</span>
+<span class="fc" id="L172">        return new LlmResult(LlmStatus.OK, stripped, null);</span>
+      }
+<span class="fc bfc" id="L174" title="All 2 branches covered.">      if (repairs &lt; REPAIR_ATTEMPTS) {</span>
+<span class="fc" id="L175">        repairs++;</span>
+        String repaired;
+<span class="fc" id="L177">        boolean repairFailedWithException = false;</span>
+        try {
+<span class="fc" id="L179">          repaired = tryRepair(url, headers, repairBody, effectiveTimeout);</span>
+<span class="nc" id="L180">        } catch (InterruptedException e) {</span>
+<span class="nc" id="L181">          Thread.currentThread().interrupt();</span>
+<span class="nc" id="L182">          throw interruptedCancellation(e);</span>
+<span class="nc" id="L183">        } catch (CancellationException cancelled) {</span>
+<span class="nc" id="L184">          throw cancelled;</span>
+<span class="nc" id="L185">        } catch (IOException | RuntimeException e) {</span>
+<span class="nc" id="L186">          lastFailureReason = failureReason(e);</span>
+<span class="nc" id="L187">          lastError = failureMessage(lastFailureReason);</span>
+<span class="nc" id="L188">          repairFailedWithException = true;</span>
+<span class="nc bnc" id="L189" title="All 2 branches missed.">          if (isPermanentHttpFailure(e)) {</span>
+<span class="nc" id="L190">            return fallback(lastError, lastFailureReason);</span>
+          }
+<span class="nc" id="L192">          repaired = null;</span>
+<span class="fc" id="L193">        }</span>
+<span class="pc bpc" id="L194" title="1 of 2 branches missed.">        if (repaired != null) {</span>
+<span class="nc bnc" id="L195" title="All 2 branches missed.">          if (Thread.currentThread().isInterrupted()) throw interruptedCancellation();</span>
+<span class="nc" id="L196">          return new LlmResult(LlmStatus.REPAIRED, repaired, null);</span>
+        }
+<span class="pc bpc" id="L198" title="1 of 2 branches missed.">        if (!repairFailedWithException) {</span>
+<span class="fc" id="L199">          lastFailureReason = FailureReason.INVALID_OUTPUT;</span>
+<span class="fc" id="L200">          lastError = failureMessage(lastFailureReason);</span>
+        }
+<span class="fc" id="L202">      } else {</span>
+<span class="fc" id="L203">        lastFailureReason = FailureReason.INVALID_OUTPUT;</span>
+<span class="fc" id="L204">        lastError = failureMessage(lastFailureReason);</span>
+      }
+<span class="fc" id="L206">      backoff(attempt, attempts, backoffBase);</span>
+    }
+<span class="pc bpc" id="L208" title="1 of 2 branches missed.">    if (Thread.currentThread().isInterrupted()) throw interruptedCancellation();</span>
+<span class="fc" id="L209">    return fallback(lastError, lastFailureReason);</span>
+  }
+
+  private String tryRepair(String url, Map&lt;String, String&gt; headers, String repairBody, Duration timeout)
+      throws IOException, InterruptedException {
+    String raw;
+    try {
+<span class="fc" id="L216">      raw = exchange.post(url, headers, repairBody, timeout);</span>
+<span class="nc" id="L217">    } catch (CancellationException cancelled) {</span>
+<span class="nc" id="L218">      throw cancelled;</span>
+<span class="fc" id="L219">    }</span>
+<span class="pc bpc" id="L220" title="1 of 2 branches missed.">    if (Thread.currentThread().isInterrupted()) throw interruptedCancellation();</span>
+<span class="fc" id="L221">    String text = extractText(raw);</span>
+<span class="pc bpc" id="L222" title="2 of 4 branches missed.">    if (text == null || text.isBlank()) {</span>
+<span class="nc" id="L223">      return null;</span>
+    }
+<span class="fc" id="L225">    String stripped = ModelSanitizer.strip(text);</span>
+<span class="pc bpc" id="L226" title="1 of 2 branches missed.">    return isValidJson(stripped) ? stripped : null;</span>
+  }
+
+  private void backoff(int attempt, int attempts, long baseMs) {
+<span class="pc bpc" id="L230" title="1 of 2 branches missed.">    if (Thread.currentThread().isInterrupted()) throw interruptedCancellation();</span>
+<span class="fc bfc" id="L231" title="All 2 branches covered.">    if (attempt &gt;= attempts) return;</span>
+    try {
+<span class="fc" id="L233">      sleeper.sleep(baseMs * (1L &lt;&lt; (attempt - 1)));</span>
+<span class="fc" id="L234">    } catch (InterruptedException e) {</span>
+<span class="fc" id="L235">      Thread.currentThread().interrupt();</span>
+<span class="fc" id="L236">      throw interruptedCancellation(e);</span>
+<span class="fc" id="L237">    }</span>
+<span class="fc" id="L238">  }</span>
+
+  private CancellationException interruptedCancellation() {
+<span class="fc" id="L241">    return new CancellationException(&quot;Provider call interrupted&quot;);</span>
+  }
+
+  private CancellationException interruptedCancellation(InterruptedException cause) {
+<span class="fc" id="L245">    CancellationException cancelled = interruptedCancellation();</span>
+<span class="fc" id="L246">    cancelled.initCause(cause);</span>
+<span class="fc" id="L247">    return cancelled;</span>
+  }
+
+  private static String trimmedBaseUrl(String baseUrl) {
+<span class="fc" id="L251">    String base = baseUrl;</span>
+<span class="pc bpc" id="L252" title="1 of 2 branches missed.">    while (base.endsWith(&quot;/&quot;)) {</span>
+<span class="nc" id="L253">      base = base.substring(0, base.length() - 1);</span>
+    }
+<span class="fc" id="L255">    return base;</span>
+  }
+
+  /** Prevent note content from being mistaken for the provider's data boundaries. */
+  private static String escapeDataMarkers(String dataBlock) {
+<span class="fc" id="L260">    return dataBlock</span>
+<span class="fc" id="L261">        .replace(DATA_BEGIN, &quot;\\u003c\\u003c\\u003cNOTES_DATA\\u003e\\u003e\\u003e&quot;)</span>
+<span class="fc" id="L262">        .replace(DATA_END, &quot;\\u003c\\u003c\\u003cEND_NOTES_DATA\\u003e\\u003e\\u003e&quot;);</span>
+  }
+
+  private static Map&lt;String, String&gt; headers(String apiKey) {
+<span class="fc" id="L266">    Map&lt;String, String&gt; headers = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L267">    headers.put(&quot;Content-Type&quot;, &quot;application/json&quot;);</span>
+<span class="pc bpc" id="L268" title="1 of 4 branches missed.">    if (apiKey != null &amp;&amp; !apiKey.isBlank()) {</span>
+<span class="fc" id="L269">      headers.put(&quot;Authorization&quot;, &quot;Bearer &quot; + apiKey);</span>
+    }
+<span class="fc" id="L271">    return headers;</span>
+  }
+
+  private String delimitedData(String dataBlock) {
+<span class="fc" id="L275">    return DATA_BEGIN + &quot;\n&quot; + escapeDataMarkers(dataBlock) + &quot;\n&quot; + DATA_END;</span>
+  }
+
+  private String requestBody(String model, String systemPrompt, String userContent, boolean openAiRequest)
+      throws IOException {
+<span class="fc" id="L280">    Map&lt;String, Object&gt; root = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L281">    root.put(&quot;model&quot;, model);</span>
+<span class="fc" id="L282">    List&lt;Map&lt;String, String&gt;&gt; messages = new ArrayList&lt;&gt;();</span>
+    // LinkedHashMap, not Map.of: message field order must be deterministic
+    // because non-OpenAI request bodies are a byte-for-byte contract.
+<span class="fc" id="L285">    Map&lt;String, String&gt; systemMessage = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L286">    systemMessage.put(&quot;role&quot;, &quot;system&quot;);</span>
+<span class="fc" id="L287">    systemMessage.put(&quot;content&quot;, systemPrompt);</span>
+<span class="fc" id="L288">    messages.add(systemMessage);</span>
+<span class="fc" id="L289">    Map&lt;String, String&gt; userMessage = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L290">    userMessage.put(&quot;role&quot;, &quot;user&quot;);</span>
+<span class="fc" id="L291">    userMessage.put(&quot;content&quot;, userContent);</span>
+<span class="fc" id="L292">    messages.add(userMessage);</span>
+<span class="fc" id="L293">    root.put(&quot;messages&quot;, messages);</span>
+<span class="fc bfc" id="L294" title="All 2 branches covered.">    if (openAiRequest) {</span>
+<span class="fc" id="L295">      root.put(&quot;max_completion_tokens&quot;, maxTokens);</span>
+    } else {
+<span class="fc" id="L297">      root.put(&quot;max_tokens&quot;, maxTokens);</span>
+<span class="fc" id="L298">      root.put(&quot;temperature&quot;, TEMPERATURE);</span>
+<span class="fc bfc" id="L299" title="All 2 branches covered.">      if (reasoningMaxTokens != null) {</span>
+<span class="fc" id="L300">        root.put(&quot;reasoning&quot;, Map.of(&quot;max_tokens&quot;, reasoningMaxTokens));</span>
+      }
+    }
+<span class="fc" id="L303">    return JSON.writeValueAsString(root);</span>
+  }
+
+  private String extractText(String raw) {
+<span class="pc bpc" id="L307" title="1 of 2 branches missed.">    if (raw == null) {</span>
+<span class="nc" id="L308">      return null;</span>
+    }
+    try {
+<span class="fc" id="L311">      JsonNode tree = JSON.readTree(raw);</span>
+<span class="fc" id="L312">      JsonNode choices = tree.get(&quot;choices&quot;);</span>
+<span class="pc bpc" id="L313" title="3 of 6 branches missed.">      if (choices == null || !choices.isArray() || choices.isEmpty()) {</span>
+<span class="nc" id="L314">        return null;</span>
+      }
+<span class="fc" id="L316">      JsonNode first = choices.get(0);</span>
+<span class="fc" id="L317">      JsonNode finishReason = first.get(&quot;finish_reason&quot;);</span>
+<span class="pc bpc" id="L318" title="1 of 4 branches missed.">      if (finishReason == null || !&quot;stop&quot;.equals(finishReason.asText())) {</span>
+<span class="fc" id="L319">        return null;</span>
+      }
+<span class="fc" id="L321">      JsonNode message = first.get(&quot;message&quot;);</span>
+<span class="pc bpc" id="L322" title="1 of 2 branches missed.">      if (message == null) {</span>
+<span class="nc" id="L323">        return null;</span>
+      }
+<span class="fc" id="L325">      JsonNode content = message.get(&quot;content&quot;);</span>
+<span class="pc bpc" id="L326" title="2 of 4 branches missed.">      if (content == null || !content.isTextual()) {</span>
+<span class="nc" id="L327">        return null;</span>
+      }
+<span class="fc" id="L329">      return content.asText();</span>
+<span class="fc" id="L330">    } catch (IOException e) {</span>
+<span class="fc" id="L331">      return null;</span>
+    }
+  }
+
+  private boolean isValidJson(String stripped) {
+    try {
+<span class="fc" id="L337">      StrictJsonParser.parseTree(stripped);</span>
+<span class="fc" id="L338">      return true;</span>
+<span class="fc" id="L339">    } catch (InvalidModelOutputException e) {</span>
+<span class="fc" id="L340">      return false;</span>
+    }
+  }
+
+  private static FailureReason failureReason(Throwable failure) {
+<span class="fc bfc" id="L345" title="All 2 branches covered.">    if (failure instanceof HttpTimeoutException) {</span>
+<span class="fc" id="L346">      return FailureReason.TIMEOUT;</span>
+    }
+<span class="fc bfc" id="L348" title="All 2 branches covered.">    if (failure instanceof ProviderHttpException httpFailure) {</span>
+<span class="fc bfc" id="L349" title="All 4 branches covered.">      return switch (httpFailure.statusCode()) {</span>
+<span class="fc" id="L350">        case 401, 403 -&gt; FailureReason.INVALID_KEY;</span>
+<span class="fc" id="L351">        case 404 -&gt; FailureReason.INVALID_MODEL;</span>
+<span class="fc" id="L352">        case 429 -&gt; FailureReason.RATE_LIMIT;</span>
+<span class="fc" id="L353">        default -&gt; FailureReason.PROVIDER_UNAVAILABLE;</span>
+      };
+    }
+<span class="fc" id="L356">    return FailureReason.PROVIDER_UNAVAILABLE;</span>
+  }
+
+  private static boolean isPermanentHttpFailure(Throwable failure) {
+<span class="fc bfc" id="L360" title="All 2 branches covered.">    if (!(failure instanceof ProviderHttpException httpFailure)) {</span>
+<span class="fc" id="L361">      return false;</span>
+    }
+<span class="fc bfc" id="L363" title="All 2 branches covered.">    return switch (httpFailure.statusCode()) {</span>
+<span class="fc" id="L364">      case 400, 401, 403, 404 -&gt; true;</span>
+<span class="fc" id="L365">      default -&gt; false;</span>
+    };
+  }
+
+  private static String failureMessage(FailureReason reason) {
+<span class="fc bfc" id="L370" title="All 6 branches covered.">    return switch (reason) {</span>
+<span class="fc" id="L371">      case INVALID_KEY -&gt; &quot;invalid provider credentials&quot;;</span>
+<span class="fc" id="L372">      case INVALID_MODEL -&gt; &quot;provider model not found&quot;;</span>
+<span class="fc" id="L373">      case RATE_LIMIT -&gt; &quot;provider rate limit&quot;;</span>
+<span class="fc" id="L374">      case TIMEOUT -&gt; &quot;provider timeout&quot;;</span>
+<span class="fc" id="L375">      case PROVIDER_UNAVAILABLE -&gt; &quot;transport failure&quot;;</span>
+<span class="fc" id="L376">      case INVALID_OUTPUT -&gt; &quot;invalid model output&quot;;</span>
+    };
+  }
+
+  private LlmResult fallback(String reason, FailureReason failureReason) {
+<span class="fc" id="L381">    return new LlmResult(LlmStatus.FALLBACK, &quot;&quot;, FALLBACK_MARKER + &quot;: &quot; + reason, failureReason);</span>
+  }
+
+  /** Real HTTP exchange for production composition roots. */
+  public static HttpExchange defaultExchange() {
+<span class="nc" id="L386">    return HttpExchange.defaultExchange();</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

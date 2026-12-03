@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SafetySignalEvaluator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.ai</a> &gt; <span class="el_source">SafetySignalEvaluator.java</span></div><h1>SafetySignalEvaluator.java</h1><pre class="source lang-java linenums">package com.caregiver.ai;
+
+import com.caregiver.common.NoteSignals;
+import com.caregiver.common.ObservationState;
+import com.caregiver.common.Severity;
+import com.caregiver.common.VerificationState;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Locale;
+import java.util.Objects;
+
+/**
+ * Deterministic red-flag decision table over note signals.
+ * Missing data yields absent signals, never positives.
+ */
+// capstone baseline, not clinically validated
+<span class="fc" id="L20">public class SafetySignalEvaluator {</span>
+  public static final int HIGH_PAIN_THRESHOLD = 7;
+  public static final int MISSED_MED_COUNT_THRESHOLD = 2;
+  public static final int POOR_APPETITE_DAYS_THRESHOLD = 3;
+  public static final int DEFAULT_PERIOD_DAYS = 7;
+
+  public SafetyEvaluation evaluate(List&lt;NoteSignals&gt; notes, LocalDate periodEndInclusive, int periodDays) {
+<span class="pc bpc" id="L27" title="2 of 8 branches missed.">    if (notes == null || notes.isEmpty() || periodEndInclusive == null || periodDays &lt;= 0) {</span>
+<span class="fc" id="L28">      return new SafetyEvaluation(List.of(), false);</span>
+    }
+<span class="fc" id="L30">    LocalDate windowStart = periodEndInclusive.minusDays((long) periodDays - 1);</span>
+<span class="fc" id="L31">    List&lt;NoteSignals&gt; window = notes.stream()</span>
+<span class="pc bpc" id="L32" title="2 of 4 branches missed.">        .filter(n -&gt; n != null &amp;&amp; n.date() != null</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">            &amp;&amp; !n.date().isBefore(windowStart)</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">            &amp;&amp; !n.date().isAfter(periodEndInclusive))</span>
+<span class="fc" id="L35">        .toList();</span>
+
+<span class="fc" id="L37">    List&lt;SafetySignal&gt; signals = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">    if (window.stream().anyMatch(n -&gt; Boolean.TRUE.equals(n.fallReported()))) {</span>
+<span class="fc" id="L39">      signals.add(new SafetySignal(</span>
+          SafetyRuleId.FALL_DETECTED, Severity.HIGH, &quot;Fall reported in period&quot;));
+    }
+
+<span class="fc" id="L43">    window.stream()</span>
+<span class="fc" id="L44">        .map(NoteSignals::painScore)</span>
+<span class="fc bfc" id="L45" title="All 4 branches covered.">        .filter(p -&gt; p != null &amp;&amp; p &gt;= HIGH_PAIN_THRESHOLD)</span>
+<span class="fc" id="L46">        .max(Integer::compareTo)</span>
+<span class="fc" id="L47">        .ifPresent(max -&gt; signals.add(new SafetySignal(</span>
+            SafetyRuleId.HIGH_PAIN, Severity.HIGH, &quot;Max pain &quot; + max + &quot; in period&quot;)));
+
+<span class="fc" id="L50">    long missedDates = window.stream()</span>
+<span class="fc bfc" id="L51" title="All 4 branches covered.">        .filter(n -&gt; Boolean.TRUE.equals(n.missedMedication()) &amp;&amp; !n.medicationUnverified())</span>
+<span class="fc" id="L52">        .map(NoteSignals::date)</span>
+<span class="fc" id="L53">        .distinct()</span>
+<span class="fc" id="L54">        .count();</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">    if (missedDates &gt;= MISSED_MED_COUNT_THRESHOLD) {</span>
+<span class="fc" id="L56">      signals.add(new SafetySignal(</span>
+          SafetyRuleId.REPEATED_MISSED_MED, Severity.HIGH,
+          &quot;Missed medication on &quot; + missedDates + &quot; days in period&quot;));
+    }
+
+<span class="fc bfc" id="L61" title="All 2 branches covered.">    if (window.stream().anyMatch(SafetySignalEvaluator::medicationNeedsReview)) {</span>
+<span class="fc" id="L62">      signals.add(new SafetySignal(</span>
+          SafetyRuleId.MEDICATION_STATUS_UNCLEAR, Severity.WATCH,
+          &quot;Medication status unclear or unverified in period&quot;));
+    }
+
+<span class="fc" id="L67">    long appetiteDates = window.stream()</span>
+<span class="fc" id="L68">        .filter(n -&gt; Boolean.TRUE.equals(n.poorAppetite()))</span>
+<span class="fc" id="L69">        .map(NoteSignals::date)</span>
+<span class="fc" id="L70">        .distinct()</span>
+<span class="fc" id="L71">        .count();</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">    if (appetiteDates &gt;= POOR_APPETITE_DAYS_THRESHOLD) {</span>
+<span class="fc" id="L73">      signals.add(new SafetySignal(</span>
+          SafetyRuleId.POOR_APPETITE_DAYS, Severity.WATCH,
+          &quot;Poor appetite on &quot; + appetiteDates + &quot; days in period&quot;));
+    }
+
+<span class="fc" id="L78">    window.stream()</span>
+<span class="fc" id="L79">        .map(NoteSignals::freeText)</span>
+<span class="fc" id="L80">        .map(SafetySignalEvaluator::freeTextConcerns)</span>
+<span class="fc" id="L81">        .flatMap(List::stream)</span>
+<span class="fc" id="L82">        .distinct()</span>
+<span class="fc" id="L83">        .forEach(topic -&gt; signals.add(new SafetySignal(</span>
+            SafetyRuleId.FREE_TEXT_CONCERN, Severity.WATCH,
+            &quot;Possible &quot; + topic + &quot; mentioned in note text — please review&quot;)));
+
+<span class="fc" id="L87">    if (window.stream().map(NoteSignals::mood).filter(Objects::nonNull)</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        .anyMatch(mood -&gt; mood.toLowerCase(Locale.ROOT).contains(&quot;confus&quot;))) {</span>
+<span class="fc" id="L89">      signals.add(new SafetySignal(</span>
+          SafetyRuleId.CONFUSED_MOOD, Severity.WATCH,
+          &quot;Confused mood recorded in period — please review&quot;));
+    }
+
+<span class="fc bfc" id="L94" title="All 2 branches covered.">    boolean needsDoctorBanner = signals.stream().anyMatch(s -&gt; s.severity() == Severity.HIGH);</span>
+<span class="fc" id="L95">    return new SafetyEvaluation(signals, needsDoctorBanner);</span>
+  }
+
+<span class="fc" id="L98">  private static final Map&lt;String, List&lt;String&gt;&gt; FREE_TEXT_KEYWORDS = Map.of(</span>
+<span class="fc" id="L99">      &quot;fall&quot;, List.of(&quot;fell&quot;, &quot;fall&quot;, &quot;fallen&quot;, &quot;سقط&quot;, &quot;سقوط&quot;, &quot;وقعت&quot;),</span>
+<span class="fc" id="L100">      &quot;chest pain&quot;, List.of(&quot;chest pain&quot;, &quot;chest pains&quot;, &quot;pain in his chest&quot;, &quot;pain in her chest&quot;,</span>
+          &quot;pain in their chest&quot;, &quot;crushing chest&quot;, &quot;ألم في الصدر&quot;, &quot;وجع في الصدر&quot;),
+<span class="fc" id="L102">      &quot;breathing difficulty&quot;, List.of(&quot;can't breathe&quot;, &quot;cannot breathe&quot;, &quot;couldn't breathe&quot;,</span>
+          &quot;difficulty breathing&quot;, &quot;shortness of breath&quot;, &quot;gasping&quot;, &quot;choking&quot;,
+          &quot;صعوبة في التنفس&quot;, &quot;لا أستطيع التنفس&quot;, &quot;لا يستطيع التنفس&quot;, &quot;لا تستطيع التنفس&quot;,
+          &quot;ضيق التنفس&quot;, &quot;يختنق&quot;, &quot;تختنق&quot;),
+<span class="fc" id="L106">      &quot;unresponsiveness&quot;, List.of(&quot;unresponsive&quot;, &quot;unconscious&quot;, &quot;not responding&quot;, &quot;passed out&quot;,</span>
+          &quot;collapsed&quot;, &quot;fainted&quot;, &quot;لا يستجيب&quot;, &quot;لا تستجيب&quot;, &quot;فاقد الوعي&quot;, &quot;فقدان الوعي&quot;,
+          &quot;إغماء&quot;, &quot;اغماء&quot;, &quot;انهار&quot;, &quot;انهارت&quot;),
+<span class="fc" id="L109">      &quot;bleeding&quot;, List.of(&quot;bleeding&quot;, &quot;bled&quot;, &quot;blood loss&quot;, &quot;hemorrhage&quot;, &quot;نزيف&quot;, &quot;ينزف&quot;, &quot;تنزف&quot;, &quot;فقدان دم&quot;, &quot;فقد دم&quot;),</span>
+<span class="fc" id="L110">      &quot;confusion&quot;, List.of(&quot;confused&quot;, &quot;confusion&quot;, &quot;disoriented&quot;, &quot;doesn't know where&quot;,</span>
+          &quot;does not know where&quot;, &quot;مرتبك&quot;, &quot;تشوش&quot;, &quot;لا يعرف أين&quot;, &quot;لا تعرف أين&quot;, &quot;هذيان&quot;));
+
+  private static List&lt;String&gt; freeTextConcerns(String freeText) {
+<span class="fc bfc" id="L114" title="All 4 branches covered.">    if (freeText == null || freeText.isBlank()) return List.of();</span>
+<span class="fc" id="L115">    String text = freeText.toLowerCase(Locale.ROOT);</span>
+<span class="fc" id="L116">    return FREE_TEXT_KEYWORDS.entrySet().stream()</span>
+<span class="fc" id="L117">        .filter(entry -&gt; entry.getValue().stream().anyMatch(text::contains))</span>
+<span class="fc" id="L118">        .map(Map.Entry::getKey)</span>
+<span class="fc" id="L119">        .toList();</span>
+  }
+
+  private static boolean medicationNeedsReview(NoteSignals note) {
+<span class="fc bfc" id="L123" title="All 2 branches covered.">    return note.medicationUnverified()</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">        || &quot;UNKNOWN&quot;.equals(note.medicationStatus())</span>
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">        || note.observations().medicationStatus().state() == ObservationState.UNKNOWN</span>
+<span class="pc bpc" id="L126" title="1 of 2 branches missed.">        || note.observations().medicationVerification() == VerificationState.UNVERIFIED;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EffectiveObservationCalculator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.notes</a> &gt; <span class="el_source">EffectiveObservationCalculator.java</span></div><h1>EffectiveObservationCalculator.java</h1><pre class="source lang-java linenums">package com.caregiver.notes;
+
+import com.caregiver.common.NoteObservations;
+import com.caregiver.common.Observation;
+import com.caregiver.common.ObservationState;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.springframework.stereotype.Component;
+
+/** Single deterministic replay implementation. Inputs are never mutated. */
+@Component
+public class EffectiveObservationCalculator {
+<span class="fc" id="L20">  public record EventChange(UUID eventId, EffectiveObservation previous, EffectiveObservation current) { }</span>
+<span class="fc" id="L21">  public record ReplayResult(Map&lt;String, EffectiveObservation&gt; effective, List&lt;EventChange&gt; changes) { }</span>
+  private final ObjectMapper mapper;
+<span class="fc" id="L23">  public EffectiveObservationCalculator(ObjectMapper mapper) { this.mapper = mapper; }</span>
+
+  public Map&lt;String, EffectiveObservation&gt; replay(DailyNote original, List&lt;NoteCorrectionEvent&gt; events) {
+<span class="nc" id="L26">    return replayWithHistory(original, events).effective();</span>
+  }
+
+  public ReplayResult replayWithHistory(DailyNote original, List&lt;NoteCorrectionEvent&gt; events) {
+<span class="fc" id="L30">    NoteObservations observations = original.observations();</span>
+<span class="fc" id="L31">    Map&lt;String, EffectiveObservation&gt; result = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L32">    result.put(&quot;mood&quot;, fromOriginal(observations.mood(), original.getCreatedAt()));</span>
+<span class="fc" id="L33">    result.put(&quot;appetite&quot;, fromOriginal(observations.appetite(), original.getCreatedAt()));</span>
+<span class="fc" id="L34">    result.put(&quot;sleep&quot;, fromOriginal(observations.sleep(), original.getCreatedAt()));</span>
+<span class="fc" id="L35">    result.put(&quot;mobility&quot;, fromOriginal(observations.mobility(), original.getCreatedAt()));</span>
+<span class="fc" id="L36">    result.put(&quot;medicationStatus&quot;, fromOriginal(observations.medicationStatus(), original.getCreatedAt()));</span>
+<span class="fc" id="L37">    result.put(&quot;painScore&quot;, fromOriginal(observations.painScore(), original.getCreatedAt()));</span>
+<span class="fc" id="L38">    result.put(&quot;fallReported&quot;, fromOriginal(observations.fallReported(), original.getCreatedAt()));</span>
+<span class="fc" id="L39">    result.put(&quot;freeText&quot;, fromOriginal(observations.freeText(), original.getCreatedAt()));</span>
+<span class="fc" id="L40">    long previousSequence = 0;</span>
+<span class="fc" id="L41">    List&lt;EventChange&gt; changes = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">    for (NoteCorrectionEvent event : events) {</span>
+<span class="pc bpc" id="L43" title="2 of 4 branches missed.">      if (!event.getNote().getId().equals(original.getId()) || event.getSequenceNo() &lt;= previousSequence) {</span>
+<span class="nc" id="L44">        throw new IllegalArgumentException(&quot;Correction history is not in valid sequence order.&quot;);</span>
+      }
+<span class="fc" id="L46">      previousSequence = event.getSequenceNo();</span>
+<span class="fc" id="L47">      ObservationField field = ObservationField.fromWire(event.getField());</span>
+<span class="fc" id="L48">      EffectiveObservation previous = result.get(field.wireName());</span>
+<span class="fc" id="L49">      CorrectionOperation operation = CorrectionOperation.valueOf(event.getOperation());</span>
+<span class="fc" id="L50">      JsonNode value = null;</span>
+      ObservationState state;
+<span class="pc bpc" id="L52" title="1 of 4 branches missed.">      switch (operation) {</span>
+        case SET -&gt; {
+<span class="fc" id="L54">          try { value = mapper.readTree(event.getValueJson()); }</span>
+<span class="pc" id="L55">          catch (Exception e) { throw new IllegalStateException(&quot;Stored correction value is invalid.&quot;, e); }</span>
+<span class="fc" id="L56">          field.validate(value);</span>
+<span class="fc" id="L57">          state = ObservationState.RECORDED;</span>
+<span class="fc" id="L58">        }</span>
+<span class="fc" id="L59">        case CLEAR, NOT_RECORDED -&gt; state = ObservationState.NOT_RECORDED;</span>
+<span class="fc" id="L60">        case UNKNOWN -&gt; state = ObservationState.UNKNOWN;</span>
+<span class="nc" id="L61">        default -&gt; throw new IllegalStateException(&quot;Unsupported correction operation.&quot;);</span>
+      }
+<span class="fc" id="L63">      EffectiveObservation current = new EffectiveObservation(state, value, null, operation,</span>
+<span class="fc" id="L64">          event.getId(), event.getCaregiver().getId(), event.getCreatedAt());</span>
+<span class="fc" id="L65">      result.put(field.wireName(), current);</span>
+<span class="fc" id="L66">      changes.add(new EventChange(event.getId(), previous, current));</span>
+<span class="fc" id="L67">    }</span>
+<span class="fc" id="L68">    return new ReplayResult(Collections.unmodifiableMap(new LinkedHashMap&lt;&gt;(result)), List.copyOf(changes));</span>
+  }
+
+  private EffectiveObservation fromOriginal(Observation&lt;?&gt; observation, Instant createdAt) {
+<span class="fc" id="L72">    return new EffectiveObservation(observation.state(), asJson(observation.value()), asJson(observation.rawValue()),</span>
+        null, null, null, createdAt);
+  }
+
+  private JsonNode asJson(Object value) {
+<span class="fc bfc" id="L77" title="All 2 branches covered.">    return value == null ? null : mapper.valueToTree(value);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

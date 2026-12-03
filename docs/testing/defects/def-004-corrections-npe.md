@@ -4,6 +4,7 @@
 - **Component:** `backend/.../notes/ObservationColumns.java`, `NoteCorrectionService`
 - **Environment:** Spring Boot integration tests (H2), reproducible against any database
 - **Discovered:** 2026-11-19, `NoteControllerTest.structuredCorrectionsAreTypedAppendOnlyAndIdempotent`
+- **Issue / fix:** [#1098](https://github.com/alaa157/caregiver-daily-notes/issues/1098) · [`8b3df8fa`](https://github.com/alaa157/caregiver-daily-notes/commit/8b3df8fa)
 
 ## Repro
 

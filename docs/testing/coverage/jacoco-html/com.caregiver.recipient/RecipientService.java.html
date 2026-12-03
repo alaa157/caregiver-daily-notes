@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RecipientService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.recipient</a> &gt; <span class="el_source">RecipientService.java</span></div><h1>RecipientService.java</h1><pre class="source lang-java linenums">package com.caregiver.recipient;
+
+import com.caregiver.audit.AuditService;
+import com.caregiver.auth.AuthContext;
+import com.caregiver.auth.Caregiver;
+import com.caregiver.auth.CaregiverRepository;
+import com.caregiver.auth.InvalidTokenException;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/** Enforces recipient ownership and lifecycle transitions at the service boundary. */
+@Service
+public class RecipientService {
+  private static final int MAX_IDEMPOTENCY_KEY_LENGTH = 100;
+
+  private final CareRecipientRepository recipients;
+  private final CaregiverRepository caregivers;
+  private final AuditService audit;
+  private final RecipientCreateRequestRepository createRequests;
+  private final TransactionTemplate writeTx;
+  private final TransactionTemplate readTx;
+
+  public RecipientService(CareRecipientRepository recipients, CaregiverRepository caregivers,
+      AuditService audit, RecipientCreateRequestRepository createRequests,
+<span class="fc" id="L35">      PlatformTransactionManager transactionManager) {</span>
+<span class="fc" id="L36">    this.recipients = recipients;</span>
+<span class="fc" id="L37">    this.caregivers = caregivers;</span>
+<span class="fc" id="L38">    this.audit = audit;</span>
+<span class="fc" id="L39">    this.createRequests = createRequests;</span>
+<span class="fc" id="L40">    this.writeTx = new TransactionTemplate(transactionManager);</span>
+<span class="fc" id="L41">    this.writeTx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);</span>
+<span class="fc" id="L42">    this.readTx = new TransactionTemplate(transactionManager);</span>
+<span class="fc" id="L43">    this.readTx.setReadOnly(true);</span>
+<span class="fc" id="L44">  }</span>
+
+  /**
+   * Creates a recipient, optionally idempotently. An {@code Idempotency-Key}
+   * header makes retries safe: the same key plus the same payload replays the
+   * original recipient with {@code 201} and writes no second audit event,
+   * while the same key with a different payload is rejected with
+   * {@link IdempotencyConflictException}. The request row is written in the
+   * same transaction as the recipient, and the database unique constraint on
+   * {@code (caregiver_id, idempotency_key)} serializes concurrent duplicates.
+   */
+  public RecipientResponse create(RecipientRequest request, String key) {
+<span class="fc" id="L56">    UUID owner = AuthContext.currentCaregiverId();</span>
+<span class="fc" id="L57">    String idempotencyKey = normalizeKey(key);</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">    String digest = idempotencyKey == null ? null : digest(request);</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">    if (idempotencyKey != null) {</span>
+<span class="fc" id="L60">      RecipientResponse replay = readTx.execute(status -&gt; createRequests</span>
+<span class="fc" id="L61">          .findByCaregiver_IdAndIdempotencyKey(owner, idempotencyKey)</span>
+<span class="fc" id="L62">          .map(existing -&gt; replayResponse(owner, existing, digest))</span>
+<span class="fc" id="L63">          .orElse(null));</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">      if (replay != null) {</span>
+<span class="fc" id="L65">        return replay;</span>
+      }
+    }
+    try {
+<span class="fc" id="L69">      return writeTx.execute(status -&gt; {</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        if (idempotencyKey != null) {</span>
+<span class="fc" id="L71">          var existing = createRequests.findByCaregiver_IdAndIdempotencyKey(owner, idempotencyKey);</span>
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">          if (existing.isPresent()) {</span>
+<span class="nc" id="L73">            return replayResponse(owner, existing.get(), digest);</span>
+          }
+        }
+<span class="fc" id="L76">        Caregiver caregiver = caregivers.findById(owner)</span>
+<span class="pc" id="L77">            .orElseThrow(() -&gt; new InvalidTokenException(&quot;Authentication required.&quot;));</span>
+<span class="fc" id="L78">        CareRecipient recipient = recipients.saveAndFlush(</span>
+<span class="fc" id="L79">            new CareRecipient(caregiver, request.name(), request.relationship()));</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (idempotencyKey != null) {</span>
+<span class="fc" id="L81">          createRequests.saveAndFlush(</span>
+              new RecipientCreateRequest(caregiver, recipient, idempotencyKey, digest));
+        }
+<span class="fc" id="L84">        audit.record(&quot;RECIPIENT_CREATED&quot;, &quot;CARE_RECIPIENT&quot;, recipient.getId().toString(), null);</span>
+<span class="fc" id="L85">        return RecipientResponse.from(recipient);</span>
+      });
+<span class="nc" id="L87">    } catch (DataIntegrityViolationException e) {</span>
+<span class="nc" id="L88">      return recoverCreate(owner, idempotencyKey, digest, e);</span>
+    }
+  }
+
+  /**
+   * Resolves a create that lost the unique-constraint race. Runs in a fresh
+   * read transaction so it always observes the winner's committed row.
+   */
+  private RecipientResponse recoverCreate(UUID owner, String idempotencyKey, String digest,
+      DataIntegrityViolationException failure) {
+<span class="nc" id="L98">    return readTx.execute(status -&gt; {</span>
+<span class="nc bnc" id="L99" title="All 2 branches missed.">      if (idempotencyKey != null) {</span>
+<span class="nc" id="L100">        var existing = createRequests.findByCaregiver_IdAndIdempotencyKey(owner, idempotencyKey);</span>
+<span class="nc bnc" id="L101" title="All 2 branches missed.">        if (existing.isPresent()) {</span>
+<span class="nc" id="L102">          return replayResponse(owner, existing.get(), digest);</span>
+        }
+      }
+<span class="nc" id="L105">      throw failure;</span>
+    });
+  }
+
+  private RecipientResponse replayResponse(UUID owner, RecipientCreateRequest existing, String digest) {
+<span class="fc bfc" id="L110" title="All 2 branches covered.">    if (!Objects.equals(existing.getRequestDigest(), digest)) {</span>
+<span class="fc" id="L111">      throw new IdempotencyConflictException();</span>
+    }
+<span class="fc" id="L113">    CareRecipient recipient = recipients</span>
+<span class="fc" id="L114">        .findByIdAndCaregiver_Id(existing.getRecipient().getId(), owner)</span>
+<span class="fc" id="L115">        .orElseThrow(RecipientNotFoundException::new);</span>
+<span class="fc" id="L116">    return RecipientResponse.from(recipient);</span>
+  }
+
+  private String digest(RecipientRequest request) {
+    try {
+<span class="fc" id="L121">      String canonical = request.name() + &quot;\n&quot;</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">          + (request.relationship() == null ? &quot;&quot; : request.relationship());</span>
+<span class="fc" id="L123">      return HexFormat.of().formatHex(MessageDigest.getInstance(&quot;SHA-256&quot;)</span>
+<span class="fc" id="L124">          .digest(canonical.getBytes(StandardCharsets.UTF_8)));</span>
+<span class="nc" id="L125">    } catch (Exception e) {</span>
+<span class="nc" id="L126">      throw new IllegalStateException(&quot;SHA-256 is unavailable.&quot;, e);</span>
+    }
+  }
+
+  private String normalizeKey(String key) {
+<span class="fc bfc" id="L131" title="All 4 branches covered.">    if (key == null || key.isBlank()) {</span>
+<span class="fc" id="L132">      return null;</span>
+    }
+<span class="fc bfc" id="L134" title="All 2 branches covered.">    if (key.length() &gt; MAX_IDEMPOTENCY_KEY_LENGTH) {</span>
+<span class="fc" id="L135">      throw new IllegalArgumentException(&quot;Idempotency-Key must be 1-100 characters.&quot;);</span>
+    }
+<span class="fc" id="L137">    return key;</span>
+  }
+
+  @Transactional(readOnly = true)
+  public List&lt;RecipientResponse&gt; listMine(RecipientLifecycleStatus status) {
+<span class="fc" id="L142">    UUID caregiverId = AuthContext.currentCaregiverId();</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">    var owned = status == null</span>
+<span class="fc" id="L144">        ? recipients.findAllByCaregiver_IdOrderByCreatedAtDesc(caregiverId)</span>
+<span class="fc" id="L145">        : recipients.findAllByCaregiver_IdAndLifecycleStatusOrderByCreatedAtDesc(caregiverId, status);</span>
+<span class="fc" id="L146">    return owned.stream().map(RecipientResponse::from).toList();</span>
+  }
+
+  @Transactional(readOnly = true)
+  public RecipientResponse getMine(UUID id) {
+<span class="fc" id="L151">    return RecipientResponse.from(findOwned(id));</span>
+  }
+
+  @Transactional
+  public RecipientResponse update(UUID id, RecipientRequest request) {
+<span class="fc" id="L156">    CareRecipient recipient = findOwnedForUpdate(id);</span>
+<span class="fc" id="L157">    recipient.update(request.name(), request.relationship());</span>
+<span class="fc" id="L158">    recipient = recipients.saveAndFlush(recipient);</span>
+<span class="fc" id="L159">    audit.record(&quot;RECIPIENT_UPDATED&quot;, &quot;CARE_RECIPIENT&quot;, recipient.getId().toString(), null);</span>
+<span class="fc" id="L160">    return RecipientResponse.from(recipient);</span>
+  }
+
+  /**
+   * Replaces all five optional care-detail fields on an ACTIVE recipient.
+   * {@code null} or blank values clear the corresponding field. The audit
+   * event records only identifiers, never the care-detail values.
+   */
+  @Transactional
+  public RecipientResponse updateCareDetails(UUID id, RecipientCareDetailsRequest request) {
+<span class="fc" id="L170">    CareRecipient recipient = findOwnedForUpdate(id);</span>
+<span class="fc" id="L171">    request.validate();</span>
+<span class="fc" id="L172">    recipient.updateCareDetails(request.dateOfBirth(), request.allergies(), request.conditions(),</span>
+<span class="fc" id="L173">        request.emergencyContactName(), request.emergencyContactPhone());</span>
+<span class="fc" id="L174">    recipient = recipients.saveAndFlush(recipient);</span>
+<span class="fc" id="L175">    audit.record(&quot;RECIPIENT_CARE_DETAILS_UPDATED&quot;, &quot;CARE_RECIPIENT&quot;, recipient.getId().toString(), null);</span>
+<span class="fc" id="L176">    return RecipientResponse.from(recipient);</span>
+  }
+
+  @Transactional
+  public RecipientResponse archive(UUID id) {
+<span class="fc" id="L181">    CareRecipient recipient = findOwnedForUpdate(id);</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">    if (recipient.getLifecycleStatus() == RecipientLifecycleStatus.LEGACY_INACTIVE_REVIEW) {</span>
+<span class="fc" id="L183">      throw new InactiveRecipientException(&quot;This legacy inactive recipient requires review; it was not assumed to be archived.&quot;);</span>
+    }
+<span class="fc bfc" id="L185" title="All 2 branches covered.">    if (recipient.getLifecycleStatus() == RecipientLifecycleStatus.ACTIVE) {</span>
+<span class="fc" id="L186">      UUID actor = AuthContext.currentCaregiverId();</span>
+<span class="fc" id="L187">      recipient.archive(actor);</span>
+<span class="fc" id="L188">      recipient = recipients.saveAndFlush(recipient);</span>
+<span class="fc" id="L189">      audit.record(&quot;RECIPIENT_ARCHIVED&quot;, &quot;CARE_RECIPIENT&quot;, recipient.getId().toString(), &quot;lifecycleStatus=ARCHIVED&quot;);</span>
+    }
+<span class="fc" id="L191">    return RecipientResponse.from(recipient);</span>
+  }
+
+  @Transactional
+  public RecipientResponse restore(UUID id) {
+<span class="fc" id="L196">    CareRecipient recipient = findOwnedForUpdate(id);</span>
+<span class="fc bfc" id="L197" title="All 2 branches covered.">    if (recipient.getLifecycleStatus() == RecipientLifecycleStatus.LEGACY_INACTIVE_REVIEW) {</span>
+<span class="fc" id="L198">      throw new InactiveRecipientException(&quot;This legacy inactive recipient requires review; it cannot be restored automatically.&quot;);</span>
+    }
+<span class="fc bfc" id="L200" title="All 2 branches covered.">    if (recipient.getLifecycleStatus() == RecipientLifecycleStatus.ARCHIVED) {</span>
+<span class="fc" id="L201">      UUID actor = AuthContext.currentCaregiverId();</span>
+<span class="fc" id="L202">      recipient.restore(actor);</span>
+<span class="fc" id="L203">      recipient = recipients.saveAndFlush(recipient);</span>
+<span class="fc" id="L204">      audit.record(&quot;RECIPIENT_RESTORED&quot;, &quot;CARE_RECIPIENT&quot;, recipient.getId().toString(), &quot;lifecycleStatus=ACTIVE&quot;);</span>
+    }
+<span class="fc" id="L206">    return RecipientResponse.from(recipient);</span>
+  }
+
+  @Transactional
+  public RecipientResponse resolveReview(UUID id, String resolution) {
+<span class="fc" id="L211">    CareRecipient recipient = findOwnedForUpdate(id);</span>
+<span class="fc" id="L212">    UUID actor = AuthContext.currentCaregiverId();</span>
+<span class="fc bfc" id="L213" title="All 2 branches covered.">    if (&quot;ARCHIVED&quot;.equals(resolution)) {</span>
+<span class="fc" id="L214">      recipient.resolveReviewAsArchived(actor);</span>
+<span class="fc bfc" id="L215" title="All 2 branches covered.">    } else if (&quot;ACTIVE&quot;.equals(resolution)) {</span>
+<span class="fc" id="L216">      recipient.resolveReviewAsActive(actor);</span>
+    } else {
+<span class="fc" id="L218">      throw new IllegalArgumentException(&quot;resolution must be ARCHIVED or ACTIVE.&quot;);</span>
+    }
+<span class="fc" id="L220">    recipient = recipients.saveAndFlush(recipient);</span>
+<span class="fc" id="L221">    audit.record(&quot;RECIPIENT_REVIEW_RESOLVED&quot;, &quot;CARE_RECIPIENT&quot;, recipient.getId().toString(),</span>
+        &quot;resolution=&quot; + resolution);
+<span class="fc" id="L223">    return RecipientResponse.from(recipient);</span>
+  }
+
+  /** Backward-compatible alias for older clients; now means reversible archive. */
+  @Transactional
+  public RecipientResponse deactivate(UUID id) {
+<span class="fc" id="L229">    return archive(id);</span>
+  }
+
+  private CareRecipient findOwned(UUID id) {
+<span class="fc" id="L233">    return recipients.findByIdAndCaregiver_Id(id, AuthContext.currentCaregiverId())</span>
+<span class="fc" id="L234">        .orElseThrow(RecipientNotFoundException::new);</span>
+  }
+
+  private CareRecipient findOwnedForUpdate(UUID id) {
+<span class="fc" id="L238">    return recipients.findOwnedForUpdate(id, AuthContext.currentCaregiverId())</span>
+<span class="fc" id="L239">        .orElseThrow(RecipientNotFoundException::new);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

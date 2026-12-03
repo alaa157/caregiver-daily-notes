@@ -59,13 +59,13 @@ The Java 21 suite runs 27 JUnit 5 scenarios with Selenium WebDriver in English a
 
 ## 4. Coverage (JaCoCo 0.8.12)
 
-Measured 2026-11-19 with the suite fully green (700/700, run 7):
+Re-measured 2026-12-03 on `main` (commit `506c494`) with the suite fully green (700/700, 0 failures, 0 errors, 0 skipped). The 2026-11-19 baseline was 93.3% lines (run 7). Full report: [`coverage/README.md`](coverage/README.md), [`coverage/rafeek-jacoco-report.pdf`](coverage/rafeek-jacoco-report.pdf):
 
 | Counter | Covered | Total | % |
 |---|---|---|---|
-| Lines | 3,423 | 3,670 | **93.3%** |
-| Instructions | 17,806 | 19,228 | 92.6% |
-| Branches | 1,560 | 2,034 | 76.7% |
+| Lines | 3,419 | 3,670 | **93.2%** |
+| Instructions | 17,782 | 19,228 | 92.5% |
+| Branches | 1,556 | 2,034 | 76.5% |
 | Methods | 830 | 885 | 93.8% |
 | Classes | 212 | 213 | 99.5% |
 

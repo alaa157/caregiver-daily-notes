@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TrendCalculator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.ai</a> &gt; <span class="el_source">TrendCalculator.java</span></div><h1>TrendCalculator.java</h1><pre class="source lang-java linenums">package com.caregiver.ai;
+
+import com.caregiver.common.NoteSignals;
+import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Predicate;
+
+/** Backend-owned trend computation over structured note signals; no LLM calls. */
+<span class="fc" id="L11">public class TrendCalculator {</span>
+  public TrendResult computeSingle(
+      String metric, int previousCount, int currentCount, int previousSampleSize, int currentSampleSize) {
+<span class="fc" id="L14">    return new TrendResult(</span>
+        metric, previousCount, currentCount, currentCount - previousCount, previousSampleSize, currentSampleSize);
+  }
+
+  public List&lt;TrendResult&gt; computeTrends(List&lt;NoteSignals&gt; currentPeriod, List&lt;NoteSignals&gt; previousPeriod) {
+<span class="fc" id="L19">    return List.of(</span>
+<span class="fc" id="L20">        compare(&quot;FALL_COUNT&quot;, countFalls(previousPeriod), countFalls(currentPeriod)),</span>
+<span class="fc" id="L21">        compare(&quot;HIGH_PAIN_COUNT&quot;, countHighPain(previousPeriod), countHighPain(currentPeriod)),</span>
+<span class="fc" id="L22">        compare(&quot;MISSED_MED_COUNT&quot;, countMissedMedication(previousPeriod), countMissedMedication(currentPeriod)),</span>
+<span class="fc" id="L23">        compare(&quot;POOR_APPETITE_COUNT&quot;, countPoorAppetite(previousPeriod), countPoorAppetite(currentPeriod)));</span>
+  }
+
+  private TrendResult compare(String metric, MetricCounts previous, MetricCounts current) {
+<span class="fc" id="L27">    return computeSingle(metric, previous.events(), current.events(), previous.sampleSize(), current.sampleSize());</span>
+  }
+
+  private MetricCounts countFalls(List&lt;NoteSignals&gt; notes) {
+<span class="fc" id="L31">    return count(</span>
+        notes,
+<span class="fc bfc" id="L33" title="All 2 branches covered.">        note -&gt; note.fallReported() != null,</span>
+<span class="fc" id="L34">        note -&gt; Boolean.TRUE.equals(note.fallReported()));</span>
+  }
+
+  private MetricCounts countHighPain(List&lt;NoteSignals&gt; notes) {
+<span class="fc" id="L38">    return count(</span>
+        notes,
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        note -&gt; note.painScore() != null,</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        note -&gt; note.painScore() &gt;= SafetySignalEvaluator.HIGH_PAIN_THRESHOLD);</span>
+  }
+
+  private MetricCounts countMissedMedication(List&lt;NoteSignals&gt; notes) {
+<span class="fc" id="L45">    return countDistinctDates(</span>
+        notes,
+<span class="fc bfc" id="L47" title="All 4 branches covered.">        note -&gt; note.missedMedication() != null &amp;&amp; !note.medicationUnverified(),</span>
+<span class="fc" id="L48">        note -&gt; Boolean.TRUE.equals(note.missedMedication()));</span>
+  }
+
+  private MetricCounts countPoorAppetite(List&lt;NoteSignals&gt; notes) {
+<span class="fc" id="L52">    return countDistinctDates(</span>
+        notes,
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        note -&gt; note.poorAppetite() != null,</span>
+<span class="fc" id="L55">        note -&gt; Boolean.TRUE.equals(note.poorAppetite()));</span>
+  }
+
+  private MetricCounts count(
+      List&lt;NoteSignals&gt; notes, Predicate&lt;NoteSignals&gt; recorded, Predicate&lt;NoteSignals&gt; event) {
+<span class="fc bfc" id="L60" title="All 2 branches covered.">    if (notes == null) return new MetricCounts(0, 0);</span>
+<span class="fc" id="L61">    int events = 0;</span>
+<span class="fc" id="L62">    int sampleSize = 0;</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">    for (NoteSignals note : notes) {</span>
+<span class="fc bfc" id="L64" title="All 4 branches covered.">      if (note != null &amp;&amp; recorded.test(note)) {</span>
+<span class="fc" id="L65">        sampleSize++;</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (event.test(note)) events++;</span>
+      }
+<span class="fc" id="L68">    }</span>
+<span class="fc" id="L69">    return new MetricCounts(events, sampleSize);</span>
+  }
+
+  private MetricCounts countDistinctDates(
+      List&lt;NoteSignals&gt; notes, Predicate&lt;NoteSignals&gt; recorded, Predicate&lt;NoteSignals&gt; event) {
+<span class="fc bfc" id="L74" title="All 2 branches covered.">    if (notes == null) return new MetricCounts(0, 0);</span>
+<span class="fc" id="L75">    Set&lt;LocalDate&gt; sampledDates = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L76">    Set&lt;LocalDate&gt; eventDates = new HashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">    for (NoteSignals note : notes) {</span>
+<span class="fc bfc" id="L78" title="All 4 branches covered.">      if (note != null &amp;&amp; recorded.test(note)) {</span>
+<span class="fc" id="L79">        sampledDates.add(note.date());</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (event.test(note)) eventDates.add(note.date());</span>
+      }
+<span class="fc" id="L82">    }</span>
+<span class="fc" id="L83">    return new MetricCounts(eventDates.size(), sampledDates.size());</span>
+  }
+
+<span class="fc" id="L86">  private record MetricCounts(int events, int sampleSize) {}</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

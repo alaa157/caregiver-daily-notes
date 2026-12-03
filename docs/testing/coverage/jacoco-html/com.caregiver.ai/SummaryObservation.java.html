@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SummaryObservation.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.ai</a> &gt; <span class="el_source">SummaryObservation.java</span></div><h1>SummaryObservation.java</h1><pre class="source lang-java linenums">package com.caregiver.ai;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import java.util.List;
+
+/**
+ * One grounded claim: human-readable text backed by verbatim quotes from the
+ * cited note(s). Quotes are validated by {@link EvidenceValidator}, never
+ * trusted on arrival.
+ *
+ * &lt;p&gt;A single-fact claim uses {@code noteId}/{@code quote}. A cross-note
+ * pattern claim uses {@code noteIds}/{@code quotes} and must cite at least two
+ * distinct notes. The list fields are optional so existing single-citation
+ * output stays valid.&lt;/p&gt;
+ */
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public record SummaryObservation(
+    String text,
+    String noteId,
+    String quote,
+    List&lt;String&gt; noteIds,
+    List&lt;String&gt; quotes) {
+
+  public SummaryObservation(String text, String noteId, String quote) {
+<span class="fc" id="L25">    this(text, noteId, quote, null, null);</span>
+<span class="fc" id="L26">  }</span>
+
+<span class="fc" id="L28">  public SummaryObservation {</span>
+<span class="pc bpc" id="L29" title="2 of 4 branches missed.">    if (text == null || noteId == null) {</span>
+<span class="nc" id="L30">      throw new IllegalArgumentException(&quot;text and noteId must be non-null&quot;);</span>
+    }
+<span class="pc bpc" id="L32" title="1 of 2 branches missed.">    if (quote == null) {</span>
+<span class="nc" id="L33">      quote = &quot;&quot;;</span>
+    }
+<span class="fc" id="L35">  }</span>
+
+  public boolean hasPatternCitations() {
+<span class="pc bpc" id="L38" title="1 of 4 branches missed.">    return noteIds != null || quotes != null;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

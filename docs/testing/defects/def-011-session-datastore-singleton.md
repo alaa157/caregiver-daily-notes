@@ -4,6 +4,7 @@
 - **Component:** `android/.../data/accounts/SessionStore.kt`
 - **Environment:** API-34 emulator, first full `connectedDebugAndroidTest` run (CI run 44569896289)
 - **Discovered:** 2026-11-19
+- **Issue / fix:** [#1105](https://github.com/alaa157/caregiver-daily-notes/issues/1105) · [`28ade2d4`](https://github.com/alaa157/caregiver-daily-notes/commit/28ade2d4)
 
 ## Symptom
 

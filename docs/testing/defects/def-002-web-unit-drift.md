@@ -4,6 +4,7 @@
 - **Component:** `web/src` test suites
 - **Environment:** Vitest 2.1 + Testing Library, jsdom, Node 18+
 - **Discovered:** 2026-11-19, full `vitest run` during the test-estate audit
+- **Issue / fix:** [#1096](https://github.com/alaa157/caregiver-daily-notes/issues/1096) · [`1445bbe6`](https://github.com/alaa157/caregiver-daily-notes/commit/1445bbe6)
 
 ## Expected vs actual
 

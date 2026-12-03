@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>NoteObservations.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.common</a> &gt; <span class="el_source">NoteObservations.java</span></div><h1>NoteObservations.java</h1><pre class="source lang-java linenums">package com.caregiver.common;
+
+import java.util.Objects;
+
+public record NoteObservations(
+    Observation&lt;String&gt; mood,
+    Observation&lt;String&gt; appetite,
+    Observation&lt;String&gt; sleep,
+    Observation&lt;String&gt; mobility,
+    Observation&lt;String&gt; medicationStatus,
+    Observation&lt;Integer&gt; painScore,
+    Observation&lt;Boolean&gt; fallReported,
+    Observation&lt;String&gt; freeText,
+    VerificationState medicationVerification) {
+
+<span class="fc" id="L16">  public NoteObservations {</span>
+<span class="fc" id="L17">    Objects.requireNonNull(mood, &quot;mood&quot;);</span>
+<span class="fc" id="L18">    Objects.requireNonNull(appetite, &quot;appetite&quot;);</span>
+<span class="fc" id="L19">    Objects.requireNonNull(sleep, &quot;sleep&quot;);</span>
+<span class="fc" id="L20">    Objects.requireNonNull(mobility, &quot;mobility&quot;);</span>
+<span class="fc" id="L21">    Objects.requireNonNull(medicationStatus, &quot;medicationStatus&quot;);</span>
+<span class="fc" id="L22">    Objects.requireNonNull(painScore, &quot;painScore&quot;);</span>
+<span class="fc" id="L23">    Objects.requireNonNull(fallReported, &quot;fallReported&quot;);</span>
+<span class="fc" id="L24">    Objects.requireNonNull(freeText, &quot;freeText&quot;);</span>
+<span class="fc" id="L25">    Objects.requireNonNull(medicationVerification, &quot;medicationVerification&quot;);</span>
+<span class="fc" id="L26">  }</span>
+
+  public static NoteObservations notRecorded() {
+<span class="fc" id="L29">    return new NoteObservations(</span>
+<span class="fc" id="L30">        Observation.state(ObservationState.NOT_RECORDED),</span>
+<span class="fc" id="L31">        Observation.state(ObservationState.NOT_RECORDED),</span>
+<span class="fc" id="L32">        Observation.state(ObservationState.NOT_RECORDED),</span>
+<span class="fc" id="L33">        Observation.state(ObservationState.NOT_RECORDED),</span>
+<span class="fc" id="L34">        Observation.state(ObservationState.NOT_RECORDED),</span>
+<span class="fc" id="L35">        Observation.state(ObservationState.NOT_RECORDED),</span>
+<span class="fc" id="L36">        Observation.state(ObservationState.NOT_RECORDED),</span>
+<span class="fc" id="L37">        Observation.state(ObservationState.NOT_RECORDED),</span>
+        VerificationState.NOT_ASSERTED);
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

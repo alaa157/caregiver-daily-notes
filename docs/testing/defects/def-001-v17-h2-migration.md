@@ -4,6 +4,7 @@
 - **Component:** `backend/src/main/resources/db/migration/V17__add_medication_intake_event_void.sql`
 - **Environment:** OpenJDK 21.0.12, H2 2.2.224 (`MODE=PostgreSQL`), Maven Surefire
 - **Discovered:** 2026-11-19, full backend suite run during the test-estate audit
+- **Issue / fix:** [#1095](https://github.com/alaa157/caregiver-daily-notes/issues/1095) · [`610e21ab`](https://github.com/alaa157/caregiver-daily-notes/commit/610e21ab)
 
 ## Repro
 

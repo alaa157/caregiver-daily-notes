@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JwtAuthenticationFilter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.auth</a> &gt; <span class="el_source">JwtAuthenticationFilter.java</span></div><h1>JwtAuthenticationFilter.java</h1><pre class="source lang-java linenums">package com.caregiver.auth;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.MediaType;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import java.io.IOException;
+import java.util.List;
+
+/** Stateless JWT filter: installs the verified {@link CaregiverPrincipal}. */
+@Component
+public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+  private static final String SCHEME = &quot;Bearer &quot;;
+
+  private final JwtService jwtService;
+  private final ObjectMapper objectMapper;
+
+<span class="fc" id="L27">  public JwtAuthenticationFilter(JwtService jwtService, ObjectMapper objectMapper) {</span>
+<span class="fc" id="L28">    this.jwtService = jwtService;</span>
+<span class="fc" id="L29">    this.objectMapper = objectMapper;</span>
+<span class="fc" id="L30">  }</span>
+
+  @Override
+  protected void doFilterInternal(
+      HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+      throws ServletException, IOException {
+<span class="fc" id="L36">    var authorizationHeaders = request.getHeaders(&quot;Authorization&quot;);</span>
+<span class="pc bpc" id="L37" title="1 of 4 branches missed.">    if (authorizationHeaders == null || !authorizationHeaders.hasMoreElements()) {</span>
+<span class="fc" id="L38">      chain.doFilter(request, response);</span>
+<span class="fc" id="L39">      return;</span>
+    }
+
+<span class="fc" id="L42">    String header = authorizationHeaders.nextElement();</span>
+    // Reject duplicate Authorization headers: intermediaries can disagree about
+    // which value wins, so accepting only the first can create auth ambiguity.
+<span class="pc bpc" id="L45" title="1 of 6 branches missed.">    if (authorizationHeaders.hasMoreElements() || header == null || header.isBlank()) {</span>
+<span class="fc" id="L46">      deny(response);</span>
+<span class="fc" id="L47">      return;</span>
+    }
+<span class="pc bpc" id="L49" title="1 of 2 branches missed.">    if (header.length() &lt;= SCHEME.length()</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        || !header.regionMatches(true, 0, SCHEME, 0, SCHEME.length())) {</span>
+<span class="fc" id="L51">      deny(response);</span>
+<span class="fc" id="L52">      return;</span>
+    }
+<span class="fc" id="L54">    String token = header.substring(SCHEME.length()).trim();</span>
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">    if (token.isEmpty()) {</span>
+<span class="nc" id="L56">      deny(response);</span>
+<span class="nc" id="L57">      return;</span>
+    }
+    try {
+<span class="fc" id="L60">      JwtPrincipal principal = jwtService.parse(token);</span>
+<span class="fc" id="L61">      var authentication = new UsernamePasswordAuthenticationToken(</span>
+<span class="fc" id="L62">          new CaregiverPrincipal(principal.caregiverId()), null,</span>
+<span class="fc" id="L63">          List.of(new SimpleGrantedAuthority(&quot;ROLE_CAREGIVER&quot;)));</span>
+<span class="fc" id="L64">      SecurityContextHolder.getContext().setAuthentication(authentication);</span>
+<span class="fc" id="L65">      chain.doFilter(request, response);</span>
+<span class="fc" id="L66">    } catch (InvalidTokenException e) {</span>
+<span class="fc" id="L67">      deny(response);</span>
+<span class="fc" id="L68">    }</span>
+<span class="fc" id="L69">  }</span>
+
+  private void deny(HttpServletResponse response) throws IOException {
+<span class="fc" id="L72">    var error = AuthErrorResponseFactory.unauthorized();</span>
+<span class="fc" id="L73">    response.setStatus(error.status().value());</span>
+<span class="fc" id="L74">    response.setContentType(MediaType.APPLICATION_JSON_VALUE);</span>
+<span class="fc" id="L75">    objectMapper.writeValue(response.getWriter(), error.body());</span>
+<span class="fc" id="L76">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

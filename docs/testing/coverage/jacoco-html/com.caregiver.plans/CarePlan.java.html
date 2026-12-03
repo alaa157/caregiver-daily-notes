@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CarePlan.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.plans</a> &gt; <span class="el_source">CarePlan.java</span></div><h1>CarePlan.java</h1><pre class="source lang-java linenums">package com.caregiver.plans;
+
+import com.caregiver.recipient.CareRecipient;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.ForeignKey;
+import jakarta.persistence.Index;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UuidGenerator;
+import jakarta.persistence.Id;
+import java.time.Instant;
+import java.util.UUID;
+
+/** One immutable plan version. Lifecycle status may change; content never does. */
+@Entity
+@Table(name = &quot;care_plan_versions&quot;,
+    uniqueConstraints = {
+      @UniqueConstraint(name = &quot;uk_plan_recipient_version&quot;,
+          columnNames = {&quot;recipient_id&quot;, &quot;version_number&quot;}),
+      @UniqueConstraint(name = &quot;uk_one_active_accepted_plan_per_recipient&quot;,
+          columnNames = {&quot;recipient_id&quot;, &quot;active_accepted_key&quot;})
+    },
+    indexes = {
+      @Index(name = &quot;idx_plan_recipient_version&quot;, columnList = &quot;recipient_id, version_number&quot;),
+      @Index(name = &quot;idx_plan_recipient_status&quot;, columnList = &quot;recipient_id, status&quot;)
+    })
+public class CarePlan {
+  @Id
+  @UuidGenerator
+  @Column(nullable = false, updatable = false)
+  private UUID id;
+
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = &quot;recipient_id&quot;, nullable = false, updatable = false,
+      foreignKey = @ForeignKey(name = &quot;fk_plan_recipient&quot;))
+  private CareRecipient recipient;
+
+  @Column(name = &quot;version_number&quot;, nullable = false, updatable = false)
+  private int versionNumber;
+
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false, length = 32)
+  private PlanStatus status;
+
+<span class="fc" id="L52">  @Enumerated(EnumType.STRING)</span>
+  @Column(name = &quot;source_type&quot;, nullable = false, length = 32, updatable = false)
+  private PlanSource sourceType = PlanSource.UNSPECIFIED;
+
+  @Column(name = &quot;content&quot;, nullable = false, updatable = false, columnDefinition = &quot;text&quot;)
+  private String content;
+
+  @Column(name = &quot;active_accepted_key&quot;)
+  private Boolean activeAcceptedKey;
+
+  @Column(name = &quot;source_summary_id&quot;, length = 160, updatable = false)
+  private String sourceSummaryId;
+
+  @Column(name = &quot;source_plan_id&quot;, updatable = false)
+  private UUID sourcePlanId;
+
+  @Column(name = &quot;evidence_note_ids&quot;, length = 4000, updatable = false)
+  private String evidenceNoteIds;
+
+  @CreationTimestamp
+  @Column(name = &quot;created_at&quot;, nullable = false, updatable = false)
+  private Instant createdAt;
+
+<span class="fc" id="L75">  protected CarePlan() {}</span>
+
+  public CarePlan(CareRecipient recipient, int versionNumber, PlanStatus status, String content,
+<span class="fc" id="L78">      String sourceSummaryId, UUID sourcePlanId, String evidenceNoteIds) {</span>
+<span class="fc" id="L79">    this.recipient = recipient;</span>
+<span class="fc" id="L80">    this.versionNumber = versionNumber;</span>
+<span class="fc" id="L81">    this.status = status;</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">    this.activeAcceptedKey = status.isActiveAccepted() ? Boolean.TRUE : null;</span>
+<span class="fc" id="L83">    this.content = content;</span>
+<span class="fc" id="L84">    this.sourceSummaryId = sourceSummaryId;</span>
+<span class="fc" id="L85">    this.sourcePlanId = sourcePlanId;</span>
+<span class="fc" id="L86">    this.evidenceNoteIds = evidenceNoteIds;</span>
+<span class="fc" id="L87">  }</span>
+
+  public CarePlan(CareRecipient recipient, int versionNumber, PlanStatus status, String content,
+      String sourceSummaryId, UUID sourcePlanId, String evidenceNoteIds, PlanSource sourceType) {
+<span class="fc" id="L91">    this(recipient, versionNumber, status, content, sourceSummaryId, sourcePlanId, evidenceNoteIds);</span>
+<span class="fc" id="L92">    this.sourceType = sourceType;</span>
+<span class="fc" id="L93">  }</span>
+
+<span class="fc" id="L95">  public PlanSource getSourceType() { return sourceType; }</span>
+<span class="fc" id="L96">  public UUID getId() { return id; }</span>
+<span class="fc" id="L97">  public CareRecipient getRecipient() { return recipient; }</span>
+<span class="fc" id="L98">  public int getVersionNumber() { return versionNumber; }</span>
+<span class="fc" id="L99">  public PlanStatus getStatus() { return status; }</span>
+<span class="fc" id="L100">  public String getContent() { return content; }</span>
+<span class="fc" id="L101">  public String getSourceSummaryId() { return sourceSummaryId; }</span>
+<span class="fc" id="L102">  public UUID getSourcePlanId() { return sourcePlanId; }</span>
+<span class="fc" id="L103">  public String getEvidenceNoteIds() { return evidenceNoteIds; }</span>
+<span class="fc" id="L104">  public Instant getCreatedAt() { return createdAt; }</span>
+
+  public void changeStatus(PlanStatus next) {
+<span class="fc bfc" id="L107" title="All 2 branches covered.">    if (status == next) {</span>
+<span class="fc" id="L108">      throw new IllegalPlanTransitionException(&quot;Plan is already in state &quot; + status + &quot;.&quot;);</span>
+    }
+<span class="fc bfc" id="L110" title="All 3 branches covered.">    boolean allowed = switch (status) {</span>
+<span class="pc bpc" id="L111" title="2 of 8 branches missed.">      case SUGGESTED -&gt; next == PlanStatus.ACCEPTED || next == PlanStatus.EDITED_AND_ACCEPTED</span>
+          || next == PlanStatus.DISMISSED || next == PlanStatus.ARCHIVED;
+<span class="fc bfc" id="L113" title="All 2 branches covered.">      case ACCEPTED, EDITED_AND_ACCEPTED -&gt; next == PlanStatus.ARCHIVED;</span>
+<span class="fc" id="L114">      case DISMISSED, ARCHIVED -&gt; false;</span>
+    };
+<span class="fc bfc" id="L116" title="All 2 branches covered.">    if (!allowed) {</span>
+<span class="fc" id="L117">      throw new IllegalPlanTransitionException(&quot;Transition from &quot; + status + &quot; to &quot; + next + &quot; is not allowed.&quot;);</span>
+    }
+<span class="fc" id="L119">    status = next;</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">    activeAcceptedKey = next.isActiveAccepted() ? Boolean.TRUE : null;</span>
+<span class="fc" id="L121">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

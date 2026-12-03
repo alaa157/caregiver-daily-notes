@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SafetyAcknowledgement.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.ai</a> &gt; <span class="el_source">SafetyAcknowledgement.java</span></div><h1>SafetyAcknowledgement.java</h1><pre class="source lang-java linenums">package com.caregiver.ai;
+
+import com.caregiver.auth.Caregiver;
+import com.caregiver.recipient.CareRecipient;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.ForeignKey;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Objects;
+import java.util.UUID;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Immutable;
+import org.hibernate.annotations.UuidGenerator;
+
+/** Immutable record that a caregiver reviewed a safety signal. */
+@Entity
+@Immutable
+@Table(name = &quot;safety_acknowledgements&quot;, uniqueConstraints = @UniqueConstraint(
+    name = &quot;uk_safety_acknowledgements_period&quot;,
+    columnNames = {&quot;caregiver_id&quot;, &quot;recipient_id&quot;, &quot;rule_id&quot;, &quot;period_end_inclusive&quot;, &quot;period_days&quot;}))
+public class SafetyAcknowledgement {
+  @Id
+  @UuidGenerator
+  @Column(nullable = false, updatable = false)
+  private UUID id;
+
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = &quot;caregiver_id&quot;, nullable = false, updatable = false,
+      foreignKey = @ForeignKey(name = &quot;fk_safety_acknowledgements_caregiver&quot;))
+  private Caregiver caregiver;
+
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = &quot;recipient_id&quot;, nullable = false, updatable = false,
+      foreignKey = @ForeignKey(name = &quot;fk_safety_acknowledgements_recipient&quot;))
+  private CareRecipient recipient;
+
+  @Enumerated(EnumType.STRING)
+  @Column(name = &quot;rule_id&quot;, length = 80, nullable = false, updatable = false)
+  private SafetyRuleId ruleId;
+
+  @Column(name = &quot;period_end_inclusive&quot;, nullable = false, updatable = false)
+  private LocalDate periodEndInclusive;
+
+  @Column(name = &quot;period_days&quot;, nullable = false, updatable = false)
+  private int periodDays;
+
+  @CreationTimestamp
+  @Column(name = &quot;acknowledged_at&quot;, nullable = false, updatable = false)
+  private Instant acknowledgedAt;
+
+<span class="fc" id="L60">  protected SafetyAcknowledgement() {</span>
+<span class="fc" id="L61">  }</span>
+
+  public SafetyAcknowledgement(Caregiver caregiver, CareRecipient recipient, SafetyRuleId ruleId,
+<span class="fc" id="L64">      LocalDate periodEndInclusive, int periodDays) {</span>
+<span class="fc" id="L65">    this.caregiver = Objects.requireNonNull(caregiver, &quot;caregiver&quot;);</span>
+<span class="fc" id="L66">    this.recipient = Objects.requireNonNull(recipient, &quot;recipient&quot;);</span>
+<span class="fc" id="L67">    Caregiver recipientCaregiver = Objects.requireNonNull(recipient.getCaregiver(), &quot;recipient.caregiver&quot;);</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">    if (caregiver != recipientCaregiver</span>
+<span class="pc bpc" id="L69" title="2 of 4 branches missed.">        &amp;&amp; (caregiver.getId() == null || !caregiver.getId().equals(recipientCaregiver.getId()))) {</span>
+<span class="fc" id="L70">      throw new IllegalArgumentException(&quot;caregiver must own recipient&quot;);</span>
+    }
+<span class="fc" id="L72">    this.ruleId = Objects.requireNonNull(ruleId, &quot;ruleId&quot;);</span>
+<span class="fc" id="L73">    this.periodEndInclusive = Objects.requireNonNull(periodEndInclusive, &quot;periodEndInclusive&quot;);</span>
+<span class="pc bpc" id="L74" title="1 of 2 branches missed.">    if (periodDays &lt;= 0) {</span>
+<span class="nc" id="L75">      throw new IllegalArgumentException(&quot;periodDays must be positive&quot;);</span>
+    }
+<span class="fc" id="L77">    this.periodDays = periodDays;</span>
+<span class="fc" id="L78">  }</span>
+
+<span class="fc" id="L80">  public UUID getId() { return id; }</span>
+<span class="fc" id="L81">  public Caregiver getCaregiver() { return caregiver; }</span>
+<span class="fc" id="L82">  public CareRecipient getRecipient() { return recipient; }</span>
+<span class="fc" id="L83">  public SafetyRuleId getRuleId() { return ruleId; }</span>
+<span class="fc" id="L84">  public LocalDate getPeriodEndInclusive() { return periodEndInclusive; }</span>
+<span class="fc" id="L85">  public int getPeriodDays() { return periodDays; }</span>
+<span class="fc" id="L86">  public Instant getAcknowledgedAt() { return acknowledgedAt; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ArabicNormalizer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.ai</a> &gt; <span class="el_source">ArabicNormalizer.java</span></div><h1>ArabicNormalizer.java</h1><pre class="source lang-java linenums">package com.caregiver.ai;
+
+import java.util.Locale;
+
+/**
+ * Comparison-only Arabic normalization for quote validation. Output is used
+ * to compare model quotes against stored note text; stored text is never
+ * altered — this method returns a new string and leaves its input alone.
+ */
+public final class ArabicNormalizer {
+
+  private ArabicNormalizer() {
+  }
+
+  public static String normalize(String s) {
+<span class="fc bfc" id="L16" title="All 2 branches covered.">    if (s == null) {</span>
+<span class="fc" id="L17">      return &quot;&quot;;</span>
+    }
+<span class="fc" id="L19">    String out = s.replace(&quot;ـ&quot;, &quot;&quot;);</span>
+<span class="fc" id="L20">    out = out.replaceAll(&quot;[\\u064B-\\u065F\\u0670]&quot;, &quot;&quot;);</span>
+<span class="fc" id="L21">    out = out.replaceAll(&quot;[أإآٱ]&quot;, &quot;ا&quot;);</span>
+<span class="fc" id="L22">    out = out.replace(&quot;ؤ&quot;, &quot;و&quot;);</span>
+<span class="fc" id="L23">    out = out.replace(&quot;ئ&quot;, &quot;ي&quot;);</span>
+<span class="fc" id="L24">    out = out.replace(&quot;ى&quot;, &quot;ي&quot;);</span>
+<span class="fc" id="L25">    out = out.replace(&quot;ة&quot;, &quot;ه&quot;);</span>
+<span class="fc" id="L26">    out = out.toLowerCase(Locale.ROOT);</span>
+<span class="fc" id="L27">    out = out.replaceAll(&quot;\\s+&quot;, &quot; &quot;);</span>
+<span class="fc" id="L28">    return out.trim();</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

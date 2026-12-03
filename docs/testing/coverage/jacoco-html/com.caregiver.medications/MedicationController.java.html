@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MedicationController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.medications</a> &gt; <span class="el_source">MedicationController.java</span></div><h1>MedicationController.java</h1><pre class="source lang-java linenums">package com.caregiver.medications;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping(&quot;/api/recipients/{recipientId}/medications&quot;)
+@Tag(name = &quot;Medications&quot;, description = &quot;Authenticated caregiver-maintained medication records&quot;)
+public class MedicationController {
+  private final MedicationService service;
+
+<span class="fc" id="L25">  public MedicationController(MedicationService service) {</span>
+<span class="fc" id="L26">    this.service = service;</span>
+<span class="fc" id="L27">  }</span>
+
+  @PostMapping
+  @ResponseStatus(HttpStatus.CREATED)
+  @Operation(summary = &quot;Create a medication record for an owned recipient&quot;)
+  public MedicationResponse create(@PathVariable UUID recipientId,
+      @Valid @RequestBody MedicationRequest request) {
+<span class="fc" id="L34">    return service.create(recipientId, request);</span>
+  }
+
+  @GetMapping
+  @Operation(summary = &quot;List all medication records for an owned recipient&quot;)
+  public List&lt;MedicationResponse&gt; list(@PathVariable UUID recipientId) {
+<span class="fc" id="L40">    return service.list(recipientId);</span>
+  }
+
+  @GetMapping(&quot;/{medicationId}&quot;)
+  @Operation(summary = &quot;Get an owned medication record&quot;)
+  public MedicationResponse get(@PathVariable UUID recipientId, @PathVariable UUID medicationId) {
+<span class="fc" id="L46">    return service.get(recipientId, medicationId);</span>
+  }
+
+  @PutMapping(&quot;/{medicationId}&quot;)
+  @Operation(summary = &quot;Replace caregiver-entered medication details&quot;)
+  public MedicationResponse update(@PathVariable UUID recipientId, @PathVariable UUID medicationId,
+      @Valid @RequestBody MedicationRequest request) {
+<span class="fc" id="L53">    return service.update(recipientId, medicationId, request);</span>
+  }
+
+  @PatchMapping(&quot;/{medicationId}/archive&quot;)
+  @Operation(summary = &quot;Archive a medication record without deleting its history&quot;)
+  public MedicationResponse archive(@PathVariable UUID recipientId, @PathVariable UUID medicationId) {
+<span class="fc" id="L59">    return service.archive(recipientId, medicationId);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

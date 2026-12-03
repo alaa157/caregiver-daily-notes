@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SummaryInputBudget.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.ai</a> &gt; <span class="el_source">SummaryInputBudget.java</span></div><h1>SummaryInputBudget.java</h1><pre class="source lang-java linenums">package com.caregiver.ai;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+/**
+ * Caps the note text rendered into a summary request.
+ *
+ * &lt;p&gt;The budget is an explicit character count, not a magic number, and covers
+ * the whole rendered block including per-note delimiters. Selection is
+ * deterministic and prefers the most recent notes (date, then id, descending).
+ * Whole notes are kept where possible; only when the newest note alone cannot
+ * fit is that note shortened. Everything omitted or shortened is counted so
+ * the caller can tell the user.&lt;/p&gt;
+ */
+public final class SummaryInputBudget {
+
+  /** Maximum characters of assembled note text sent to the model. */
+  public static final int MAX_NOTE_TEXT_CHARACTERS = 60_000;
+
+<span class="fc" id="L23">  public record Result(List&lt;SummaryNote&gt; notes, String block, int truncatedNoteCount) {</span>
+  }
+
+  private SummaryInputBudget() {
+  }
+
+  public static Result apply(List&lt;SummaryNote&gt; notes, LocalDate end, int days) {
+<span class="pc bpc" id="L30" title="3 of 8 branches missed.">    if (notes == null || notes.isEmpty() || end == null || days &lt;= 0) {</span>
+<span class="fc" id="L31">      return new Result(List.of(), &quot;&quot;, 0);</span>
+    }
+<span class="fc" id="L33">    List&lt;SummaryNote&gt; newestFirst = notes.stream()</span>
+<span class="pc bpc" id="L34" title="2 of 4 branches missed.">        .filter(note -&gt; note != null &amp;&amp; note.date() != null)</span>
+<span class="fc" id="L35">        .sorted(Comparator.comparing(SummaryNote::date).reversed()</span>
+<span class="fc" id="L36">            .thenComparing(Comparator.comparing(SummaryNote::noteId).reversed()))</span>
+<span class="fc" id="L37">        .toList();</span>
+<span class="fc" id="L38">    List&lt;SummaryNote&gt; kept = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L39">    int used = 0;</span>
+<span class="fc" id="L40">    int omitted = 0;</span>
+<span class="fc" id="L41">    boolean shortened = false;</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">    for (SummaryNote note : newestFirst) {</span>
+<span class="fc" id="L43">      String rendered = render(note);</span>
+      // SummaryDataBuilder joins notes with a newline; count that separator.
+<span class="fc bfc" id="L45" title="All 2 branches covered.">      if (used + rendered.length() + 1 &lt;= MAX_NOTE_TEXT_CHARACTERS) {</span>
+<span class="fc" id="L46">        kept.add(note);</span>
+<span class="fc" id="L47">        used += rendered.length() + 1;</span>
+<span class="fc" id="L48">        continue;</span>
+      }
+<span class="fc bfc" id="L50" title="All 2 branches covered.">      if (kept.isEmpty()) {</span>
+        // Only the newest note is eligible to be shortened; it still wins over
+        // dropping all evidence. The remainder cannot fit any further note.
+<span class="fc" id="L53">        String wrapper = &quot;[NOTE id=\&quot;&quot; + note.noteId() + &quot;\&quot; date=&quot; + note.date() + &quot;]\n&quot;;</span>
+<span class="fc" id="L54">        String closing = &quot;\n[/NOTE]&quot;;</span>
+<span class="fc" id="L55">        int available = MAX_NOTE_TEXT_CHARACTERS - wrapper.length() - closing.length() - 1;</span>
+<span class="pc bpc" id="L56" title="1 of 2 branches missed.">        if (available &gt; 0) {</span>
+<span class="pc bpc" id="L57" title="1 of 2 branches missed.">          String text = note.text() == null ? &quot;&quot; : note.text();</span>
+<span class="fc" id="L58">          kept.add(new SummaryNote(note.noteId(), note.date(), text.substring(0, Math.min(text.length(), available))));</span>
+<span class="fc" id="L59">          shortened = true;</span>
+<span class="fc" id="L60">        }</span>
+        break;
+      }
+<span class="fc" id="L63">      omitted++;</span>
+<span class="fc" id="L64">    }</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">    return new Result(List.copyOf(kept), SummaryDataBuilder.build(kept, end, days), omitted + (shortened ? 1 : 0));</span>
+  }
+
+  private static String render(SummaryNote note) {
+<span class="fc" id="L69">    return &quot;[NOTE id=\&quot;&quot; + note.noteId() + &quot;\&quot; date=&quot; + note.date() + &quot;]\n&quot;</span>
+<span class="pc bpc" id="L70" title="1 of 2 branches missed.">        + (note.text() == null ? &quot;&quot; : note.text()) + &quot;\n[/NOTE]&quot;;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>NoteCorrectionEvent.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.notes</a> &gt; <span class="el_source">NoteCorrectionEvent.java</span></div><h1>NoteCorrectionEvent.java</h1><pre class="source lang-java linenums">package com.caregiver.notes;
+
+import com.caregiver.auth.Caregiver;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.ForeignKey;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import java.time.Instant;
+import java.util.UUID;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Immutable;
+import org.hibernate.annotations.UuidGenerator;
+
+@Entity
+@Immutable
+@Table(name = &quot;note_correction_events&quot;, uniqueConstraints = @UniqueConstraint(
+    name = &quot;uk_note_correction_event_sequence&quot;, columnNames = {&quot;note_id&quot;, &quot;sequence_no&quot;}),
+    indexes = @Index(name = &quot;idx_note_correction_events_owner_sequence&quot;, columnList = &quot;caregiver_id,note_id,sequence_no&quot;))
+public class NoteCorrectionEvent {
+  @Id @UuidGenerator @Column(nullable = false, updatable = false) private UUID id;
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = &quot;batch_id&quot;, nullable = false, updatable = false, foreignKey = @ForeignKey(name = &quot;fk_note_correction_events_batch&quot;))
+  private NoteCorrectionBatch batch;
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = &quot;note_id&quot;, nullable = false, updatable = false, foreignKey = @ForeignKey(name = &quot;fk_note_correction_events_note&quot;))
+  private DailyNote note;
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = &quot;caregiver_id&quot;, nullable = false, updatable = false, foreignKey = @ForeignKey(name = &quot;fk_note_correction_events_caregiver&quot;))
+  private Caregiver caregiver;
+  @Column(name = &quot;sequence_no&quot;, nullable = false, updatable = false) private long sequenceNo;
+  @Column(name = &quot;field_key&quot;, length = 32, nullable = false, updatable = false) private String field;
+  @Column(name = &quot;operation&quot;, length = 20, nullable = false, updatable = false) private String operation;
+  @Column(name = &quot;value_json&quot;, columnDefinition = &quot;TEXT&quot;, updatable = false) private String valueJson;
+  @CreationTimestamp @Column(name = &quot;created_at&quot;, nullable = false, updatable = false) private Instant createdAt;
+<span class="fc" id="L41">  protected NoteCorrectionEvent() { }</span>
+  public NoteCorrectionEvent(NoteCorrectionBatch batch, DailyNote note, Caregiver caregiver,
+<span class="fc" id="L43">      long sequenceNo, String field, CorrectionOperation operation, String valueJson) {</span>
+<span class="fc" id="L44">    this.batch = batch; this.note = note; this.caregiver = caregiver; this.sequenceNo = sequenceNo;</span>
+<span class="fc" id="L45">    this.field = field; this.operation = operation.name(); this.valueJson = valueJson;</span>
+<span class="fc" id="L46">  }</span>
+<span class="fc" id="L47">  public UUID getId() { return id; }</span>
+<span class="nc" id="L48">  public NoteCorrectionBatch getBatch() { return batch; }</span>
+<span class="fc" id="L49">  public DailyNote getNote() { return note; }</span>
+<span class="fc" id="L50">  public Caregiver getCaregiver() { return caregiver; }</span>
+<span class="fc" id="L51">  public long getSequenceNo() { return sequenceNo; }</span>
+<span class="fc" id="L52">  public String getField() { return field; }</span>
+<span class="fc" id="L53">  public String getOperation() { return operation; }</span>
+<span class="fc" id="L54">  public String getValueJson() { return valueJson; }</span>
+<span class="fc" id="L55">  public Instant getCreatedAt() { return createdAt; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

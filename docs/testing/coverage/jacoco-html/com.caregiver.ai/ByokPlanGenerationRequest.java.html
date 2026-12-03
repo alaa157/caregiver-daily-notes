@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ByokPlanGenerationRequest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.ai</a> &gt; <span class="el_source">ByokPlanGenerationRequest.java</span></div><h1>ByokPlanGenerationRequest.java</h1><pre class="source lang-java linenums">package com.caregiver.ai;
+
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.JsonNode;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+
+/** One plan-generation request paired with credentials used only for provider calls. */
+public final class ByokPlanGenerationRequest {
+  @NotNull @Valid
+  private final SummaryRequest summary;
+  @NotNull @Valid
+  private final ProviderCredentials credentials;
+
+<span class="fc" id="L16">  public ByokPlanGenerationRequest(SummaryRequest summary, ProviderCredentials credentials) {</span>
+<span class="fc" id="L17">    this.summary = summary;</span>
+<span class="fc" id="L18">    this.credentials = credentials;</span>
+<span class="fc" id="L19">  }</span>
+
+  @JsonCreator
+  private static ByokPlanGenerationRequest fromJson(
+      @JsonProperty(&quot;summary&quot;) SummaryRequest summary,
+      @JsonProperty(&quot;credentials&quot;) JsonNode credentials) {
+<span class="fc" id="L25">    return new ByokPlanGenerationRequest(summary, ByokSummaryRequest.parseCredentials(credentials));</span>
+  }
+
+  public SummaryRequest summary() {
+<span class="fc" id="L29">    return summary;</span>
+  }
+
+  public ProviderCredentials credentials() {
+<span class="fc" id="L33">    return credentials;</span>
+  }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

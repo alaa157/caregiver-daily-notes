@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SafetyAcknowledgementRequest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.ai</a> &gt; <span class="el_source">SafetyAcknowledgementRequest.java</span></div><h1>SafetyAcknowledgementRequest.java</h1><pre class="source lang-java linenums">package com.caregiver.ai;
+
+import java.time.LocalDate;
+
+/** Validated caregiver review metadata for a supported safety period. */
+public record SafetyAcknowledgementRequest(
+    SafetyRuleId ruleId,
+    LocalDate periodEndInclusive,
+    int periodDays) {
+
+<span class="fc" id="L11">  public SafetyAcknowledgementRequest {</span>
+<span class="pc bpc" id="L12" title="1 of 2 branches missed.">    if (ruleId == null) {</span>
+<span class="nc" id="L13">      throw new IllegalArgumentException(&quot;ruleId must be non-null&quot;);</span>
+    }
+<span class="pc bpc" id="L15" title="1 of 2 branches missed.">    if (periodEndInclusive == null) {</span>
+<span class="nc" id="L16">      throw new IllegalArgumentException(&quot;periodEndInclusive must be non-null&quot;);</span>
+    }
+<span class="fc bfc" id="L18" title="All 2 branches covered.">    if (!SummaryRequest.ALLOWED_PERIODS.contains(periodDays)) {</span>
+<span class="fc" id="L19">      throw new IllegalArgumentException(&quot;periodDays must be one of &quot; + SummaryRequest.ALLOWED_PERIODS);</span>
+    }
+<span class="fc" id="L21">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

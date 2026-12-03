@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MedicationService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.medications</a> &gt; <span class="el_source">MedicationService.java</span></div><h1>MedicationService.java</h1><pre class="source lang-java linenums">package com.caregiver.medications;
+
+import com.caregiver.audit.AuditService;
+import com.caregiver.auth.AuthContext;
+import com.caregiver.recipient.CareRecipient;
+import com.caregiver.recipient.CareRecipientRepository;
+import com.caregiver.recipient.RecipientNotFoundException;
+import jakarta.persistence.EntityManager;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+/** Authenticated caregiver- and recipient-scoped medication operations. */
+@Service
+public class MedicationService {
+  private final MedicationRepository medications;
+  private final CareRecipientRepository recipients;
+  private final EntityManager entityManager;
+  private final AuditService audit;
+
+  public MedicationService(MedicationRepository medications, CareRecipientRepository recipients,
+<span class="fc" id="L25">      EntityManager entityManager, AuditService audit) {</span>
+<span class="fc" id="L26">    this.medications = medications;</span>
+<span class="fc" id="L27">    this.recipients = recipients;</span>
+<span class="fc" id="L28">    this.entityManager = entityManager;</span>
+<span class="fc" id="L29">    this.audit = audit;</span>
+<span class="fc" id="L30">  }</span>
+
+  @Transactional
+  public MedicationResponse create(UUID recipientId, MedicationRequest request) {
+<span class="fc" id="L34">    UUID caregiverId = AuthContext.currentCaregiverId();</span>
+<span class="fc" id="L35">    CareRecipient recipient = ownedRecipientForUpdate(recipientId, caregiverId);</span>
+<span class="fc" id="L36">    MedicationLifecycle.requireActiveRecipient(recipient);</span>
+<span class="fc" id="L37">    MedicationRecord record = medications.save(new MedicationRecord(recipient.getCaregiver(), recipient,</span>
+<span class="fc" id="L38">        request.displayName(), request.doseText(), request.scheduleText()));</span>
+<span class="fc" id="L39">    entityManager.flush();</span>
+<span class="fc" id="L40">    audit.record(&quot;MEDICATION_CREATED&quot;, &quot;MEDICATION&quot;, record.getId().toString(), null);</span>
+<span class="fc" id="L41">    return MedicationResponse.from(record);</span>
+  }
+
+  @Transactional(readOnly = true)
+  public List&lt;MedicationResponse&gt; list(UUID recipientId) {
+<span class="fc" id="L46">    UUID caregiverId = AuthContext.currentCaregiverId();</span>
+<span class="fc" id="L47">    CareRecipient recipient = ownedRecipient(recipientId, caregiverId);</span>
+<span class="fc" id="L48">    return medications.findAllByCaregiver_IdAndRecipient_IdOrderByUpdatedAtDescIdAsc(</span>
+<span class="fc" id="L49">            caregiverId, recipient.getId())</span>
+<span class="fc" id="L50">        .stream().map(MedicationResponse::from).toList();</span>
+  }
+
+  @Transactional(readOnly = true)
+  public MedicationResponse get(UUID recipientId, UUID medicationId) {
+<span class="fc" id="L55">    UUID caregiverId = AuthContext.currentCaregiverId();</span>
+<span class="fc" id="L56">    CareRecipient recipient = ownedRecipient(recipientId, caregiverId);</span>
+<span class="fc" id="L57">    return ownedMedication(medicationId, caregiverId, recipient.getId()).map(MedicationResponse::from)</span>
+<span class="fc" id="L58">        .orElseThrow(MedicationService::medicationNotFound);</span>
+  }
+
+  @Transactional
+  public MedicationResponse update(UUID recipientId, UUID medicationId, MedicationRequest request) {
+<span class="fc" id="L63">    UUID caregiverId = AuthContext.currentCaregiverId();</span>
+<span class="fc" id="L64">    CareRecipient recipient = ownedRecipientForUpdate(recipientId, caregiverId);</span>
+<span class="fc" id="L65">    MedicationLifecycle.requireActiveRecipient(recipient);</span>
+<span class="fc" id="L66">    MedicationRecord record = ownedMedication(medicationId, caregiverId, recipient.getId())</span>
+<span class="fc" id="L67">        .orElseThrow(MedicationService::medicationNotFound);</span>
+<span class="fc" id="L68">    MedicationLifecycle.requireActiveMedication(record, &quot;updated&quot;);</span>
+<span class="fc" id="L69">    record.updateDetails(request.displayName(), request.doseText(), request.scheduleText());</span>
+<span class="fc" id="L70">    entityManager.flush();</span>
+<span class="fc" id="L71">    audit.record(&quot;MEDICATION_UPDATED&quot;, &quot;MEDICATION&quot;, record.getId().toString(), null);</span>
+<span class="fc" id="L72">    return MedicationResponse.from(record);</span>
+  }
+
+  @Transactional
+  public MedicationResponse archive(UUID recipientId, UUID medicationId) {
+<span class="fc" id="L77">    UUID caregiverId = AuthContext.currentCaregiverId();</span>
+<span class="fc" id="L78">    CareRecipient recipient = ownedRecipientForUpdate(recipientId, caregiverId);</span>
+<span class="fc" id="L79">    MedicationLifecycle.requireActiveRecipient(recipient);</span>
+<span class="fc" id="L80">    MedicationRecord record = ownedMedication(medicationId, caregiverId, recipient.getId())</span>
+<span class="fc" id="L81">        .orElseThrow(MedicationService::medicationNotFound);</span>
+<span class="fc" id="L82">    boolean wasActive = record.isActive();</span>
+<span class="fc" id="L83">    record.archive();</span>
+<span class="fc" id="L84">    entityManager.flush();</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">    if (wasActive) {</span>
+<span class="fc" id="L86">      audit.record(&quot;MEDICATION_ARCHIVED&quot;, &quot;MEDICATION&quot;, record.getId().toString(), null);</span>
+    }
+<span class="fc" id="L88">    return MedicationResponse.from(record);</span>
+  }
+
+  private CareRecipient ownedRecipient(UUID recipientId, UUID caregiverId) {
+<span class="fc" id="L92">    return recipients.findByIdAndCaregiver_Id(recipientId, caregiverId)</span>
+<span class="fc" id="L93">        .orElseThrow(RecipientNotFoundException::new);</span>
+  }
+
+  private CareRecipient ownedRecipientForUpdate(UUID recipientId, UUID caregiverId) {
+<span class="fc" id="L97">    return recipients.findOwnedForUpdate(recipientId, caregiverId)</span>
+<span class="fc" id="L98">        .orElseThrow(RecipientNotFoundException::new);</span>
+  }
+
+  private java.util.Optional&lt;MedicationRecord&gt; ownedMedication(UUID medicationId, UUID caregiverId,
+      UUID recipientId) {
+<span class="fc" id="L103">    return medications.findByIdAndCaregiver_IdAndRecipient_Id(medicationId, caregiverId, recipientId);</span>
+  }
+
+  private static ResponseStatusException medicationNotFound() {
+<span class="fc" id="L107">    return new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Medication not found.&quot;);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

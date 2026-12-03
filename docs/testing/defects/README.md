@@ -1,26 +1,26 @@
 # Defect register — Rafeek
 
-Defects found by the project's own testing, documented with evidence and repro. One issue per defect in the GitHub tracker; reports here carry the full detail. Status values: `fixed` (verified), `in progress`, `open`.
+Defects found by the project's own testing, documented with evidence and repro. One GitHub issue per defect; reports here carry the full detail. The formal write-up is [rafeek-defects-report.pdf](../rafeek-defects-report.pdf). Status values: `fixed` (fix merged and verified by a test run) and `closed` (closed by the project owner with the remaining limitation stated in the report).
 
-| ID | Severity | Component | Summary | Status |
-|---|---|---|---|---|
-| [DEF-001](def-001-v17-h2-migration.md) | Blocker (test layer) | backend / migrations | V17 incompatible with H2 — 325 cascading test errors | fixed |
-| [DEF-002](def-002-web-unit-drift.md) | Major | web / unit tests | 109 stale unit tests after UI contract changes | fixed |
-| [DEF-003](def-003-backend-contract-drift.md) | Major | backend / tests + docs | 24 assertions stale after the unified error contract | fixed |
-| [DEF-004](def-004-corrections-npe.md) | Major | backend / notes | Typed corrections 500 on notes with never-recorded fields | fixed |
-| [DEF-005](def-005-nondeterministic-llm-body.md) | Minor | backend / AI | Flaky byte-for-byte body contract (Map.of ordering) | fixed |
-| [DEF-006](def-006-plan-output-schema.md) | Major | backend / AI | Plan generation always failed: prompt never stated the schema | fixed |
-| [DEF-007](def-007-android-key-classification.md) | Major | android / AI | Corrupted/missing keys reported as "provider rejected the key" | fixed (verified) |
-| [DEF-008](def-008-setup-check-key-state.md) | Major | android / AI settings | Setup check resolves to missing_key although a key is entered | closed |
-| [DEF-009](def-009-bearer-model-list.md) | Major | android / AI model catalog | Bearer prefix fails the key-character check — OpenAI/xAI/OpenRouter model lists never load | fixed |
-| [DEF-010](def-010-migration-backup-cleanup.md) | Minor | android / legacy migration | Main-db migration backup never deleted (duplicated path suffix) | fixed |
-| [DEF-011](def-011-session-datastore-singleton.md) | Major | android / session store | Session DataStore lacks a singleton registry — second graph in a process crashes (136 emulator tests) | fixed |
-| [DEF-012](def-012-rebrand-a11y.md) | Major | web / landing + auth | Rebrand palette below WCAG AA contrast; brand accessible name misses visible tagline (145+28 axe violations) | closed |
-| [DEF-013](def-013-theme-menu-test-lazy-race.md) | Minor | web / theme-menu unit test | Dashboard theme-menu test queried the lazy-loaded top bar before it rendered | fixed (CI verification pending) |
-| [DEF-014](def-014-postman-collection-contract-drift.md) | Minor | Postman / API regression | Collection mismatched activity schema, omitted required safety period filters, and used the wrong BYOK provider ID | fixed (CI verification pending) |
+| ID | Severity | Component | Summary | Issue | Fix | Status |
+|---|---|---|---|---|---|---|
+| [DEF-001](def-001-v17-h2-migration.md) | Blocker (test layer) | backend / migrations | V17 incompatible with H2 — 325 cascading test errors | [#1095](https://github.com/alaa157/caregiver-daily-notes/issues/1095) | [`610e21ab`](https://github.com/alaa157/caregiver-daily-notes/commit/610e21ab) | fixed |
+| [DEF-002](def-002-web-unit-drift.md) | Major | web / unit tests | 109 stale unit tests after UI contract changes | [#1096](https://github.com/alaa157/caregiver-daily-notes/issues/1096) | [`1445bbe6`](https://github.com/alaa157/caregiver-daily-notes/commit/1445bbe6) | fixed |
+| [DEF-003](def-003-backend-contract-drift.md) | Major | backend / tests + docs | 24 assertions stale after the unified error contract | [#1097](https://github.com/alaa157/caregiver-daily-notes/issues/1097) | [`8326f6ab`](https://github.com/alaa157/caregiver-daily-notes/commit/8326f6ab) | fixed |
+| [DEF-004](def-004-corrections-npe.md) | Major | backend / notes | Typed corrections 500 on notes with never-recorded fields | [#1098](https://github.com/alaa157/caregiver-daily-notes/issues/1098) | [`8b3df8fa`](https://github.com/alaa157/caregiver-daily-notes/commit/8b3df8fa) | fixed |
+| [DEF-005](def-005-nondeterministic-llm-body.md) | Minor | backend / AI | Flaky byte-for-byte body contract (Map.of ordering) | [#1099](https://github.com/alaa157/caregiver-daily-notes/issues/1099) | [`8b3df8fa`](https://github.com/alaa157/caregiver-daily-notes/commit/8b3df8fa) | fixed |
+| [DEF-006](def-006-plan-output-schema.md) | Major | backend / AI | Plan generation always failed: prompt never stated the schema | [#1100](https://github.com/alaa157/caregiver-daily-notes/issues/1100) | [`42b589af`](https://github.com/alaa157/caregiver-daily-notes/commit/42b589af), [`d70795fc`](https://github.com/alaa157/caregiver-daily-notes/commit/d70795fc) | fixed |
+| [DEF-007](def-007-android-key-classification.md) | Major | android / AI | Corrupted/missing keys reported as "provider rejected the key" | [#1101](https://github.com/alaa157/caregiver-daily-notes/issues/1101) | [`d08720b7`](https://github.com/alaa157/caregiver-daily-notes/commit/d08720b7) | fixed |
+| [DEF-008](def-008-setup-check-key-state.md) | Major | android / AI settings | Setup check resolves to missing_key although a key is entered | [#1102](https://github.com/alaa157/caregiver-daily-notes/issues/1102) | [`cec91955`](https://github.com/alaa157/caregiver-daily-notes/commit/cec91955) | closed |
+| [DEF-009](def-009-bearer-model-list.md) | Major | android / AI model catalog | Bearer prefix fails the key-character check — model lists never load | [#1103](https://github.com/alaa157/caregiver-daily-notes/issues/1103) | [`69ab2e02`](https://github.com/alaa157/caregiver-daily-notes/commit/69ab2e02) | fixed |
+| [DEF-010](def-010-migration-backup-cleanup.md) | Minor | android / legacy migration | Main-db migration backup never deleted (duplicated path suffix) | [#1104](https://github.com/alaa157/caregiver-daily-notes/issues/1104) | [`69ab2e02`](https://github.com/alaa157/caregiver-daily-notes/commit/69ab2e02) | fixed |
+| [DEF-011](def-011-session-datastore-singleton.md) | Major | android / session store | Session DataStore lacks a singleton registry — second graph crashes (136 emulator tests) | [#1105](https://github.com/alaa157/caregiver-daily-notes/issues/1105) | [`28ade2d4`](https://github.com/alaa157/caregiver-daily-notes/commit/28ade2d4) | fixed |
+| [DEF-012](def-012-rebrand-a11y.md) | Major | web / landing + auth | Rebrand palette below WCAG AA contrast; brand name misses visible tagline | [#1106](https://github.com/alaa157/caregiver-daily-notes/issues/1106) | [`3c5e8b15`](https://github.com/alaa157/caregiver-daily-notes/commit/3c5e8b15) | closed |
+| [DEF-013](def-013-theme-menu-test-lazy-race.md) | Minor | web / theme-menu unit test | Theme-menu test queried the lazy-loaded top bar before it rendered | [#1129](https://github.com/alaa157/caregiver-daily-notes/issues/1129) | [`0d0f2460`](https://github.com/alaa157/caregiver-daily-notes/commit/0d0f2460) · [PR #1125](https://github.com/alaa157/caregiver-daily-notes/pull/1125) | fixed |
+| [DEF-014](def-014-postman-collection-contract-drift.md) | Minor | Postman / API regression | Collection mismatched activity schema, omitted period filters, wrong BYOK provider id | [#1130](https://github.com/alaa157/caregiver-daily-notes/issues/1130) | [`756a8077`](https://github.com/alaa157/caregiver-daily-notes/commit/756a8077), [`57a1945a`](https://github.com/alaa157/caregiver-daily-notes/commit/57a1945a), [`14c80d63`](https://github.com/alaa157/caregiver-daily-notes/commit/14c80d63), [`36616a66`](https://github.com/alaa157/caregiver-daily-notes/commit/36616a66) · [PR #1125](https://github.com/alaa157/caregiver-daily-notes/pull/1125) | fixed |
 
 ## Report template
 
-ID and title · severity · component · environment · discovery date/method · repro steps · expected vs actual · evidence (logs, traces, scripts) · root cause · fix (commit) · verification · status.
+ID and title · severity · component · environment · discovery date/method · issue and fix commit · repro steps · expected vs actual · evidence (logs, traces, scripts) · root cause · fix · verification · status.
 
 Reports never contain credentials or real care-recipient data; all evidence uses synthetic inputs.

@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>NoteCorrectionService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.notes</a> &gt; <span class="el_source">NoteCorrectionService.java</span></div><h1>NoteCorrectionService.java</h1><pre class="source lang-java linenums">package com.caregiver.notes;
+
+import com.caregiver.audit.AuditService;
+import com.caregiver.auth.AuthContext;
+import com.caregiver.auth.CaregiverRepository;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/** Append-only, caregiver-scoped typed note corrections with batch idempotency. */
+@Service
+public class NoteCorrectionService {
+  private final DailyNoteRepository notes;
+  private final NoteCorrectionBatchRepository batches;
+  private final NoteCorrectionEventRepository events;
+  private final NoteAddendumRepository addenda;
+  private final CaregiverRepository caregivers;
+  private final AuditService audit;
+  private final ObjectMapper mapper;
+  private final EffectiveObservationCalculator calculator;
+  private final TransactionTemplate writeTx;
+  private final TransactionTemplate readTx;
+
+  public NoteCorrectionService(DailyNoteRepository notes, NoteCorrectionBatchRepository batches,
+      NoteCorrectionEventRepository events, NoteAddendumRepository addenda, CaregiverRepository caregivers, AuditService audit,
+      ObjectMapper mapper, EffectiveObservationCalculator calculator,
+<span class="fc" id="L37">      PlatformTransactionManager transactionManager) {</span>
+<span class="fc" id="L38">    this.notes = notes; this.batches = batches; this.events = events; this.addenda = addenda; this.caregivers = caregivers;</span>
+<span class="fc" id="L39">    this.audit = audit; this.mapper = mapper; this.calculator = calculator;</span>
+<span class="fc" id="L40">    this.writeTx = new TransactionTemplate(transactionManager);</span>
+<span class="fc" id="L41">    this.writeTx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);</span>
+<span class="fc" id="L42">    this.readTx = new TransactionTemplate(transactionManager);</span>
+<span class="fc" id="L43">    this.readTx.setReadOnly(true);</span>
+<span class="fc" id="L44">  }</span>
+
+  public CorrectionHistoryResponse append(UUID noteId, CorrectionRequest request, String suppliedKey) {
+<span class="fc" id="L47">    validate(request);</span>
+<span class="fc" id="L48">    UUID owner = AuthContext.currentCaregiverId();</span>
+<span class="fc" id="L49">    String key = normalizeKey(suppliedKey);</span>
+<span class="fc" id="L50">    String hash = digest(noteId, request);</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">    if (key != null) {</span>
+<span class="fc" id="L52">      CorrectionHistoryResponse replay = readTx.execute(status -&gt; batches</span>
+<span class="fc" id="L53">          .findByCaregiver_IdAndIdempotencyKey(owner, key)</span>
+<span class="fc" id="L54">          .map(batch -&gt; replayOrConflict(batch, noteId, hash, owner)).orElse(null));</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">      if (replay != null) return replay;</span>
+    }
+    try {
+<span class="fc" id="L58">      return writeTx.execute(status -&gt; {</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        if (key != null) {</span>
+<span class="fc" id="L60">          var previous = batches.findByCaregiver_IdAndIdempotencyKey(owner, key);</span>
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">          if (previous.isPresent()) return replayOrConflict(previous.get(), noteId, hash, owner);</span>
+        }
+<span class="fc" id="L63">        DailyNote note = notes.findOwnedForUpdate(noteId, owner).orElseThrow(NoteNotFoundException::new);</span>
+<span class="fc" id="L64">        var caregiver = caregivers.findById(owner).orElseThrow(NoteNotFoundException::new);</span>
+<span class="fc" id="L65">        NoteCorrectionBatch batch = batches.save(new NoteCorrectionBatch(note, caregiver, key, hash));</span>
+<span class="fc" id="L66">        long sequence = events.findFirstByNote_IdAndCaregiver_IdOrderBySequenceNoDesc(noteId, owner)</span>
+<span class="fc" id="L67">            .map(NoteCorrectionEvent::getSequenceNo).orElse(0L);</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        for (FieldCorrectionRequest correction : request.corrections()) {</span>
+<span class="fc" id="L69">          ObservationField field = ObservationField.fromWire(correction.field());</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">          String valueJson = correction.operation() == CorrectionOperation.SET ? correction.value().toString() : null;</span>
+<span class="fc" id="L71">          events.save(new NoteCorrectionEvent(batch, note, caregiver, ++sequence,</span>
+<span class="fc" id="L72">              field.wireName(), correction.operation(), valueJson));</span>
+<span class="fc" id="L73">        }</span>
+<span class="fc" id="L74">        audit.record(&quot;NOTE_CORRECTION_CREATED&quot;, &quot;NOTE_CORRECTION_BATCH&quot;, batch.getId().toString(),</span>
+<span class="fc" id="L75">            &quot;noteId=&quot; + noteId + &quot;;eventCount=&quot; + request.corrections().size());</span>
+<span class="fc" id="L76">        return response(note, owner);</span>
+      });
+<span class="nc" id="L78">    } catch (DataIntegrityViolationException failure) {</span>
+<span class="nc bnc" id="L79" title="All 2 branches missed.">      if (key == null) throw failure;</span>
+<span class="nc" id="L80">      return readTx.execute(status -&gt; batches.findByCaregiver_IdAndIdempotencyKey(owner, key)</span>
+<span class="nc" id="L81">          .map(batch -&gt; replayOrConflict(batch, noteId, hash, owner)).orElseThrow(() -&gt; failure));</span>
+    }
+  }
+
+  public CorrectionHistoryResponse history(UUID noteId) {
+<span class="fc" id="L86">    UUID owner = AuthContext.currentCaregiverId();</span>
+<span class="fc" id="L87">    return readTx.execute(status -&gt; {</span>
+<span class="fc" id="L88">      DailyNote note = notes.findByIdAndCaregiver_Id(noteId, owner).orElseThrow(NoteNotFoundException::new);</span>
+<span class="fc" id="L89">      return response(note, owner);</span>
+    });
+  }
+
+  private CorrectionHistoryResponse replayOrConflict(NoteCorrectionBatch batch, UUID noteId, String hash, UUID owner) {
+<span class="pc bpc" id="L94" title="1 of 4 branches missed.">    if (!batch.getNote().getId().equals(noteId) || !MessageDigest.isEqual(</span>
+<span class="fc" id="L95">        batch.getRequestHash().getBytes(StandardCharsets.US_ASCII), hash.getBytes(StandardCharsets.US_ASCII))) {</span>
+<span class="fc" id="L96">      throw new IdempotencyConflictException();</span>
+    }
+<span class="fc" id="L98">    DailyNote note = notes.findByIdAndCaregiver_Id(noteId, owner).orElseThrow(NoteNotFoundException::new);</span>
+<span class="fc" id="L99">    return response(note, owner);</span>
+  }
+
+  private CorrectionHistoryResponse response(DailyNote note, UUID owner) {
+<span class="fc" id="L103">    List&lt;NoteCorrectionEvent&gt; ordered = events</span>
+<span class="fc" id="L104">        .findAllByNote_IdAndCaregiver_IdOrderBySequenceNoAsc(note.getId(), owner);</span>
+<span class="fc" id="L105">    EffectiveObservationCalculator.ReplayResult replay = calculator.replayWithHistory(note, ordered);</span>
+<span class="fc" id="L106">    Map&lt;UUID, EffectiveObservationCalculator.EventChange&gt; changes = replay.changes().stream()</span>
+<span class="fc" id="L107">        .collect(java.util.stream.Collectors.toMap(EffectiveObservationCalculator.EventChange::eventId, change -&gt; change));</span>
+<span class="fc" id="L108">    List&lt;NoteCorrectionEventResponse&gt; eventResponses = ordered.stream().map(event -&gt; {</span>
+<span class="fc" id="L109">      JsonNode value = null;</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">      if (event.getValueJson() != null) {</span>
+<span class="fc" id="L111">        try { value = mapper.readTree(event.getValueJson()); }</span>
+<span class="pc" id="L112">        catch (Exception e) { throw new IllegalStateException(&quot;Stored correction value is invalid.&quot;, e); }</span>
+      }
+<span class="fc" id="L114">      EffectiveObservationCalculator.EventChange change = changes.get(event.getId());</span>
+<span class="fc" id="L115">      return NoteCorrectionEventResponse.from(event, value, change.previous(), change.current());</span>
+<span class="fc" id="L116">    }).toList();</span>
+<span class="fc" id="L117">    long addendumCount = addenda.countByNote_IdAndCaregiver_Id(note.getId(), owner);</span>
+<span class="fc" id="L118">    return new CorrectionHistoryResponse(NoteResponse.from(note, addendumCount, ordered.size()), eventResponses,</span>
+<span class="fc" id="L119">        replay.effective());</span>
+  }
+
+  private void validate(CorrectionRequest request) {
+<span class="pc bpc" id="L123" title="3 of 6 branches missed.">    if (request == null || request.corrections() == null || request.corrections().isEmpty()) {</span>
+<span class="nc" id="L124">      throw new IllegalArgumentException(&quot;At least one correction is required.&quot;);</span>
+    }
+<span class="fc bfc" id="L126" title="All 2 branches covered.">    for (FieldCorrectionRequest correction : request.corrections()) {</span>
+<span class="pc bpc" id="L127" title="3 of 6 branches missed.">      if (correction == null || correction.field() == null || correction.operation() == null) {</span>
+<span class="nc" id="L128">        throw new IllegalArgumentException(&quot;Each correction requires a field and operation.&quot;);</span>
+      }
+<span class="fc" id="L130">      ObservationField field = ObservationField.fromWire(correction.field());</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">      if (correction.operation() == CorrectionOperation.SET) field.validate(correction.value());</span>
+<span class="pc bpc" id="L132" title="1 of 2 branches missed.">      else if (correction.value() != null) throw new IllegalArgumentException(&quot;Only SET may include a value.&quot;);</span>
+<span class="fc" id="L133">    }</span>
+<span class="fc" id="L134">  }</span>
+
+  private String digest(UUID noteId, CorrectionRequest request) {
+    try {
+      // Hash the structured request so arbitrary text values cannot collide with our separators.
+<span class="fc" id="L139">      byte[] canonicalRequest = mapper.writeValueAsBytes(List.of(noteId.toString(), request.corrections()));</span>
+<span class="fc" id="L140">      return HexFormat.of().formatHex(MessageDigest.getInstance(&quot;SHA-256&quot;).digest(canonicalRequest));</span>
+    }
+<span class="nc" id="L142">    catch (Exception e) { throw new IllegalStateException(&quot;SHA-256 is unavailable.&quot;, e); }</span>
+  }
+
+  private String normalizeKey(String key) {
+<span class="pc bpc" id="L146" title="1 of 4 branches missed.">    if (key == null || key.isBlank()) return null;</span>
+<span class="pc bpc" id="L147" title="1 of 2 branches missed.">    if (key.length() &gt; 100) throw new IllegalArgumentException(&quot;Idempotency-Key must be 1-100 characters.&quot;);</span>
+<span class="fc" id="L148">    return key;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

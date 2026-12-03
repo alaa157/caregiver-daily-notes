@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuditEvent.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.audit</a> &gt; <span class="el_source">AuditEvent.java</span></div><h1>AuditEvent.java</h1><pre class="source lang-java linenums">package com.caregiver.audit;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UuidGenerator;
+
+import java.time.Instant;
+import java.util.UUID;
+
+/** Immutable audit record. There are intentionally no mutators or delete API. */
+@Entity
+@Table(name = &quot;audit_events&quot;)
+public class AuditEvent {
+  @Id
+  @UuidGenerator
+  @Column(nullable = false, updatable = false)
+  private UUID id;
+
+  @Column(name = &quot;actor_caregiver_id&quot;, updatable = false)
+  private UUID actorCaregiverId;
+
+  @Column(name = &quot;event_type&quot;, nullable = false, length = 80, updatable = false)
+  private String eventType;
+
+  @Column(name = &quot;target_type&quot;, length = 80, updatable = false)
+  private String targetType;
+
+  @Column(name = &quot;target_id&quot;, length = 160, updatable = false)
+  private String targetId;
+
+  @Column(name = &quot;safe_metadata&quot;, length = 1000, updatable = false)
+  private String safeMetadata;
+
+  @CreationTimestamp
+  @Column(name = &quot;occurred_at&quot;, nullable = false, updatable = false)
+  private Instant occurredAt;
+
+<span class="fc" id="L41">  protected AuditEvent() {}</span>
+
+  public AuditEvent(UUID actorCaregiverId, String eventType, String targetType, String targetId,
+<span class="fc" id="L44">      String safeMetadata) {</span>
+<span class="fc" id="L45">    this.actorCaregiverId = actorCaregiverId;</span>
+<span class="fc" id="L46">    this.eventType = eventType;</span>
+<span class="fc" id="L47">    this.targetType = targetType;</span>
+<span class="fc" id="L48">    this.targetId = targetId;</span>
+<span class="fc" id="L49">    this.safeMetadata = safeMetadata;</span>
+<span class="fc" id="L50">  }</span>
+
+<span class="nc" id="L52">  public UUID getId() { return id; }</span>
+<span class="fc" id="L53">  public UUID getActorCaregiverId() { return actorCaregiverId; }</span>
+<span class="fc" id="L54">  public String getEventType() { return eventType; }</span>
+<span class="fc" id="L55">  public String getTargetType() { return targetType; }</span>
+<span class="fc" id="L56">  public String getTargetId() { return targetId; }</span>
+<span class="fc" id="L57">  public String getSafeMetadata() { return safeMetadata; }</span>
+<span class="nc" id="L58">  public Instant getOccurredAt() { return occurredAt; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

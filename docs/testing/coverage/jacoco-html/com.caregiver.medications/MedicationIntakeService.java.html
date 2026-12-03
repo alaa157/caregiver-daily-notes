@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MedicationIntakeService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.medications</a> &gt; <span class="el_source">MedicationIntakeService.java</span></div><h1>MedicationIntakeService.java</h1><pre class="source lang-java linenums">package com.caregiver.medications;
+
+import com.caregiver.audit.AuditService;
+import com.caregiver.auth.AuthContext;
+import com.caregiver.recipient.CareRecipient;
+import com.caregiver.recipient.CareRecipientRepository;
+import com.caregiver.recipient.IdempotencyConflictException;
+import com.caregiver.recipient.RecipientNotFoundException;
+import jakarta.persistence.EntityManager;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.server.ResponseStatusException;
+
+/** Creates and lists only explicit intake events for caregiver-owned medications. */
+@Service
+public class MedicationIntakeService {
+  private static final int MAX_IDEMPOTENCY_KEY_LENGTH = 100;
+  private static final int MAX_VOID_REASON_LENGTH = 500;
+  private static final int DEFAULT_PAGE_SIZE = 20;
+  private static final int MAX_PAGE_SIZE = 100;
+  // A small allowance for clock skew between the caregiver's device and the
+  // server; anything later than that has not happened yet.
+<span class="fc" id="L36">  private static final Duration MAX_FUTURE_SKEW = Duration.ofMinutes(5);</span>
+  // Intake records older than a year are not plausible caregiver backfills.
+<span class="fc" id="L38">  private static final Duration MAX_PAST_AGE = Duration.ofDays(365);</span>
+
+  private final CareRecipientRepository recipients;
+  private final MedicationRepository medications;
+  private final MedicationIntakeEventRepository intakeEvents;
+  private final EntityManager entityManager;
+  private final AuditService audit;
+  private final Clock clock;
+  private final TransactionTemplate writeTx;
+  private final TransactionTemplate readTx;
+
+  public MedicationIntakeService(CareRecipientRepository recipients, MedicationRepository medications,
+      MedicationIntakeEventRepository intakeEvents, EntityManager entityManager, AuditService audit,
+<span class="fc" id="L51">      Clock clock, PlatformTransactionManager transactionManager) {</span>
+<span class="fc" id="L52">    this.recipients = recipients;</span>
+<span class="fc" id="L53">    this.medications = medications;</span>
+<span class="fc" id="L54">    this.intakeEvents = intakeEvents;</span>
+<span class="fc" id="L55">    this.entityManager = entityManager;</span>
+<span class="fc" id="L56">    this.audit = audit;</span>
+<span class="fc" id="L57">    this.clock = clock;</span>
+<span class="fc" id="L58">    this.writeTx = new TransactionTemplate(transactionManager);</span>
+<span class="fc" id="L59">    this.writeTx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);</span>
+<span class="fc" id="L60">    this.readTx = new TransactionTemplate(transactionManager);</span>
+<span class="fc" id="L61">    this.readTx.setReadOnly(true);</span>
+<span class="fc" id="L62">  }</span>
+
+  /**
+   * Records an explicit intake event. An {@code Idempotency-Key} makes a retry
+   * safe: the same key replays the original event instead of recording a second
+   * dose. The database unique constraint on {@code (caregiver_id,
+   * idempotency_key)} settles concurrent duplicates and the loser reads the
+   * winner's committed row. Keys are scoped to the caregiver, never to the
+   * timestamp, so two legitimate doses can still share an occurred-at.
+   */
+  public MedicationIntakeResponse create(UUID recipientId, UUID medicationId,
+      MedicationIntakeRequest request, String key) {
+<span class="fc" id="L74">    UUID caregiverId = AuthContext.currentCaregiverId();</span>
+<span class="fc" id="L75">    validateOccurredAt(request.occurredAt());</span>
+<span class="fc" id="L76">    String idempotencyKey = normalizeKey(key);</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">    if (idempotencyKey != null) {</span>
+<span class="fc" id="L78">      MedicationIntakeResponse replay = readTx.execute(status -&gt; intakeEvents</span>
+<span class="fc" id="L79">          .findByCaregiver_IdAndIdempotencyKey(caregiverId, idempotencyKey)</span>
+<span class="fc" id="L80">          .map(existing -&gt; replay(recipientId, medicationId, request, existing))</span>
+<span class="fc" id="L81">          .orElse(null));</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">      if (replay != null) {</span>
+<span class="fc" id="L83">        return replay;</span>
+      }
+    }
+    try {
+<span class="fc" id="L87">      return writeTx.execute(status -&gt; {</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        if (idempotencyKey != null) {</span>
+<span class="fc" id="L89">          var existing = intakeEvents.findByCaregiver_IdAndIdempotencyKey(caregiverId, idempotencyKey);</span>
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">          if (existing.isPresent()) {</span>
+<span class="nc" id="L91">            return replay(recipientId, medicationId, request, existing.get());</span>
+          }
+        }
+<span class="fc" id="L94">        CareRecipient recipient = ownedRecipient(recipientId, caregiverId);</span>
+<span class="fc" id="L95">        MedicationRecord medication = ownedMedication(medicationId, caregiverId, recipientId);</span>
+<span class="fc" id="L96">        MedicationLifecycle.requireActiveRecipient(recipient);</span>
+<span class="fc" id="L97">        MedicationLifecycle.requireActiveMedication(medication, &quot;used for intake&quot;);</span>
+<span class="fc" id="L98">        MedicationIntakeEvent event = intakeEvents.save(new MedicationIntakeEvent(</span>
+<span class="fc" id="L99">            recipient.getCaregiver(), recipient, medication, request.intakeState(),</span>
+<span class="fc" id="L100">            request.occurredAt(), request.verificationState(), idempotencyKey));</span>
+<span class="fc" id="L101">        entityManager.flush();</span>
+        // Identifiers only: never copy the dose, state or time into the audit payload.
+<span class="fc" id="L103">        audit.record(&quot;MEDICATION_INTAKE_RECORDED&quot;, &quot;MEDICATION_INTAKE_EVENT&quot;, event.getId().toString(),</span>
+<span class="fc" id="L104">            &quot;medicationId=&quot; + medication.getId());</span>
+<span class="fc" id="L105">        return response(event);</span>
+      });
+<span class="nc" id="L107">    } catch (DataIntegrityViolationException e) {</span>
+<span class="nc" id="L108">      return recoverCreate(caregiverId, recipientId, medicationId, request, idempotencyKey, e);</span>
+    }
+  }
+
+  /**
+   * Replays the original event only when the request is identical. A reused key
+   * with different recipient, medication, state, time or verification is a
+   * conflict, never a silent overwrite of the first dose record.
+   */
+  private MedicationIntakeResponse replay(UUID recipientId, UUID medicationId,
+      MedicationIntakeRequest request, MedicationIntakeEvent existing) {
+<span class="fc bfc" id="L119" title="All 2 branches covered.">    if (!sameRequest(recipientId, medicationId, request, existing)) {</span>
+<span class="fc" id="L120">      throw new IdempotencyConflictException();</span>
+    }
+<span class="fc" id="L122">    return response(existing);</span>
+  }
+
+  private static boolean sameRequest(UUID recipientId, UUID medicationId,
+      MedicationIntakeRequest request, MedicationIntakeEvent existing) {
+<span class="pc bpc" id="L127" title="1 of 2 branches missed.">    return Objects.equals(recipientId, existing.getRecipient().getId())</span>
+<span class="pc bpc" id="L128" title="1 of 2 branches missed.">        &amp;&amp; Objects.equals(medicationId, existing.getMedication().getId())</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        &amp;&amp; existing.getIntakeState() == request.intakeState()</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">        &amp;&amp; Objects.equals(existing.getOccurredAt(), request.occurredAt())</span>
+<span class="pc bpc" id="L131" title="1 of 2 branches missed.">        &amp;&amp; existing.getVerificationState() == request.verificationState();</span>
+  }
+
+  /**
+   * Resolves a write that lost the unique-constraint race. Runs in a fresh read
+   * transaction so it always observes the winner's committed row.
+   */
+  private MedicationIntakeResponse recoverCreate(UUID caregiverId, UUID recipientId, UUID medicationId,
+      MedicationIntakeRequest request, String idempotencyKey, DataIntegrityViolationException failure) {
+<span class="nc" id="L140">    return readTx.execute(status -&gt; {</span>
+<span class="nc bnc" id="L141" title="All 2 branches missed.">      if (idempotencyKey != null) {</span>
+<span class="nc" id="L142">        var existing = intakeEvents.findByCaregiver_IdAndIdempotencyKey(caregiverId, idempotencyKey);</span>
+<span class="nc bnc" id="L143" title="All 2 branches missed.">        if (existing.isPresent()) {</span>
+<span class="nc" id="L144">          return replay(recipientId, medicationId, request, existing.get());</span>
+        }
+      }
+<span class="nc" id="L147">      throw failure;</span>
+    });
+  }
+
+  /**
+   * Rejects timestamps outside the plausible range. The clock is the injected
+   * UTC {@code SecurityBeans.systemClock()}, so the comparison is identical
+   * wherever the server runs and does not depend on the host's local zone.
+   */
+  private void validateOccurredAt(Instant occurredAt) {
+<span class="pc bpc" id="L157" title="1 of 2 branches missed.">    if (occurredAt == null) {</span>
+<span class="nc" id="L158">      throw new InvalidIntakeTimeException(&quot;An intake time is required.&quot;);</span>
+    }
+<span class="fc" id="L160">    Instant now = Instant.now(clock);</span>
+<span class="fc bfc" id="L161" title="All 2 branches covered.">    if (occurredAt.isAfter(now.plus(MAX_FUTURE_SKEW))) {</span>
+<span class="fc" id="L162">      throw new InvalidIntakeTimeException(&quot;The intake time cannot be in the future.&quot;);</span>
+    }
+<span class="fc bfc" id="L164" title="All 2 branches covered.">    if (occurredAt.isBefore(now.minus(MAX_PAST_AGE))) {</span>
+<span class="fc" id="L165">      throw new InvalidIntakeTimeException(&quot;The intake time is too far in the past.&quot;);</span>
+    }
+<span class="fc" id="L167">  }</span>
+
+  private String normalizeKey(String key) {
+<span class="pc bpc" id="L170" title="1 of 4 branches missed.">    if (key == null || key.isBlank()) {</span>
+<span class="fc" id="L171">      return null;</span>
+    }
+<span class="pc bpc" id="L173" title="1 of 2 branches missed.">    if (key.length() &gt; MAX_IDEMPOTENCY_KEY_LENGTH) {</span>
+<span class="nc" id="L174">      throw new IllegalArgumentException(&quot;Idempotency-Key must be 1-100 characters.&quot;);</span>
+    }
+<span class="fc" id="L176">    return key;</span>
+  }
+
+  public List&lt;MedicationIntakeResponse&gt; list(UUID recipientId, UUID medicationId) {
+<span class="nc" id="L180">    return list(recipientId, medicationId, 0, DEFAULT_PAGE_SIZE);</span>
+  }
+
+  /** Newest first, with a descending id tie-breaker so equal times stay stable. */
+  @Transactional(readOnly = true)
+  public List&lt;MedicationIntakeResponse&gt; list(UUID recipientId, UUID medicationId, int page, int size) {
+<span class="pc bpc" id="L186" title="3 of 6 branches missed.">    if (page &lt; 0 || size &lt; 1 || size &gt; MAX_PAGE_SIZE) {</span>
+<span class="nc" id="L187">      throw new ResponseStatusException(HttpStatus.BAD_REQUEST,</span>
+          &quot;page must be non-negative and size must be 1-&quot; + MAX_PAGE_SIZE + &quot;.&quot;);
+    }
+<span class="fc" id="L190">    UUID caregiverId = AuthContext.currentCaregiverId();</span>
+<span class="fc" id="L191">    ownedRecipient(recipientId, caregiverId);</span>
+<span class="fc" id="L192">    ownedMedication(medicationId, caregiverId, recipientId);</span>
+<span class="fc" id="L193">    var pageable = PageRequest.of(page, size,</span>
+<span class="fc" id="L194">        Sort.by(Sort.Direction.DESC, &quot;occurredAt&quot;).and(Sort.by(Sort.Direction.DESC, &quot;id&quot;)));</span>
+<span class="fc" id="L195">    return intakeEvents</span>
+<span class="fc" id="L196">        .findAllByCaregiver_IdAndRecipient_IdAndMedication_Id(caregiverId, recipientId, medicationId, pageable)</span>
+<span class="fc" id="L197">        .stream()</span>
+<span class="fc" id="L198">        .map(this::response)</span>
+<span class="fc" id="L199">        .toList();</span>
+  }
+
+  /**
+   * Voids an event they recorded. The row is never deleted: the original dose
+   * record stays visible with a reason, actor and timestamp so readers can tell
+   * a retraction from a second dose. Ownership is derived from the JWT, not input.
+   */
+  @Transactional
+  public MedicationIntakeResponse voidEvent(UUID recipientId, UUID medicationId, UUID eventId,
+      String reason) {
+<span class="fc" id="L210">    UUID caregiverId = AuthContext.currentCaregiverId();</span>
+<span class="fc" id="L211">    String normalizedReason = normalizeReason(reason);</span>
+<span class="fc" id="L212">    ownedRecipient(recipientId, caregiverId);</span>
+<span class="fc" id="L213">    ownedMedication(medicationId, caregiverId, recipientId);</span>
+<span class="fc" id="L214">    MedicationIntakeEvent event = intakeEvents</span>
+<span class="fc" id="L215">        .findByIdAndCaregiver_IdAndRecipient_IdAndMedication_Id(</span>
+            eventId, caregiverId, recipientId, medicationId)
+<span class="fc" id="L217">        .orElseThrow(() -&gt; new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Intake event not found.&quot;));</span>
+<span class="fc bfc" id="L218" title="All 2 branches covered.">    if (event.isVoided()) {</span>
+<span class="fc" id="L219">      throw new IntakeAlreadyVoidedException();</span>
+    }
+<span class="fc" id="L221">    event.markVoided(Instant.now(clock), event.getCaregiver(), normalizedReason);</span>
+<span class="fc" id="L222">    intakeEvents.save(event);</span>
+<span class="fc" id="L223">    audit.record(&quot;MEDICATION_INTAKE_VOIDED&quot;, &quot;MEDICATION_INTAKE_EVENT&quot;, event.getId().toString(),</span>
+        &quot;medicationId=&quot; + medicationId);
+<span class="fc" id="L225">    return response(event);</span>
+  }
+
+  private static String normalizeReason(String reason) {
+<span class="fc bfc" id="L229" title="All 2 branches covered.">    if (reason == null) {</span>
+<span class="fc" id="L230">      return null;</span>
+    }
+<span class="fc" id="L232">    String trimmed = reason.trim();</span>
+<span class="pc bpc" id="L233" title="1 of 2 branches missed.">    if (trimmed.isEmpty()) {</span>
+<span class="nc" id="L234">      return null;</span>
+    }
+<span class="pc bpc" id="L236" title="1 of 2 branches missed.">    if (trimmed.length() &gt; MAX_VOID_REASON_LENGTH) {</span>
+<span class="nc" id="L237">      throw new IllegalArgumentException(&quot;Void reason must be at most &quot; + MAX_VOID_REASON_LENGTH + &quot; characters.&quot;);</span>
+    }
+<span class="fc" id="L239">    return trimmed;</span>
+  }
+
+  private CareRecipient ownedRecipient(UUID recipientId, UUID caregiverId) {
+<span class="fc" id="L243">    return recipients.findByIdAndCaregiver_Id(recipientId, caregiverId)</span>
+<span class="fc" id="L244">        .orElseThrow(RecipientNotFoundException::new);</span>
+  }
+
+  private MedicationRecord ownedMedication(UUID medicationId, UUID caregiverId, UUID recipientId) {
+<span class="fc" id="L248">    return medications.findByIdAndCaregiver_IdAndRecipient_Id(medicationId, caregiverId, recipientId)</span>
+<span class="fc" id="L249">        .orElseThrow(() -&gt; new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Medication not found.&quot;));</span>
+  }
+
+  private MedicationIntakeResponse response(MedicationIntakeEvent event) {
+<span class="fc bfc" id="L253" title="All 2 branches covered.">    if (!event.isVoided()) {</span>
+<span class="fc" id="L254">      return new MedicationIntakeResponse(</span>
+<span class="fc" id="L255">          event.getId(),</span>
+<span class="fc" id="L256">          event.getMedication().getId(),</span>
+<span class="fc" id="L257">          event.getRecipient().getId(),</span>
+<span class="fc" id="L258">          event.getIntakeState(),</span>
+<span class="fc" id="L259">          event.getOccurredAt(),</span>
+<span class="fc" id="L260">          event.getVerificationState(),</span>
+<span class="fc" id="L261">          event.getCreatedAt());</span>
+    }
+<span class="fc" id="L263">    return new MedicationIntakeResponse(</span>
+<span class="fc" id="L264">        event.getId(),</span>
+<span class="fc" id="L265">        event.getMedication().getId(),</span>
+<span class="fc" id="L266">        event.getRecipient().getId(),</span>
+<span class="fc" id="L267">        event.getIntakeState(),</span>
+<span class="fc" id="L268">        event.getOccurredAt(),</span>
+<span class="fc" id="L269">        event.getVerificationState(),</span>
+<span class="fc" id="L270">        event.getCreatedAt(),</span>
+<span class="fc" id="L271">        true,</span>
+<span class="fc" id="L272">        event.getVoidedAt(),</span>
+<span class="pc bpc" id="L273" title="1 of 2 branches missed.">        event.getVoidedBy() == null ? null : event.getVoidedBy().getId(),</span>
+<span class="fc" id="L274">        event.getVoidReason());</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SafetySignalService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">caregiver-backend</a> &gt; <a href="index.source.html" class="el_package">com.caregiver.ai</a> &gt; <span class="el_source">SafetySignalService.java</span></div><h1>SafetySignalService.java</h1><pre class="source lang-java linenums">package com.caregiver.ai;
+
+import com.caregiver.common.NoteSignals;
+import com.caregiver.notes.NoteSignalService;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Computes deterministic red flags over an owned recipient's note period.
+ *
+ * &lt;p&gt;This is the provider-free surface for the same rules the summary path
+ * uses: the projection comes from {@link NoteSignalService} and the decision
+ * table from {@link SafetySignalEvaluator}. No LLM client or provider
+ * credential is involved.&lt;/p&gt;
+ */
+@Service
+public class SafetySignalService {
+<span class="fc" id="L22">  public static final Set&lt;Integer&gt; ALLOWED_PERIODS = Set.of(7, 14, 30);</span>
+
+  private final NoteSignalService signals;
+<span class="fc" id="L25">  private final SafetySignalEvaluator evaluator = new SafetySignalEvaluator();</span>
+
+<span class="fc" id="L27">  public SafetySignalService(NoteSignalService signals) {</span>
+<span class="fc" id="L28">    this.signals = signals;</span>
+<span class="fc" id="L29">  }</span>
+
+  @Transactional(readOnly = true)
+  public SafetyEvaluation evaluate(UUID recipientId, LocalDate periodEndInclusive, int periodDays) {
+<span class="pc bpc" id="L33" title="2 of 6 branches missed.">    if (recipientId == null || periodEndInclusive == null || !ALLOWED_PERIODS.contains(periodDays)) {</span>
+<span class="fc" id="L34">      throw new IllegalArgumentException(&quot;recipientId, periodEndInclusive and a supported periodDays are required.&quot;);</span>
+    }
+<span class="fc" id="L36">    LocalDate from = periodEndInclusive.minusDays(periodDays - 1L);</span>
+<span class="fc" id="L37">    List&lt;NoteSignals&gt; notes = signals.forRange(recipientId, from, periodEndInclusive);</span>
+<span class="fc" id="L38">    return evaluator.evaluate(notes, periodEndInclusive, periodDays);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
