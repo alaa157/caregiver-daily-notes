@@ -4,8 +4,9 @@
 **Repository:** alaa157/caregiver-daily-notes
 **Working directory used for this handoff:** /workspace/caregiver-daily-notes
 **Branch:** docs/depi-presentation-opening
-**Current branch HEAD:** 8bf2ee6cd5e0afb53b79b2696f93d87ed2737571
-**Latest presentation commit:** 8bf2ee6 — docs(pitch): refine quality results and slide alignment
+**Current branch HEAD:** 47dced437ea4df5d034573c8a8753797cc8d472a
+**Latest presentation-content commit:** 8bf2ee6 — docs(pitch): refine quality results and slide alignment
+**Latest handoff commit:** 47dced4 — docs(pitch): replace presentation maintainer handoff
 **Pull request:** [#1128 — docs: rework DEPI presentation opening](https://github.com/alaa157/caregiver-daily-notes/pull/1128)
 
 > This document replaces the earlier handoff. It describes the current 19-slide deck and its sources, not the original 15-slide deck or the former plan to add a continuation.
@@ -16,7 +17,7 @@
 
 The repository contains a **19-slide DEPI Software Testing capstone presentation** for Rafeek (رفيق). The source deck, browser presentation, PDFs, speaker notes, speaking script, diagrams, defect register and manual regression checklist are all in **docs/pitch/**.
 
-The branch was clean after commit **8bf2ee6**. The local branch head and **origin/docs/depi-presentation-opening** both resolved to the same SHA at the last check. This local branch does not show an upstream-tracking marker in git status; use explicit origin ref names for fetch/push operations.
+The branch was clean after handoff commit **47dced4**. The local branch head and **origin/docs/depi-presentation-opening** both resolved to the same SHA at the last check. This local branch does not show an upstream-tracking marker in git status; use explicit origin ref names for fetch/push operations.
 
 ### Latest visual changes
 
@@ -28,7 +29,7 @@ The visual updates were made in both PowerPoint and HTML. PDF and compressed PDF
 
 ### GitHub / PR status — important
 
-At the last GitHub check on 3 December 2026:
+At the latest GitHub check after pushing the handoff on 3 December 2026:
 
 | Item | Observed value |
 |---|---|
@@ -37,20 +38,21 @@ At the last GitHub check on 3 December 2026:
 | Merged | false |
 | Draft | false |
 | Head branch | docs/depi-presentation-opening |
-| Head SHA | 8bf2ee6cd5e0afb53b79b2696f93d87ed2737571 |
+| Head SHA | 47dced437ea4df5d034573c8a8753797cc8d472a |
 | Base branch | main |
 | Base SHA recorded on PR | 05ea1a6e288b7ed2955f9c652e8defd233849f67 |
 | Current main SHA | 01ad4ecd09ad13032598d7b0fd50b8bae754a5f2 |
-| GitHub mergeable flag | false |
-| Branch comparison | diverged: 5 commits ahead and 5 behind main |
+| GitHub mergeable flag | true |
+| Branch comparison | diverged: 6 commits ahead and 5 behind main |
 
-**Do not merge this PR or assume it can be merged cleanly.** The PR is open and unmerged, but GitHub reports that it is not mergeable; the branch has diverged from current main. A future maintainer must fetch both refs, inspect the changed files and resolve/reconcile the divergence deliberately. Do not reset the branch, force-push, retarget the PR or merge it without the user's explicit approval.
+**Do not merge this PR without the user's explicit approval.** GitHub currently reports the PR as mergeable, but the branch remains diverged from current main (6 commits ahead, 5 behind). A future maintainer must fetch both refs, inspect the changed files and review the divergence before deciding whether to update the branch. Do not reset the branch, force-push, retarget the PR or merge it without explicit approval.
 
 The GitHub combined-status query returned no status entries for HEAD; this is **not evidence that CI passed**. Check workflow runs and PR checks directly before making a CI claim.
 
 Useful links:
 - [PR #1128](https://github.com/alaa157/caregiver-daily-notes/pull/1128)
-- [Latest presentation commit](https://github.com/alaa157/caregiver-daily-notes/commit/8bf2ee6cd5e0afb53b79b2696f93d87ed2737571)
+- [Latest presentation-content commit](https://github.com/alaa157/caregiver-daily-notes/commit/8bf2ee6cd5e0afb53b79b2696f93d87ed2737571)
+- [Latest handoff commit](https://github.com/alaa157/caregiver-daily-notes/commit/47dced437ea4df5d034573c8a8753797cc8d472a)
 - [Presentation branch](https://github.com/alaa157/caregiver-daily-notes/tree/docs/depi-presentation-opening)
 - [Main branch](https://github.com/alaa157/caregiver-daily-notes/tree/main)
 
@@ -597,7 +599,7 @@ The detailed slide 13 section in presenter-notes.md and the speaking script now 
 
 - [ ] Start with git status --short --branch; do not overwrite uncommitted user changes.
 - [ ] Fetch origin and inspect current PR #1128 status before any branch reconciliation.
-- [ ] Investigate why GitHub reports PR #1128 as not mergeable and why the branch is five commits behind current main; inspect conflicts/diff before deciding how to reconcile.
+- [ ] Review the current PR mergeability and the branch divergence (six commits ahead and five behind current main); inspect the diff before deciding whether any branch update is necessary.
 - [ ] Do not merge, force-push, close or retarget PR #1128 without explicit user approval.
 - [ ] Reconcile the slide 13 0:40/0:50 run-of-show inconsistency described above.
 - [ ] Review all 19 slides if any visual change affects shared helpers, footer spacing, typography or theme tokens.
