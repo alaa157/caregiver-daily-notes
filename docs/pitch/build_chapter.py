@@ -267,9 +267,9 @@ def add_slides(prs):
     txt(s,"API · POSTMAN",.96,4.13,2.72,.23,9.1,CLAY_LIGHT,True)
     rect(s,4.77,4.10,1.48,.29,"425E4E","425E4E",True)
     txt(s,"EXECUTED · PASSING",4.83,4.14,1.36,.20,6.8,CLAY_LIGHT,True,PP_ALIGN.CENTER)
-    txt(s,"92 / 92",.96,4.46,3.05,.60,31,WHITE,True)
+    txt(s,"95 / 95",.96,4.46,3.05,.60,31,WHITE,True)
     txt(s,"API requests passed",.99,5.09,2.55,.24,10.2,"DCE5D6",True)
-    txt(s,"124 assertions · 0 failures · Postman collection regression",.99,5.42,5.30,.20,8.3,"C3CFC5",False)
+    txt(s,"95 test scripts · 129 assertions · 0 failures",.99,5.42,5.30,.20,8.3,"C3CFC5",False)
 
     # Selenium — preserve the pinned-revision qualification
     txt(s,"BROWSER · SELENIUM",7.02,4.13,3.30,.23,9.1,CLAY_LIGHT,True)
@@ -318,8 +318,8 @@ def add_slides(prs):
 
     # 18 — DEFECTS / MANUAL TEST REPORT
     s=prs.slides.add_slide(blank); bg(s)
-    header(s,"Defects & manual verification","A test result becomes useful when it is reproducible.",
-           "Use one real report to show how a finding is recorded, fixed and retested.")
+    header(s,"Defect register & report","Make every finding traceable.",
+           "Use the formal report to show how issues were recorded, fixed and verified.")
     rect(s,.78,2.18,2.45,2.20,DARK,DARK,True)
     txt(s,"14",1.02,2.48,1.96,.72,36,WHITE,True,PP_ALIGN.CENTER)
     txt(s,"documented defects",1.02,3.36,1.96,.40,10.2,"DCE5D6",True,PP_ALIGN.CENTER)
@@ -340,8 +340,8 @@ def add_slides(prs):
         txt(s,n,x+.20,4.80,.40,.20,9.2,CLAY,True)
         txt(s,h,x+.20,5.08,3.40,.23,10.8,INK,True)
         txt(s,b,x+.20,5.42,3.40,.40,8.5,MUTED,False,valign=MSO_ANCHOR.TOP)
-    txt(s,"Open: docs/pitch/assets/defect-register.csv  ·  Full reports: docs/testing/defects/",
-        .88,6.16,11.55,.22,8.4,PINE,True,PP_ALIGN.CENTER)
+    txt(s,"Formal PDF: docs/testing/rafeek-defects-report.pdf  ·  Register: docs/pitch/assets/defect-register.csv",
+        .70,6.16,11.95,.22,8.0,PINE,True,PP_ALIGN.CENTER)
     footer(s,18,"Defect report")
 
     # 19 — LIVE WEB DEMO
