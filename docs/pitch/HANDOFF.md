@@ -2,56 +2,55 @@
 
 **Last verified:** 3 December 2026
 **Repository:** alaa157/caregiver-daily-notes
-**Working directory used for this handoff:** /workspace/caregiver-daily-notes
-**Branch:** docs/depi-presentation-opening
-**Current branch HEAD:** 4003a6b84f44f06339840c5015e5018d90b81982
-**Latest presentation-content commit:** 8bf2ee6 — docs(pitch): refine quality results and slide alignment
-**Latest handoff commit:** 4003a6b — docs(pitch): refresh handoff branch status
-**Pull request:** [#1128 — docs: rework DEPI presentation opening](https://github.com/alaa157/caregiver-daily-notes/pull/1128)
+**Working directory used for this handoff:** `/tmp/pr-wt` (local worktree for the closing-slide PR)
+**Branch:** docs/depi-presentation-closing
+**Current branch HEAD:** run `git log -1` and `git ls-remote origin refs/heads/docs/depi-presentation-closing` to confirm the latest tip; do not rely on a hardcoded SHA.
+**Pull request:** [#1131 — docs(pitch): add dedicated closing slide](https://github.com/alaa157/caregiver-daily-notes/pull/1131)
 
-> This document replaces the earlier handoff. It describes the current 19-slide deck and its sources, not the original 15-slide deck or the former plan to add a continuation.
+> This document replaces the earlier handoff. It describes the current 20-slide deck and its sources, not the original 15-slide deck or the former plan to add a continuation.
 
 ---
 
 ## 1. Current state at handoff
 
-The repository contains a **19-slide DEPI Software Testing capstone presentation** for Rafeek (رفيق). The source deck, browser presentation, PDFs, speaker notes, speaking script, diagrams, defect register and manual regression checklist are all in **docs/pitch/**.
+The repository contains a **20-slide DEPI Software Testing capstone presentation** for Rafeek (رفيق). The source deck, browser presentation, PDFs, speaker notes, speaking script, diagrams, defect register and manual regression checklist are all in **docs/pitch/**.
 
-The local working tree was clean at the final check, and the local branch head matched **origin/docs/depi-presentation-opening**. Use `git log -1 --oneline` and `git ls-remote origin refs/heads/docs/depi-presentation-opening` to confirm the current tip. This local branch does not show an upstream-tracking marker in git status; use explicit origin ref names for fetch/push operations.
+The working branch is `docs/depi-presentation-closing`, created from current `origin/main` after the earlier presentation-opening PR was merged. Confirm the current tip with `git log -1 --oneline` and `git ls-remote origin refs/heads/docs/depi-presentation-closing`. The branch tracks its matching origin ref.
 
 ### Latest visual changes
 
 - **Slide 13 — Quality results:** replaced the five horizontal coverage bars with a balanced 2×2 evidence grid, following the results-page structure of the previous deck. The four panels are Backend/JUnit, JaCoCo, API/Postman and Browser/Selenium. Visible run dates and branch/method/instruction bars have been removed. Exact evidence dates remain in presenter notes.
 - **Slide 18 — Defects and manual verification:** revised the report panel and the three Reproduce / Compare / Retest cards. Card heights, text boxes and vertical spacing were corrected to prevent text clipping.
-- **Slide 19 — Final web demo:** tightened the six-step workflow, made the cards and arrows evenly spaced, and aligned the proof panel and closing text.
+- **Slide 19 — Live web demo:** retains the six-step caregiver workflow and the proof panel showing that the original note remains intact while the correction is separately visible and traceable.
+- **Slide 20 — Dedicated close:** added a separate photo-led closing page with the line “Care should never get lost in the handover.”, a concise product promise and a clear Thank you / Questions & discussion finish. Slide 19 no longer doubles as the ending.
 
 The visual updates were made in both PowerPoint and HTML. PDF and compressed PDF were regenerated from the revised PowerPoint.
 
 ### GitHub / PR status — important
 
-At the latest GitHub check after pushing the handoff on 3 December 2026:
+At the latest GitHub check after opening the dedicated closing-slide PR on 3 December 2026:
 
 | Item | Observed value |
 |---|---|
-| PR | #1128 |
+| PR | #1131 |
 | State | open |
 | Merged | false |
 | Draft | false |
-| Head branch | docs/depi-presentation-opening |
+| Head branch | docs/depi-presentation-closing |
 | Base branch | main |
-| Base SHA recorded on PR | 05ea1a6e288b7ed2955f9c652e8defd233849f67 |
-| Current main SHA | 01ad4ecd09ad13032598d7b0fd50b8bae754a5f2 |
-| GitHub mergeable flag | unsettled: returned both true and false on consecutive reads |
-| Branch comparison | diverged from current main; recalculate ahead/behind before any branch update |
+| Base SHA recorded on PR | 419dbd13bff663253c518421654e431a2973ce43 |
+| Current main SHA | 419dbd13bff663253c518421654e431a2973ce43 |
+| GitHub mergeable flag | true on the latest fetch; recheck before any merge action |
+| Branch comparison | 1 commit ahead and 0 behind `main` at PR creation; recalculate after handoff updates |
 
-**Do not merge this PR without the user's explicit approval.** GitHub's mergeability field returned both true and false in consecutive reads. Treat mergeability as unsettled and check it again before any PR action. The branch remains diverged from current main; recalculate the ahead/behind counts before any branch update. A future maintainer must fetch both refs, inspect the changed files and review the divergence before deciding whether to update the branch. Do not reset the branch, force-push, retarget the PR or merge it without explicit approval.
+**PR #1128 (the earlier presentation-opening PR) was merged on 3 December 2026.** This closing-slide update is in the separate PR #1131. GitHub reported #1131 as mergeable at the latest fetch; recheck mergeability and compare the latest branch/base refs before any PR action. Do not reset the branch, force-push, retarget, close or merge PR #1131 without the user's explicit approval.
 
-The GitHub combined-status query returned no status entries for HEAD; this is **not evidence that CI passed**. Check workflow runs and PR checks directly before making a CI claim.
+The GitHub combined-status query was not used to assert CI success for this visual update. Check workflow runs and PR checks directly before making a CI claim.
 
 Useful links:
-- [PR #1128](https://github.com/alaa157/caregiver-daily-notes/pull/1128)
-- [Latest presentation-content commit](https://github.com/alaa157/caregiver-daily-notes/commit/8bf2ee6cd5e0afb53b79b2696f93d87ed2737571)
-- [Presentation branch](https://github.com/alaa157/caregiver-daily-notes/tree/docs/depi-presentation-opening)
+- [PR #1131 — dedicated closing slide](https://github.com/alaa157/caregiver-daily-notes/pull/1131)
+- [PR #1128 — earlier presentation opening, merged](https://github.com/alaa157/caregiver-daily-notes/pull/1128)
+- [Presentation branch](https://github.com/alaa157/caregiver-daily-notes/tree/docs/depi-presentation-closing)
 - [Main branch](https://github.com/alaa157/caregiver-daily-notes/tree/main)
 
 ---
@@ -62,9 +61,9 @@ Useful links:
 
 | File | Purpose |
 |---|---|
-| docs/pitch/rafeek-pitch-deck.pptx | Editable 19-slide PowerPoint; primary presentation file |
-| docs/pitch/rafeek-pitch-deck.pdf | Full-size 19-page PDF export |
-| docs/pitch/rafeek-pitch-deck-compressed.pdf | Compressed 19-page PDF export |
+| docs/pitch/rafeek-pitch-deck.pptx | Editable 20-slide PowerPoint; primary presentation file |
+| docs/pitch/rafeek-pitch-deck.pdf | Full-size 20-page PDF export |
+| docs/pitch/rafeek-pitch-deck-compressed.pdf | Compressed 20-page PDF export |
 | docs/pitch/rafeek-pitch-deck.html | Browser presentation with keyboard navigation and presenter-note overlay |
 | docs/pitch/presenter-notes.md | Run of show, slide explanations, demo preparation and speaker guidance |
 | docs/pitch/speaking-script.md | Spoken script for slides 1–19 |
@@ -75,10 +74,10 @@ Useful links:
 | File | Responsibility |
 |---|---|
 | docs/pitch/build_opening.py | Rebuilds PowerPoint slides 1–6 only; preserves later slides |
-| docs/pitch/update_opening_html.py | Updates the first six HTML slides while preserving slides 7–19 |
-| docs/pitch/build_chapter.py | Rebuilds PowerPoint slides 7–19; preserves the existing first six slides |
-| docs/pitch/update_chapter_html.py | Replaces the HTML continuation slides 7–19; preserves the opening |
-| docs/pitch/update_chapter_docs.py | Regenerates continuation presenter notes and speaking-script content for slides 7–19 |
+| docs/pitch/update_opening_html.py | Updates the first six HTML slides while preserving slides 7–20 |
+| docs/pitch/build_chapter.py | Rebuilds PowerPoint slides 7–20; preserves the existing first six slides |
+| docs/pitch/update_chapter_html.py | Replaces the HTML continuation slides 7–20; preserves the opening |
+| docs/pitch/update_chapter_docs.py | Regenerates continuation presenter notes and speaking-script content for slides 7–20 |
 
 **Source-of-truth rule:** make changes in the build/update scripts and the corresponding editable sources, then regenerate the deliverables. Do not hand-edit a generated PDF. If you make manual edits to generated notes or script sections, remember that rerunning update_chapter_docs.py can overwrite continuation sections; update its template as well.
 
@@ -92,6 +91,7 @@ Useful links:
 | docs/pitch/assets/backend-postgresql-erd.puml | Editable PlantUML source for the backend PostgreSQL ERD |
 | docs/pitch/assets/backend-postgresql-erd.svg | Vector PostgreSQL ERD |
 | docs/pitch/assets/backend-postgresql-erd.png | PowerPoint/HTML image used on slide 11 |
+| docs/pitch/assets/closing-hero.png | Cropped slide-20 photo generated by build_chapter.py from brand-family-photo-2.png |
 | docs/pitch/assets/defect-register.csv | 14-row defect register used on slide 18 |
 | docs/pitch/assets/manual-test-checklist.csv | Manual regression test record; currently NOT RUN |
 | docs/pitch/assets/depi-logo.png | Small DEPI logo used on the cover |
@@ -202,7 +202,8 @@ Speaker assignments and times below follow the slide-specific sections in presen
 | 16 | API live demo — Postman | Mohamed Hemdan | 1:00 | Run the Postman collection in desktop Collection Runner |
 | 17 | Selenium live demo | Mahmoud Hewidy | 1:00 | Run the Java Selenium MT-14 scenario |
 | 18 | Defect register + manual retest | Mohamed Hemdan | 1:15 | Explain DEF-004 and record a manual regression result |
-| 19 | Web application demo + close | Mahmoud Hewidy / Alaa Shehata | 2:00 | Show the full note/correction/history flow and close |
+| 19 | Web application demo | Mahmoud Hewidy | 2:00 | Show the complete note/correction/history flow; use synthetic data only |
+| 20 | Dedicated closing + Q&A | Alaa Shehata | 0:20 | Deliver the final product message and invite questions |
 
 Slides 14–17 are intended as live exits from the deck. Return to the presentation after each demonstration. Slide 9 also leaves the deck for the actual IDE.
 
@@ -222,7 +223,7 @@ The four contributors and responsibilities shown are:
 - Mahmoud Hewidy — Frontend Engineering; React/TypeScript workflows, accessibility and Arabic RTL experience.
 - Mohamed Hemdan — Backend & Security; authentication, JWT security, care plans and append-only audit logging.
 
-Supervisor: Mina Yonan. Training partner: GlobalKnowledge. The official DEPI group code is **ONL5_SWD6_S2**. The generated deck slide still says “To be confirmed” until the build scripts are updated; do not rebuild without changing it.
+Supervisor: Mina Yonan. Training partner: GlobalKnowledge. The official DEPI group code is **ONL5_SWD6_S2**. It is shown on slide 2 (cover card) in the PowerPoint, HTML deck and both PDFs, and in the spoken notes; the build scripts carry it, so rebuilds keep it.
 
 **3. The problem**
 Scattered observations, incomplete handovers and difficulty reconstructing a consistent history. Do not add invented prevalence statistics.
@@ -383,7 +384,7 @@ Instead, manually regress the fixed behaviour:
 
 The checklist currently has one test, MT-MAN-01, and its status is **NOT RUN**. Keep it that way until a person actually executes the manual regression. If it passes, record PASS and evidence. If it fails, record the exact expected/actual result and evidence, then create a new defect. Do not change DEF-004's historical status because of the manual demonstration.
 
-### Slide 19 — final web application demo and close
+### Slide 19 — live web application demo
 
 Use the connected web application, not the standalone Android client. Prepare a synthetic caregiver account and recipient in advance.
 
@@ -397,7 +398,11 @@ Live sequence:
 
 Avoid external AI-provider calls during the demonstration. The proof is preservation of the original record plus a separate, traceable correction event.
 
-Suggested closing line from Alaa: “Rafeek is designed to make daily observations easier to capture, preserve and hand over. Care, recorded. Continuity, protected. Thank you — we're happy to take your questions.”
+### Slide 20 — dedicated closing and Q&A
+
+Return to the deck after the live web demo. Leave the closing slide on screen; do not end on the workflow slide.
+
+**Alaa's closing line:** “Care should never get lost in the handover. Rafeek keeps daily observations clear, corrections traceable, and care teams connected through a shared record. Thank you — we're happy to take your questions.” Pause, make eye contact and invite questions.
 
 ---
 
@@ -493,9 +498,9 @@ python3 docs/pitch/build_opening.py
 python3 docs/pitch/update_opening_html.py
 ~~~
 
-build_opening.py opens the existing PowerPoint and rebuilds slides 1–6. It needs the current deck and its required assets; it is not a standalone empty-deck generator. It preserves the continuation slides and keeps the 19-slide footer total.
+build_opening.py opens the existing PowerPoint and rebuilds slides 1–6. It needs the current deck and its required assets; it is not a standalone empty-deck generator. It preserves the continuation slides and keeps the 20-slide footer total.
 
-### Rebuild the continuation (slides 7–19)
+### Rebuild the continuation (slides 7–20)
 
 ~~~bash
 python3 docs/pitch/build_chapter.py
@@ -503,8 +508,8 @@ python3 docs/pitch/update_chapter_html.py
 python3 docs/pitch/update_chapter_docs.py
 ~~~
 
-- build_chapter.py removes existing slides after slide 6 and rebuilds slides 7–19. It preserves slides 1–6.
-- update_chapter_html.py replaces HTML frames 7–19 and preserves the first six frames.
+- build_chapter.py removes existing slides after slide 6 and rebuilds slides 7–20. It preserves slides 1–6.
+- update_chapter_html.py replaces HTML frames 7–20 and preserves the first six frames.
 - update_chapter_docs.py regenerates continuation notes and the spoken script from its templates. Review its result before committing; manual changes to continuation wording should be made in the template too.
 
 ### Safe full rebuild order
@@ -539,15 +544,15 @@ gs -sDEVICE=pdfwrite -dCompatibilityLevel=1.7 -dPDFSETTINGS=/ebook \
 
 ### Render slides for visual inspection
 
-Example for selected slides 13, 18 and 19:
+Example for selected slides 13, 18, 19 and 20:
 
 ~~~bash
 mkdir -p /tmp/deck-review
 pdftoppm -png -r 140 -f 13 -l 13 docs/pitch/rafeek-pitch-deck.pdf /tmp/deck-review/slide13
-pdftoppm -png -r 140 -f 18 -l 19 docs/pitch/rafeek-pitch-deck.pdf /tmp/deck-review/slide
+pdftoppm -png -r 140 -f 18 -l 20 docs/pitch/rafeek-pitch-deck.pdf /tmp/deck-review/slide
 ~~~
 
-Use pdfinfo to verify both PDFs have 19 pages. Inspect the actual rendered pages, not only the source coordinates.
+Use pdfinfo to verify both PDFs have 20 pages. Inspect the actual rendered pages, not only the source coordinates.
 
 ---
 
@@ -556,13 +561,14 @@ Use pdfinfo to verify both PDFs have 19 pages. Inspect the actual rendered pages
 The latest presentation visual changes were validated before this handoff:
 
 - PowerPoint opened through LibreOffice and exported to PDF.
-- PDF and compressed PDF both contain 19 pages.
-- PowerPoint contains 19 slides.
-- Browser HTML contains 19 frames, IDs f1 through f19.
+- PDF and compressed PDF both contain 20 pages.
+- PowerPoint contains 20 slides.
+- Browser HTML contains 20 frames, IDs f1 through f20.
 - Slide 13 was checked in the rendered PowerPoint export: 2×2 grid, current values present, no visible dates and no metric progress bars.
 - Slide 18 was checked at presentation resolution: the report card and all three action cards fit, with no clipped body text.
-- Slide 19 was checked at presentation resolution: all six workflow cards and arrows are evenly aligned; the proof panel and closing line fit.
-- The earlier approved slides 1–6 were preserved during the continuation rebuild; their footer denominators show /19.
+- Slide 19 was checked at presentation resolution as a distinct live-demo slide: all six workflow cards and arrows are evenly aligned; the proof panel fits.
+- Slide 20 was checked at presentation resolution: the closing statement, Rafeek mark, Thank you / Q&A text and photo-led composition fit without clipping.
+- The earlier approved slides 1–6 were preserved during the continuation rebuild; their footer denominators show /20.
 - Python source scripts compiled successfully.
 - The visible slide 13 text was checked for date strings and metric bars.
 - git diff --check passed on the visual revision.
@@ -591,28 +597,28 @@ The browser deck includes a slide counter, progress indicator, presenter/speaker
 
 ## 12. Known follow-ups and pre-rehearsal checklist
 
-### Known consistency item
+### Presentation timing now aligned
 
-The detailed slide 13 section in presenter-notes.md and the speaking script now say **“Quality results · 0:50”**. The older run-of-show table at the top of presenter-notes.md still lists **“JaCoCo results · 0:40”**, and its summary runtime still says 15:40. If the 0:50 duration is retained, update the table and runtime summary: the planned runtime becomes approximately **15:50** (4:00 opening + 11:50 continuation), excluding live setup delays and Q&A. The update_chapter_docs.py template/preamble should be kept consistent so this mismatch does not return.
+Slide 13 is labelled **Quality results · 0:50** in the slide notes, run of show, HTML metadata and speaking script. With the separate 0:20 closing slide, the planned deck runtime is **16:10** (4:00 opening + 12:10 continuation), excluding live setup delays and Q&A. The timing is maintained in `update_chapter_docs.py` so regeneration does not restore the earlier 0:40 label or 15:40 total.
 
 ### Next-session checklist
 
 - [ ] Start with git status --short --branch; do not overwrite uncommitted user changes.
-- [ ] Fetch origin and inspect current PR #1128 status before any branch reconciliation.
-- [ ] Review the current PR mergeability and the branch divergence; calculate fresh ahead/behind counts and inspect the diff before deciding whether any branch update is necessary.
-- [ ] Do not merge, force-push, close or retarget PR #1128 without explicit user approval.
-- [ ] Reconcile the slide 13 0:40/0:50 run-of-show inconsistency described above.
-- [ ] Review all 19 slides if any visual change affects shared helpers, footer spacing, typography or theme tokens.
-- [ ] Review slides 13, 18 and 19 after any further edits; these were the latest user-requested focus slides.
+- [ ] Fetch origin and inspect current PR #1131 status before any branch reconciliation.
+- [ ] Review PR #1131 mergeability and the branch comparison before any PR action; calculate fresh ahead/behind counts and inspect the diff.
+- [ ] Do not merge, force-push, close or retarget PR #1131 without explicit user approval.
+- [x] Reconcile slide 13 to Quality results · 0:50; planned deck runtime is 16:10 including the new 0:20 closing slide.
+- [ ] Review all 20 slides if any visual change affects shared helpers, footer spacing, typography or theme tokens.
+- [ ] Review slides 13, 18, 19 and 20 after further edits; slide 20 is the dedicated final close.
 - [ ] Keep the live API demo in Postman desktop Collection Runner; distinguish this from headless Newman CI execution.
 - [ ] Reconfirm the 700 JUnit / 92 Postman / JaCoCo / Selenium figures and dates from their evidence sources before changing slide 13.
 - [ ] Keep the Selenium pinned-revision caveat visible on slide 13 and in presenter notes unless a new run is made against the exact current target.
 - [ ] Prepare the IDE, Postman desktop, browser, synthetic demo account and disposable database before rehearsal.
 - [ ] Run the manual MT-MAN-01 regression only with synthetic data, then record the actual result and evidence. Until then, leave it as NOT RUN.
 - [ ] Re-export full and compressed PDFs after final PowerPoint visual review.
-- [ ] Check 19 slides / 19 HTML frames / 19 PDF pages, page numbering and text overflow.
+- [ ] Check 20 slides / 20 HTML frames / 20 PDF pages, page numbering and text overflow.
 - [ ] Run Python compile checks and git diff --check.
-- [ ] Commit and push only the agreed changes to docs/depi-presentation-opening; check remote branch head afterwards.
+- [ ] Commit and push only the agreed changes to docs/depi-presentation-closing; check the remote branch head afterwards.
 
 ---
 
@@ -630,7 +636,7 @@ The detailed slide 13 section in presenter-notes.md and the speaking script now 
 - Do not add logic and integration test counts to 700; they are represented within the overall backend suite.
 - Do not describe deterministic safety signals as diagnosis or clinically validated thresholds.
 - Keep AI out of the Java class diagram and PostgreSQL ERD.
-- Use the official group code ONL5_SWD6_S2 on the team slide. The deck, HTML and build scripts still say “To be confirmed” and must be updated on the next rebuild.
+- The official group code ONL5_SWD6_S2 is already in the build scripts, deck, HTML, PDFs and spoken notes. Keep it that way on rebuild.
 - Do not invent customers, adoption, market size, revenue, clinical outcomes or performance claims.
 
 **Presentation principle:** slides communicate the system structure and evidence; speakers explain the reasoning and demonstrate the real code and test tools. Keep every claim traceable to a source, every demo reproducible and every record synthetic.

@@ -64,7 +64,7 @@ def footer(slide,page,section):
     line(slide,.66,6.96,12.67,6.96,BORDER,.9)
     pic(slide,ASSETS/"logo-horizontal-en.png",.67,7.06,w=1.34)
     txt(slide,section.upper(),9.45,7.05,2.45,.22,8.2,MUTED,True,PP_ALIGN.RIGHT)
-    txt(slide,f"{page:02d} / 19",12.03,7.05,.62,.22,8.5,INK,True,PP_ALIGN.RIGHT)
+    txt(slide,f"{page:02d} / 20",12.03,7.05,.62,.22,8.5,INK,True,PP_ALIGN.RIGHT)
 def card(slide,x,y,w,h,n,heading,body):
     box(slide,x,y,w,h,WHITE,BORDER,True)
     txt(slide,n,x+.20,y+.16,.48,.25,10,CLAY,True)
@@ -91,7 +91,7 @@ def build():
     line(s,.82,6.65,12.65,6.65,"547564",.9)
     txt(s,"Alaa Shehata  ·  Project Lead",.85,6.80,5.0,.28,10.2,PALE,True)
     txt(s,"Rafeek  ·  رفيق",10.2,6.80,2.45,.28,10,"C3CFC5",False,PP_ALIGN.RIGHT)
-    txt(s,"01 / 19",11.98,7.12,.67,.18,8,"C3CFC5",True,PP_ALIGN.RIGHT)
+    txt(s,"01 / 20",11.98,7.12,.67,.18,8,"C3CFC5",True,PP_ALIGN.RIGHT)
 
     # 02 TEAM & SUPERVISION
     s=slides[1]; set_bg(s,BG)
@@ -117,7 +117,7 @@ def build():
     txt(s,"GlobalKnowledge",3.46,6.10,2.20,.22,11,INK,True)
     line(s,6.03,5.92,6.03,6.37,BORDER,1)
     txt(s,"GROUP CODE",6.31,5.90,1.35,.16,7.5,CLAY,True)
-    txt(s,"To be confirmed",6.31,6.10,2.10,.22,11,MUTED,True)
+    txt(s,"ONL5_SWD6_S2",6.31,6.10,2.10,.22,11,INK,True)
     txt(s,"DEPI · Software Testing Track · 2026",9.03,6.06,3.30,.25,9.5,PINE,True,PP_ALIGN.RIGHT)
     footer(s,2,"Team")
 

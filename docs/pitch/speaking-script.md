@@ -48,10 +48,6 @@ We’ll focus on Java in the next section because it connects the application lo
 
 ## ACT II — ALAA SHEHATA / EBRAHIM AHMED (slides 7–11)
 
-## ACT II — ALAA SHEHATA / EBRAHIM AHMED (slides 7–11)
-
-## ACT II — ALAA SHEHATA / EBRAHIM AHMED (slides 7–11)
-
 ### [SLIDE 7 — application architecture · 0:35]
 
 “This is the path we will follow in the live demo: the React web client sends a request through the REST API. The Java Spring Boot backend authenticates the caregiver, validates the request, applies ownership and business rules, then reads or writes PostgreSQL.
@@ -142,9 +138,9 @@ Important: DEF-004 was discovered by backend testing, not by manual exploratory 
 
 ---
 
-## ACT IV — MAHMOUD HEWIDY / ALAA SHEHATA (slide 19)
+## ACT IV — MAHMOUD HEWIDY (slide 19)
 
-### [SLIDE 19 — live web application demo and close · 2:00]
+### [SLIDE 19 — live web application demo · 2:00]
 
 **MAHMOUD — LEAVE THE DECK.**
 
@@ -160,7 +156,17 @@ Use only prepared synthetic data:
 
 Avoid external AI-provider calls during the demo.
 
-**ALAA — CLOSE:** “Rafeek is designed to make daily observations easier to capture, preserve and hand over. Care, recorded. Continuity, protected. Thank you — we're happy to take your questions.”
+
+
+---
+
+## ACT V — ALAA SHEHATA (slide 20)
+
+### [SLIDE 20 — dedicated closing · 0:20]
+
+**ALAA:** “Care should never get lost in the handover. Rafeek keeps daily observations clear, corrections traceable, and care teams connected through a shared record. Thank you — we're happy to take your questions.”
+
+Pause after the final sentence. Look up, invite questions, and leave the closing slide on screen. Do not return to the workflow slide.
 
 ---
 
@@ -170,11 +176,12 @@ Avoid external AI-provider calls during the demo.
 |---|---:|
 | Opening · slides 1–6 | 4:00 |
 | Architecture, code, database · slides 7–11 | 3:25 |
-| Testing strategy + JaCoCo · slides 12–13 | 1:30 |
+| Testing strategy + quality results · slides 12–13 | 1:40 |
 | Four live testing demos · slides 14–17 | 3:30 |
 | Defect report + manual retest · slide 18 | 1:15 |
-| Web application demo + close · slide 19 | 2:00 |
-| **Planned total** | **15:40** |
+| Web application demo · slide 19 | 2:00 |
+| Closing statement + Q&A · slide 20 | 0:20 |
+| **Planned total** | **16:10** |
 
 - Keep the live tests preconfigured and the required terminals/windows open before presenting.
 - The API demo is Postman Collection Runner in the desktop UI. Use the Postman desktop app for this segment.
