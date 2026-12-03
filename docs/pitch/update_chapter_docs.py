@@ -390,7 +390,7 @@ def main():
     notes_path = PITCH / "presenter-notes.md"
     notes = notes_path.read_text(encoding="utf-8")
     notes = re.sub(r"\*\*DEPI Software Testing Track · Capstone(?: 2026)? · .*?\*\*",
-                   "**DEPI Software Testing Track · Capstone · 20 slides**",
+                   "**DEPI Software Testing Track · Capstone · 20 slides · 30-minute run**",
                    notes, count=1)
     notes = re.sub(r"## Run of show\n.*?\n---\n\n## Slide 01",
                    run_block + "\n---\n\n## Slide 01",
