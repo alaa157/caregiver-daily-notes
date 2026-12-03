@@ -480,31 +480,42 @@ body.overview #hud,body.overview #notes{display:none}
   <div class="notes">TESTING STRATEGY — 0:50. “We started with risk, not with a tool list. What if an important safety signal disappeared? What if a caregiver could read another caregiver's records? What if a retry created duplicates, or a correction silently changed the original note? We test these risks at several layers. JUnit logic tests verify deterministic rules. JUnit integration tests boot the Spring/JPA layer and verify persistence. Postman exercises the real HTTP API, including authentication and ownership. Selenium drives the browser and checks the user journey. We'll demonstrate each of those tools live, one at a time.” TAKEAWAY: Risk determines what we test and where. TRANSITION: “First, the measurable backend coverage.”</div>
 </section></div>
 
-<!-- ================= SLIDE 13 · JACOCO RESULTS ================= -->
-<div class="frame" id="f13"><section class="slide dark" data-speaker="Mohamed Hemdan" data-time="0:40">
+<!-- ================= SLIDE 13 · QUALITY RESULTS ================= -->
+<div class="frame" id="f13"><section class="slide dark" data-speaker="Mohamed Hemdan" data-time="0:50">
   <div class="pad" style="padding-top:72px">
-    <div class="kicker">Quality evidence</div>
-    <h1 class="head" style="font-size:72px;color:#fff">Strong backend coverage. <em>Clear evidence dates.</em></h1>
-    <p class="sub">JaCoCo snapshot · 19 November 2026</p>
-    <div style="display:grid;grid-template-columns:1.6fr .8fr;gap:60px;margin-top:46px">
-      <div>
-        <div class="metric"><div class="name" style="color:#F4F6F1">Line coverage</div><div class="track"><div class="fill" style="width:93.3%"></div></div><div class="val" style="color:var(--clay-light)">93.3%</div></div>
-        <div class="metric"><div class="name" style="color:#F4F6F1">Instruction coverage</div><div class="track"><div class="fill" style="width:92.6%"></div></div><div class="val" style="color:var(--clay-light)">92.6%</div></div>
-        <div class="metric"><div class="name" style="color:#F4F6F1">Branch coverage</div><div class="track"><div class="fill" style="width:76.7%"></div></div><div class="val" style="color:var(--clay-light)">76.7%</div></div>
-        <div class="metric"><div class="name" style="color:#F4F6F1">Method coverage</div><div class="track"><div class="fill" style="width:93.8%"></div></div><div class="val" style="color:var(--clay-light)">93.8%</div></div>
-        <div class="metric"><div class="name" style="color:#F4F6F1">Class coverage</div><div class="track"><div class="fill" style="width:99.5%"></div></div><div class="val" style="color:var(--clay-light)">99.5%</div></div>
+    <div class="kicker">Quality · Evidence</div>
+    <h1 class="head" style="font-size:72px;color:#fff">Measured quality. <em>Documented evidence.</em></h1>
+    <p class="sub">Executed test results and measured backend coverage.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;grid-template-rows:250px 250px;gap:22px 24px;margin-top:38px">
+      <div class="card" style="padding:28px 32px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)">
+        <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:18px;color:var(--clay-light);font-weight:900;letter-spacing:.08em">BACKEND · JUNIT</div><div style="font-size:14px;font-weight:900;color:var(--clay-light);border:1px solid rgba(224,160,140,.45);border-radius:20px;padding:7px 13px">EXECUTED · PASSING</div></div>
+        <div style="font-size:72px;line-height:1;font-weight:900;color:#fff;margin-top:18px">700 / 700</div>
+        <div style="font-size:22px;color:#DCE5D6;font-weight:700;margin-top:10px">JUnit tests passed</div>
+        <div style="font-size:18px;color:#C3CFC5;margin-top:12px">0 failures · 0 errors · JUnit 5 + Spring Boot Test</div>
       </div>
-      <div class="card" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);text-align:center;padding:48px 28px">
-        <div style="font-size:16px;color:var(--clay-light);font-weight:900">JUNIT EXECUTION</div>
-        <div style="font-size:74px;font-weight:900;color:#fff;margin-top:24px">700 / 700</div>
-        <div style="font-size:22px;color:#C3CFC5;margin-top:12px">passed · 0 failures · 0 errors</div>
-        <div style="font-size:16px;color:#AEBBB1;margin-top:22px">Recorded 2 December 2026</div>
+      <div class="card" style="padding:28px 32px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)">
+        <div style="font-size:18px;color:var(--clay-light);font-weight:900;letter-spacing:.08em">JaCoCo · BACKEND COVERAGE</div>
+        <div style="display:grid;grid-template-columns:230px 1fr;gap:25px;align-items:center;margin-top:23px">
+          <div><div style="font-size:68px;line-height:1;font-weight:900;color:#fff">93.3%</div><div style="font-size:17px;color:#DCE5D6;font-weight:800;margin-top:8px">LINE COVERAGE</div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;row-gap:20px;column-gap:16px;font-size:18px;color:#DCE5D6"><div>INSTRUCTION<br><b style="font-size:23px;color:#fff">92.6%</b></div><div>BRANCH<br><b style="font-size:23px;color:#fff">76.7%</b></div><div>METHOD<br><b style="font-size:23px;color:#fff">93.8%</b></div><div>CLASS<br><b style="font-size:23px;color:#fff">99.5%</b></div></div>
+        </div>
+      </div>
+      <div class="card" style="padding:28px 32px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)">
+        <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:18px;color:var(--clay-light);font-weight:900;letter-spacing:.08em">API · POSTMAN</div><div style="font-size:14px;font-weight:900;color:var(--clay-light);border:1px solid rgba(224,160,140,.45);border-radius:20px;padding:7px 13px">EXECUTED · PASSING</div></div>
+        <div style="font-size:72px;line-height:1;font-weight:900;color:#fff;margin-top:18px">92 / 92</div>
+        <div style="font-size:22px;color:#DCE5D6;font-weight:700;margin-top:10px">API requests passed</div>
+        <div style="font-size:18px;color:#C3CFC5;margin-top:12px">124 assertions · 0 failures · Postman collection regression</div>
+      </div>
+      <div class="card" style="padding:28px 32px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)">
+        <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:18px;color:var(--clay-light);font-weight:900;letter-spacing:.08em">BROWSER · SELENIUM</div><div style="font-size:14px;font-weight:900;color:#DCE5D6;border:1px solid rgba(195,207,197,.4);border-radius:20px;padding:7px 13px">PINNED REVISION</div></div>
+        <div style="display:flex;align-items:baseline;gap:22px;margin-top:18px"><div style="font-size:72px;line-height:1;font-weight:900;color:#fff">216</div><div style="font-size:23px;color:#DCE5D6;font-weight:700">passed · 8 profiles</div></div>
+        <div style="font-size:18px;line-height:1.35;color:#C3CFC5;margin-top:18px">Historical Task 9 run on a pinned earlier revision — not current-branch evidence.</div>
       </div>
     </div>
-    <p style="font-size:17px;color:#C3CFC5;margin-top:40px">Different snapshots: coverage was last verified 19 Nov; the 700-test execution was recorded 2 Dec.</p>
+    <div style="font-size:17px;line-height:1.35;color:#C3CFC5;margin-top:22px"><b style="color:var(--clay-light)">EVIDENCE SCOPE:</b> JUnit and Postman are passing snapshots; JaCoCo is a separate coverage report; Selenium remains tied to a pinned earlier revision.</div>
   </div>
-  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-white.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Mohamed Hemdan</span><span>JaCoCo</span><span class="num">13 / 19</span></div></div>
-  <div class="notes">JACOCO — 0:40. “This is the backend coverage snapshot measured on 19 November: 93.3 percent of lines, 92.6 percent of instructions, 76.7 percent of branches, 93.8 percent of methods and 99.5 percent of classes. Separately, the backend JUnit suite recorded 700 tests executed and 700 passed on 2 December. These are different evidence snapshots, so we label their dates rather than implying they came from one run. Coverage is a measure of exercised code, not proof that every behaviour is correct. We'll now show representative tests running.” TAKEAWAY: The numbers are measured, dated and kept in their proper scope. TRANSITION: “Let's run the first JUnit example.”</div>
+  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-white.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Mohamed Hemdan</span><span>Quality evidence</span><span class="num">13 / 19</span></div></div>
+  <div class="notes">QUALITY RESULTS — 0:50. “This slide puts the evidence into one view. The backend JUnit suite recorded 700 tests executed and 700 passed on 2 December, with zero failures and zero errors. The Postman collection recorded 92 requests, 124 assertions and zero failures in the same CI snapshot. JaCoCo is a separate coverage report last verified on 19 November: 93.3 percent line, 92.6 percent instruction, 76.7 percent branch, 93.8 percent method and 99.5 percent class coverage. The Selenium snapshot has 216 passing executions across eight profiles, but it belongs to a pinned earlier Task 9 revision, not the current presentation branch. Keep those evidence scopes separate. Coverage measures exercised code; it is not proof that every behaviour is correct.” TRANSITION: “Let's run representative examples from these layers.”</div>
 </section></div>
 
 <!-- ================= SLIDE 14 · JUNIT LOGIC LIVE ================= -->
@@ -575,26 +586,26 @@ body.overview #hud,body.overview #notes{display:none}
 <div class="frame" id="f18"><section class="slide" data-speaker="Mohamed Hemdan" data-time="1:15">
   <div class="pad">
     <div class="kicker">Defects & manual verification</div>
-    <h1 class="head" style="font-size:68px">A test result matters when <em>it is reproducible.</em></h1>
-    <p class="sub">Close the testing section by opening the report and showing how a finding is verified.</p>
-    <div style="display:grid;grid-template-columns:330px 1fr;gap:28px;margin-top:42px">
-      <div class="card" style="background:var(--pine);color:white;padding:32px;text-align:center">
-        <div style="font-size:100px;font-weight:900;line-height:1">14</div>
-        <div style="font-size:24px;font-weight:700;margin-top:12px;color:white">documented defects</div>
-        <div style="font-size:17px;color:#DCE5D6;margin-top:16px">Current defect register</div>
+    <h1 class="head" style="font-size:68px">A test result becomes useful when <em>it is reproducible.</em></h1>
+    <p class="sub">Use one real report to show how a finding is recorded, fixed and retested.</p>
+    <div style="display:grid;grid-template-columns:300px 1fr;gap:24px;margin-top:34px;align-items:stretch">
+      <div class="card" style="background:var(--pine);color:white;padding:28px;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center">
+        <div style="font-size:82px;font-weight:900;line-height:1">14</div>
+        <div style="font-size:23px;font-weight:700;margin-top:12px;color:white">documented defects</div>
+        <div style="font-size:17px;color:#DCE5D6;margin-top:14px">Current defect register</div>
       </div>
-      <div class="card" style="padding:34px;background:var(--soft)">
+      <div class="card" style="padding:30px;background:var(--soft);display:flex;flex-direction:column;justify-content:center">
         <div style="font-size:16px;color:var(--clay);font-weight:900;letter-spacing:.1em">REPORT WALKTHROUGH · DEF-004</div>
-        <h3 style="font-size:31px;margin-top:16px">Typed correction on a note with never-recorded fields</h3>
-        <p style="font-size:21px;color:var(--muted);line-height:1.45;margin-top:14px">Expected: correction saved and history replayed. Earlier result: HTTP 500. Fix: canonical defaults for null observation states. Verification: 18/18 focused controller tests and 700/700 backend suite.</p>
+        <h3 style="font-size:28px;line-height:1.2;margin-top:14px">Typed correction on a note with never-recorded fields</h3>
+        <p style="font-size:18px;color:var(--muted);line-height:1.4;margin-top:13px">Historic issue: HTTP 500 when correcting a note with a Not recorded observation. Fixed with canonical defaults for null observation states; verified by 18/18 focused controller tests and the 700/700 backend suite.</p>
       </div>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:30px">
-      <div class="card" style="padding:22px"><b style="color:var(--clay)">01 · REPRODUCE</b><p style="font-size:20px;color:var(--muted);margin-top:8px">Use a synthetic note with a never-recorded observation.</p></div>
-      <div class="card" style="padding:22px"><b style="color:var(--clay)">02 · COMPARE</b><p style="font-size:20px;color:var(--muted);margin-top:8px">Check expected versus actual; capture response and screenshot evidence.</p></div>
-      <div class="card" style="padding:22px"><b style="color:var(--clay)">03 · RETEST</b><p style="font-size:20px;color:var(--muted);margin-top:8px">Repeat the same steps after the fix; verify history remains intact.</p></div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px">
+      <div class="card" style="height:150px;padding:20px;display:flex;flex-direction:column;justify-content:space-between"><b style="font-size:19px;color:var(--clay)">01 · REPRODUCE</b><p style="font-size:18px;line-height:1.35;color:var(--muted)">Create a synthetic note with an observation still marked Not recorded.</p></div>
+      <div class="card" style="height:150px;padding:20px;display:flex;flex-direction:column;justify-content:space-between"><b style="font-size:19px;color:var(--clay)">02 · COMPARE</b><p style="font-size:18px;line-height:1.35;color:var(--muted)">Record expected versus actual behaviour and capture response or screen evidence.</p></div>
+      <div class="card" style="height:150px;padding:20px;display:flex;flex-direction:column;justify-content:space-between"><b style="font-size:19px;color:var(--clay)">03 · RETEST</b><p style="font-size:18px;line-height:1.35;color:var(--muted)">Save a typed correction; confirm the original stays unchanged in history.</p></div>
     </div>
-    <div class="strip" style="margin-top:26px;text-align:center"><b>Open the CSV register:</b> docs/pitch/assets/defect-register.csv · full report files: docs/testing/defects/</div>
+    <div class="strip" style="margin-top:20px;text-align:center;padding:14px 20px"><b>Open:</b> docs/pitch/assets/defect-register.csv · <b>Full reports:</b> docs/testing/defects/</div>
   </div>
   <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Mohamed Hemdan</span><span>Defects / manual test</span><span class="num">18 / 19</span></div></div>
   <div class="notes">DEFECTS + MANUAL TEST — 1:15. “We close testing with the report, because a test finding is only actionable when another person can reproduce it. The current register has fourteen documented defects. Open the CSV and point out the fields: ID, severity, component, summary, status and the full report path. Let's use DEF-004 as an example. A typed correction on a note with never-recorded fields previously returned HTTP 500. The report records the setup, exact reproduction, expected and actual results, root cause, fix and verification. This bug is already fixed; do not pretend to reproduce the old failure. Instead, demonstrate a manual regression check with synthetic data: open a note where one observation is not recorded, add a typed correction, save it, reopen the note, confirm the original remains intact and the correction appears as a separate event. Capture the actual result in a manual test record. If it passes, record PASS. If it fails, record exact expected/actual behaviour and evidence, then link a new defect. The issue's historic status remains fixed; the live check validates today's build.” LIVE MANUAL STEPS: (1) open the prepared synthetic recipient and note; (2) add a correction to one never-recorded field; (3) save and reopen history; (4) verify original and event; (5) update the separate manual test record with build, environment, outcome and evidence. Do not change a historic defect status based on a demo. TRANSITION: “Now we've shown how we test and report the system. Let's use it as a caregiver.”</div>
@@ -606,19 +617,24 @@ body.overview #hud,body.overview #notes{display:none}
     <div class="kicker">Final live demonstration</div>
     <h1 class="head" style="font-size:70px;color:#fff">See the record move through <em>the real application.</em></h1>
     <p class="sub">Web client → REST API → Java backend → PostgreSQL</p>
-    <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:13px;margin-top:68px">
-      <div class="card" style="height:180px;text-align:center;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)"><div style="color:var(--clay-light);font-size:18px;font-weight:900">01</div><h3 style="font-size:25px;color:white;margin-top:25px">Sign in</h3></div>
-      <div class="card" style="height:180px;text-align:center;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)"><div style="color:var(--clay-light);font-size:18px;font-weight:900">02</div><h3 style="font-size:25px;color:white;margin-top:25px">Select recipient</h3></div>
-      <div class="card" style="height:180px;text-align:center;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)"><div style="color:var(--clay-light);font-size:18px;font-weight:900">03</div><h3 style="font-size:25px;color:white;margin-top:25px">Create note</h3></div>
-      <div class="card" style="height:180px;text-align:center;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)"><div style="color:var(--clay-light);font-size:18px;font-weight:900">04</div><h3 style="font-size:25px;color:white;margin-top:25px">Save & retrieve</h3></div>
-      <div class="card" style="height:180px;text-align:center;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)"><div style="color:var(--clay-light);font-size:18px;font-weight:900">05</div><h3 style="font-size:25px;color:white;margin-top:25px">Add correction</h3></div>
-      <div class="card" style="height:180px;text-align:center;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)"><div style="color:var(--clay-light);font-size:18px;font-weight:900">06</div><h3 style="font-size:25px;color:white;margin-top:25px">Review history</h3></div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:58px">
+      <div class="card" style="flex:1;height:180px;padding:18px 12px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)"><div style="color:var(--clay-light);font-size:18px;font-weight:900;text-align:left">01</div><h3 style="font-size:24px;line-height:1.15;color:white;margin:0;min-height:64px;display:flex;align-items:center;justify-content:center">Sign in</h3></div>
+      <div style="font-size:28px;color:var(--clay-light)">→</div>
+      <div class="card" style="flex:1;height:180px;padding:18px 12px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)"><div style="color:var(--clay-light);font-size:18px;font-weight:900;text-align:left">02</div><h3 style="font-size:24px;line-height:1.15;color:white;margin:0;min-height:64px;display:flex;align-items:center;justify-content:center">Select recipient</h3></div>
+      <div style="font-size:28px;color:var(--clay-light)">→</div>
+      <div class="card" style="flex:1;height:180px;padding:18px 12px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)"><div style="color:var(--clay-light);font-size:18px;font-weight:900;text-align:left">03</div><h3 style="font-size:24px;line-height:1.15;color:white;margin:0;min-height:64px;display:flex;align-items:center;justify-content:center">Create note</h3></div>
+      <div style="font-size:28px;color:var(--clay-light)">→</div>
+      <div class="card" style="flex:1;height:180px;padding:18px 12px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)"><div style="color:var(--clay-light);font-size:18px;font-weight:900;text-align:left">04</div><h3 style="font-size:24px;line-height:1.15;color:white;margin:0;min-height:64px;display:flex;align-items:center;justify-content:center">Save &amp; retrieve</h3></div>
+      <div style="font-size:28px;color:var(--clay-light)">→</div>
+      <div class="card" style="flex:1;height:180px;padding:18px 12px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)"><div style="color:var(--clay-light);font-size:18px;font-weight:900;text-align:left">05</div><h3 style="font-size:24px;line-height:1.15;color:white;margin:0;min-height:64px;display:flex;align-items:center;justify-content:center">Add correction</h3></div>
+      <div style="font-size:28px;color:var(--clay-light)">→</div>
+      <div class="card" style="flex:1;height:180px;padding:18px 12px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)"><div style="color:var(--clay-light);font-size:18px;font-weight:900;text-align:left">06</div><h3 style="font-size:24px;line-height:1.15;color:white;margin:0;min-height:64px;display:flex;align-items:center;justify-content:center">Review history</h3></div>
     </div>
-    <div class="card" style="margin-top:54px;padding:30px 40px;background:#F4F6F1">
+    <div class="card" style="display:grid;grid-template-columns:190px 1fr;align-items:center;gap:24px;margin-top:48px;padding:28px 36px;background:#F4F6F1">
       <div style="font-size:16px;color:var(--pine);font-weight:900;letter-spacing:.15em">THE PROOF</div>
-      <p style="font-size:30px;color:var(--ink);font-weight:700;margin-top:12px">The original note remains intact. The correction is separate, visible and traceable.</p>
+      <p style="font-size:28px;line-height:1.25;color:var(--ink);font-weight:700;margin:0">The original note remains intact. The correction is separate, visible and traceable.</p>
     </div>
-    <p style="font-size:19px;color:#C3CFC5;margin-top:26px">Synthetic accounts and data only · Care, recorded. Continuity, protected.</p>
+    <p style="font-size:19px;color:#C3CFC5;margin-top:24px;text-align:center">Synthetic accounts and data only · Care, recorded. Continuity, protected.</p>
   </div>
   <div class="foot"><div class="meta"><span class="spk">Mahmoud Hewidy · demo</span><span>Alaa Shehata · close</span></div><div class="meta"><span>Rafeek · رفيق</span><span class="num">19 / 19</span></div></div>
   <div class="notes">WEB APP DEMO — 2:00. “Now we switch from test evidence to the caregiver workflow. Use the prepared synthetic account and recipient. Sign in, choose the recipient, create a short daily note, save it, and retrieve it from the history. Then add a correction and return to the original note. The final proof is that the original is still there and the correction is separately visible and traceable. Do not use real caregiver or patient data, and do not depend on an external provider call. CLOSE — Alaa: “Rafeek is designed to make daily observations easier to capture, preserve and hand over. Care, recorded. Continuity, protected. Thank you — we're happy to take your questions.”</div>

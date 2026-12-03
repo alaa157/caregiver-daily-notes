@@ -98,13 +98,13 @@ The diagram shows nine core tables. Three supporting tables — audit_events, sa
 
 **Takeaway:** Risk determines what we test and where.
 
-## Slide 13 — JaCoCo results
+## Slide 13 — Quality results
 
-**Speaker:** Mohamed Hemdan · **Time:** 0:40
+**Speaker:** Mohamed Hemdan · **Time:** 0:50
 
-“This is the backend coverage snapshot measured on 19 November: 93.3 percent of lines, 92.6 percent of instructions, 76.7 percent of branches, 93.8 percent of methods and 99.5 percent of classes. Separately, the backend JUnit suite recorded 700 tests executed and 700 passed on 2 December. These are different evidence snapshots, so we label their dates rather than implying they came from one run. Coverage measures exercised code; it is not proof that every behaviour is correct.”
+“This is the backend coverage snapshot measured on 19 November: 93.3 percent of lines, 92.6 percent of instructions, 76.7 percent of branches, 93.8 percent of methods and 99.5 percent of classes. Separately, the backend JUnit suite recorded 700 tests executed and 700 passed on 2 December. These are different evidence snapshots, so keep their dates in the presenter notes rather than implying they came from one run. Coverage measures exercised code; it is not proof that every behaviour is correct.”
 
-**Takeaway:** The numbers are measured, dated and kept in their proper scope.
+**Takeaway:** The numbers are measured and kept in their proper scope; exact snapshot dates stay in the presenter notes.
 
 ## Slide 14 — JUnit logic live demo
 
@@ -257,9 +257,9 @@ This diagram shows nine core tables. Three supporting tables are intentionally o
 
 JUnit logic tests verify deterministic rules. JUnit integration tests boot the Spring and JPA layer and verify persistence. Postman exercises the real HTTP API, including authentication and ownership. Selenium drives the browser and checks the user journey. We'll demonstrate each tool live, one at a time.”
 
-### [SLIDE 13 — JaCoCo results · 0:40]
+### [SLIDE 13 — Quality results · 0:50]
 
-**MOHAMED:** “This is the backend coverage snapshot measured on 19 November: 93.3 percent of lines, 92.6 percent of instructions, 76.7 percent of branches, 93.8 percent of methods and 99.5 percent of classes. Separately, the backend JUnit suite recorded 700 tests executed and 700 passed on 2 December. These are different evidence snapshots, so we label their dates rather than implying they came from one run. Coverage measures exercised code; it isn't proof that every behaviour is correct.”
+**MOHAMED:** “This is the backend coverage snapshot measured on 19 November: 93.3 percent of lines, 92.6 percent of instructions, 76.7 percent of branches, 93.8 percent of methods and 99.5 percent of classes. Separately, the backend JUnit suite recorded 700 tests executed and 700 passed on 2 December. These are different evidence snapshots, so keep their dates in the presenter notes rather than implying they came from one run. Coverage measures exercised code; it isn't proof that every behaviour is correct.” The exact snapshot dates are in the presenter notes, not on the slide.
 
 ### [SLIDE 14 — JUnit logic live demo · 0:45]
 

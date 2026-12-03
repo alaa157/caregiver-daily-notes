@@ -11,7 +11,7 @@
 
 **Working base commit before continuation edits:** `b18daa7`
 
-**Continuation commit pushed:** `7e9050d`
+**Continuation revision:** see the latest commit on `docs/depi-presentation-opening`
 
 **Pull request:** [#1128 — Rework DEPI presentation opening](https://github.com/alaa157/caregiver-daily-notes/pull/1128)
 
@@ -24,9 +24,11 @@
 
 ## 1. Current state
 
-The presentation now contains **19 slides**. Slides 1–6 are the approved opening and remain visually unchanged apart from the corrected total-slide footer (19). Slides 7–19 are the new continuation: architecture, Java class relationships, a live DailyNoteService code handoff, database overview and ERD, testing strategy, JaCoCo evidence, four live testing demonstrations, a defect/manual-retest report, and the web application demo.
+The presentation now contains **19 slides**. Slides 1–6 are the approved opening and remain visually unchanged apart from the corrected total-slide footer (19). Slides 7–19 are the new continuation: architecture, Java class relationships, a live DailyNoteService code handoff, database overview and ERD, testing strategy, a four-panel quality-results slide, four live testing demonstrations, a defect/manual-retest report, and the web application demo.
 
-The editable deck, browser deck, notes, script and presentation assets are committed and pushed to branch `docs/depi-presentation-opening` in commit `7e9050d`. PR #1128 remains open for review.
+The editable deck, browser deck, notes, script and presentation assets are maintained on branch `docs/depi-presentation-opening`. PR #1128 remains open for review.
+
+**Latest visual revision in this working session:** slide 13 now uses a balanced 2×2 results grid inspired by the previous deck; slides 18–19 have corrected card sizing, spacing and alignment. The visible results slide has no dates or coverage bars. The date provenance remains in the speaker notes.
 
 ### Current presentation files
 
@@ -171,7 +173,7 @@ The presentation is an academic / technical DEPI Software Testing demonstration,
 | 10 | Database overview | One high-level slide for PostgreSQL, JPA/Hibernate, Flyway and data integrity. |
 | 11 | PostgreSQL ERD | One separate ERD slide based on backend Flyway migrations. Show 9 core tables; 3 supporting tables are omitted from the presentation diagram. |
 | 12 | Testing approach | Risk-based overview of JUnit logic, JUnit integration, Postman API and Selenium browser coverage. |
-| 13 | JaCoCo results | Dated backend line, instruction, branch, method and class coverage; separately label the 700/700 JUnit execution snapshot. |
+| 13 | Quality results | A 2×2 evidence grid modelled on the previous deck: JUnit, JaCoCo, Postman and Selenium. No visible run dates or horizontal metric bars; exact snapshot dates stay in presenter notes. |
 | 14 | JUnit logic live demo | Leave the deck and run SafetySignalEvaluatorTest. |
 | 15 | JUnit database/integration live demo | Leave the deck and run MedicationIntakeEventRepositoryTest. |
 | 16 | API live demo — Postman | Leave the deck and run the collection in Postman desktop Collection Runner. |
@@ -342,7 +344,7 @@ This remains a suggested split; confirm with the team before final rehearsal.
 
 ## 10. Pull request and continuation checklist
 
-Current work is on `docs/depi-presentation-opening`, latest continuation commit `7e9050d`, pushed to PR #1128. The PR remains open; do not merge unless the user explicitly asks.
+Current work is on `docs/depi-presentation-opening`, latest continuation changes, pushed to PR #1128. The PR remains open; do not merge unless the user explicitly asks.
 
 ### Next review checklist
 

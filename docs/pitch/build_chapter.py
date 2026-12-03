@@ -235,26 +235,54 @@ def add_slides(prs):
         2.62,5.29,9.50,.42,10.3,WHITE,True,PP_ALIGN.CENTER)
     footer(s,12,"Testing approach")
 
-    # 13 — JACOCO
+    # 13 — QUALITY RESULTS (2x2 evidence grid; no visible run dates or progress bars)
     s=prs.slides.add_slide(blank); bg(s,DARK)
-    txt(s,"QUALITY EVIDENCE",.80,.61,4.0,.24,9.5,CLAY_LIGHT,True)
-    txt(s,"Strong backend coverage. Clear evidence dates.",.80,1.03,11.8,.64,27,WHITE,True)
-    txt(s,"JaCoCo snapshot · 19 Nov 2026",.84,1.78,5.2,.30,11,"DCE5D6",False)
-    measures=[("LINE","93.3%"),("INSTRUCTION","92.6%"),("BRANCH","76.7%"),("METHOD","93.8%"),("CLASS","99.5%")]
-    for i,(lab,val) in enumerate(measures):
-        y=2.35+i*.64
-        txt(s,lab,.92,y,1.72,.23,9.1,"DCE5D6",True)
-        rect(s,2.78,y+.03,6.14,.16,"425E4E","425E4E",True)
-        width=6.14*float(val.strip("%"))/100
-        rect(s,2.78,y+.03,width,.16,CLAY_LIGHT,CLAY_LIGHT,True)
-        txt(s,val,9.15,y-.02,1.02,.28,11,WHITE,True,PP_ALIGN.RIGHT)
-    rect(s,10.52,2.40,2.05,2.75,"274F3C","547564",True)
-    txt(s,"700 / 700",10.70,2.86,1.68,.50,20,WHITE,True,PP_ALIGN.CENTER)
-    txt(s,"JUnit tests\npassed",10.70,3.50,1.68,.60,11,"DCE5D6",True,PP_ALIGN.CENTER)
-    txt(s,"Execution snapshot\n2 Dec 2026",10.70,4.33,1.68,.42,8.1,CLAY_LIGHT,False,PP_ALIGN.CENTER)
-    txt(s,"Different evidence dates: coverage was last verified on 19 Nov; the 700-test execution was recorded on 2 Dec.",
-        .88,6.13,11.6,.38,9.3,"DCE5D6",False,PP_ALIGN.CENTER)
-    footer(s,13,"JaCoCo",dark=True)
+    txt(s,"QUALITY · EVIDENCE",.80,.58,4.2,.24,9.5,CLAY_LIGHT,True)
+    txt(s,"Measured quality. Documented evidence.",.80,.98,11.8,.54,25.5,WHITE,True)
+    txt(s,"Executed test results and measured backend coverage.",.84,1.55,11.5,.25,10.2,"DCE5D6",False)
+
+    panels=[(.72,1.94,5.88,1.82),(6.78,1.94,5.84,1.82),
+            (.72,3.94,5.88,1.82),(6.78,3.94,5.84,1.82)]
+    for x,y,w,h in panels:
+        rect(s,x,y,w,h,"274F3C","547564",True)
+
+    # Backend JUnit result
+    txt(s,"BACKEND · JUNIT",.96,2.13,2.72,.23,9.1,CLAY_LIGHT,True)
+    rect(s,4.77,2.10,1.48,.29,"425E4E","425E4E",True)
+    txt(s,"EXECUTED · PASSING",4.83,2.14,1.36,.20,6.8,CLAY_LIGHT,True,PP_ALIGN.CENTER)
+    txt(s,"700 / 700",.96,2.46,3.35,.60,31,WHITE,True)
+    txt(s,"JUnit tests passed",.99,3.09,2.36,.24,10.2,"DCE5D6",True)
+    txt(s,"0 failures · 0 errors · JUnit 5 + Spring Boot Test",.99,3.42,5.30,.20,8.3,"C3CFC5",False)
+
+    # JaCoCo coverage — typographic metrics, no instruction / branch bars
+    txt(s,"JaCoCo · BACKEND COVERAGE",7.02,2.13,3.30,.23,9.1,CLAY_LIGHT,True)
+    txt(s,"93.3%",7.02,2.43,1.85,.61,30,WHITE,True)
+    txt(s,"LINE COVERAGE",8.84,2.72,1.40,.18,7.8,"DCE5D6",True)
+    txt(s,"INSTRUCTION  92.6%",7.05,3.20,2.35,.19,8.8,"DCE5D6",False)
+    txt(s,"BRANCH  76.7%",9.74,3.20,2.53,.19,8.8,"DCE5D6",False)
+    txt(s,"METHOD  93.8%",7.05,3.48,2.35,.19,8.8,"DCE5D6",False)
+    txt(s,"CLASS  99.5%",9.74,3.48,2.53,.19,8.8,"DCE5D6",False)
+
+    # Postman API result
+    txt(s,"API · POSTMAN",.96,4.13,2.72,.23,9.1,CLAY_LIGHT,True)
+    rect(s,4.77,4.10,1.48,.29,"425E4E","425E4E",True)
+    txt(s,"EXECUTED · PASSING",4.83,4.14,1.36,.20,6.8,CLAY_LIGHT,True,PP_ALIGN.CENTER)
+    txt(s,"92 / 92",.96,4.46,3.05,.60,31,WHITE,True)
+    txt(s,"API requests passed",.99,5.09,2.55,.24,10.2,"DCE5D6",True)
+    txt(s,"124 assertions · 0 failures · Postman collection regression",.99,5.42,5.30,.20,8.3,"C3CFC5",False)
+
+    # Selenium — preserve the pinned-revision qualification
+    txt(s,"BROWSER · SELENIUM",7.02,4.13,3.30,.23,9.1,CLAY_LIGHT,True)
+    rect(s,10.58,4.10,1.72,.29,"425E4E","425E4E",True)
+    txt(s,"PINNED REVISION",10.64,4.14,1.60,.20,6.9,CLAY_LIGHT,True,PP_ALIGN.CENTER)
+    txt(s,"216",7.02,4.46,1.60,.60,31,WHITE,True)
+    txt(s,"passed · 8 profiles",8.56,4.78,2.05,.23,10.0,"DCE5D6",True)
+    txt(s,"Historical Task 9 run on a pinned earlier revision — not current-branch evidence.",
+        7.05,5.25,5.24,.34,8.1,"C3CFC5",False,valign=MSO_ANCHOR.TOP)
+
+    txt(s,"EVIDENCE SCOPE  ·  JUnit and Postman are passing snapshots; JaCoCo is a separate coverage report; Selenium remains tied to a pinned earlier revision.",
+        .84,6.02,11.78,.42,8.1,"DCE5D6",False,PP_ALIGN.CENTER)
+    footer(s,13,"Quality evidence",dark=True)
 
     # 14 — JUNIT LOGIC LIVE
     s=prs.slides.add_slide(blank)
@@ -291,47 +319,51 @@ def add_slides(prs):
     # 18 — DEFECTS / MANUAL TEST REPORT
     s=prs.slides.add_slide(blank); bg(s)
     header(s,"Defects & manual verification","A test result becomes useful when it is reproducible.",
-           "Close the testing section by opening the defect register and walking through one real report.")
-    rect(s,.78,2.20,2.45,2.30,DARK,DARK,True)
-    txt(s,"14",1.02,2.54,1.96,.72,36,WHITE,True,PP_ALIGN.CENTER)
-    txt(s,"documented defects",1.02,3.43,1.96,.42,10.2,"DCE5D6",True,PP_ALIGN.CENTER)
-    txt(s,"Current register",1.02,4.03,1.96,.22,8.2,CLAY_LIGHT,False,PP_ALIGN.CENTER)
-    rect(s,3.55,2.20,8.97,2.30,SOFT,SOFT,True)
-    txt(s,"REPORT WALKTHROUGH · DEF-004",3.88,2.48,7.9,.24,9,CLAY,True)
-    txt(s,"Typed correction on a note with never-recorded fields",3.88,2.91,7.9,.36,15,INK,True)
-    txt(s,"Expected: correction saved and history replayed.  Earlier result: HTTP 500.  Fix: canonical defaults for null observation states.  Verification: 18/18 focused controller tests and 700/700 backend suite.",
-        3.88,3.47,8.00,.82,9.4,MUTED,False,valign=MSO_ANCHOR.TOP)
-    labels=[
-      ("REPRODUCE","Use a synthetic note with a never-recorded observation."),
-      ("COMPARE","Check expected versus actual; capture screen / response evidence."),
-      ("RETEST","Repeat the same steps after the fix; confirm original history remains intact.")]
-    for i,(h,b) in enumerate(labels):
-        x=.82+i*4.00
-        card(s,x,4.92,3.66,1.10,f"0{i+1}",h,b,WHITE)
+           "Use one real report to show how a finding is recorded, fixed and retested.")
+    rect(s,.78,2.18,2.45,2.20,DARK,DARK,True)
+    txt(s,"14",1.02,2.48,1.96,.72,36,WHITE,True,PP_ALIGN.CENTER)
+    txt(s,"documented defects",1.02,3.36,1.96,.40,10.2,"DCE5D6",True,PP_ALIGN.CENTER)
+    txt(s,"Current register",1.02,3.94,1.96,.22,8.2,CLAY_LIGHT,False,PP_ALIGN.CENTER)
+    rect(s,3.55,2.18,8.97,2.20,SOFT,SOFT,True)
+    txt(s,"REPORT WALKTHROUGH · DEF-004",3.88,2.44,7.90,.23,9,CLAY,True)
+    txt(s,"Typed correction on a note with never-recorded fields",3.88,2.83,7.98,.38,14.2,INK,True)
+    txt(s,"Historic issue: HTTP 500 when correcting a note with a Not recorded observation. Fixed with canonical defaults for null observation states; verified by 18/18 focused controller tests and the 700/700 backend suite.",
+        3.88,3.36,8.02,.72,9.3,MUTED,False,valign=MSO_ANCHOR.TOP)
+
+    process=[
+      ("01","REPRODUCE","Create a synthetic note with an observation still marked Not recorded."),
+      ("02","COMPARE","Record expected versus actual behaviour and capture response or screen evidence."),
+      ("03","RETEST","Save a typed correction; confirm the original stays unchanged in history.")]
+    for i,(n,h,b) in enumerate(process):
+        x=.76+i*4.02
+        rect(s,x,4.66,3.82,1.28,WHITE,BORDER,True)
+        txt(s,n,x+.20,4.80,.40,.20,9.2,CLAY,True)
+        txt(s,h,x+.20,5.08,3.40,.23,10.8,INK,True)
+        txt(s,b,x+.20,5.42,3.40,.40,8.5,MUTED,False,valign=MSO_ANCHOR.TOP)
     txt(s,"Open: docs/pitch/assets/defect-register.csv  ·  Full reports: docs/testing/defects/",
-        .88,6.22,11.55,.25,8.6,PINE,True,PP_ALIGN.CENTER)
+        .88,6.16,11.55,.22,8.4,PINE,True,PP_ALIGN.CENTER)
     footer(s,18,"Defects / manual test")
 
     # 19 — LIVE WEB DEMO
     s=prs.slides.add_slide(blank); bg(s,DARK)
     txt(s,"FINAL LIVE DEMO",.82,.64,4.0,.24,9.5,CLAY_LIGHT,True)
-    txt(s,"See the record move through the real application.",.82,1.10,11.8,.76,27,WHITE,True)
-    txt(s,"Web client → REST API → Java backend → PostgreSQL",.86,1.96,11.3,.36,13,"DCE5D6",False)
+    txt(s,"See the record move through the real application.",.82,1.10,11.72,.76,27,WHITE,True)
+    txt(s,"Web client → REST API → Java backend → PostgreSQL",.86,1.96,11.50,.36,13,"DCE5D6",False)
     flow=[
       ("01","SIGN IN"),("02","SELECT\nRECIPIENT"),("03","CREATE\nNOTE"),
       ("04","SAVE &\nRETRIEVE"),("05","ADD A\nCORRECTION"),("06","REVIEW\nHISTORY")]
     for i,(n,label) in enumerate(flow):
-        x=.82+i*2.05
-        rect(s,x,3.00,1.74,1.40,"274F3C","547564",True)
-        txt(s,n,x+.16,3.20,.42,.22,9,CLAY_LIGHT,True)
-        txt(s,label,x+.16,3.61,1.42,.55,11.2,WHITE,True,PP_ALIGN.CENTER)
-        if i<5: txt(s,"→",x+1.76,3.49,.28,.30,17,CLAY_LIGHT,True,PP_ALIGN.CENTER)
-    rect(s,.88,5.05,11.55,.82,"F4F6F1","F4F6F1",True)
-    txt(s,"THE PROOF",1.15,5.25,1.28,.22,8.5,PINE,True)
+        x=.84+i*1.99
+        rect(s,x,3.00,1.70,1.42,"274F3C","547564",True)
+        txt(s,n,x+.15,3.19,.42,.22,9,CLAY_LIGHT,True)
+        txt(s,label,x+.13,3.60,1.44,.58,10.7,WHITE,True,PP_ALIGN.CENTER)
+        if i<5: txt(s,"→",x+1.73,3.52,.23,.30,16,CLAY_LIGHT,True,PP_ALIGN.CENTER)
+    rect(s,.84,5.05,11.66,.84,"F4F6F1","F4F6F1",True)
+    txt(s,"THE PROOF",1.10,5.29,1.24,.22,8.5,PINE,True)
     txt(s,"The original note remains intact. The correction is separate, visible and traceable.",
-        2.62,5.18,9.35,.36,12,INK,True,PP_ALIGN.CENTER)
+        2.50,5.20,9.70,.38,11.4,INK,True,PP_ALIGN.CENTER)
     txt(s,"Use prepared synthetic accounts and data only. Close: Care, recorded. Continuity, protected.",
-        .88,6.23,11.5,.30,9.4,"DCE5D6",False,PP_ALIGN.CENTER)
+        .88,6.23,11.50,.30,9.4,"DCE5D6",False,PP_ALIGN.CENTER)
     footer(s,19,"Live application demo",dark=True)
 
 def build():
