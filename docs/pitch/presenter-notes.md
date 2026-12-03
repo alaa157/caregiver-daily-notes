@@ -20,7 +20,7 @@ Companion to rafeek-pitch-deck.html and rafeek-pitch-deck.pptx. Press **N** in t
 | 10 | End-to-end system workflow | Ebrahim Ahmed | 2:30 |
 | 11 | Database overview | Mohamed Hemdan | 0:45 |
 | 12 | PostgreSQL ERD | Mohamed Hemdan | 1:15 |
-| 13 | Quality results & TDD approach | Alaa Shehata | 1:30 |
+| 13 | Quality results & TDD approach | Mohamed Hemdan | 1:30 |
 | 14 | JUnit logic live demo | Mohamed Hemdan | 1:45 |
 | 15 | JUnit database integration demo | Ebrahim Ahmed | 1:45 |
 | 16 | API live demo — Postman desktop | Alaa Shehata | 2:15 |
@@ -32,9 +32,9 @@ Companion to rafeek-pitch-deck.html and rafeek-pitch-deck.pptx. Press **N** in t
 
 The 30-minute allocation includes speaker handoffs and live tool interaction. Keep audience Q&A after the timed presentation unless the event organiser has included it in the same slot.
 
-**Speaker allocation:** Alaa 13:15 · Mahmoud 7:15 · Ebrahim 5:45 · Mohamed 3:45.
+**Speaker allocation:** Alaa 11:45 · Mahmoud 7:15 · Ebrahim 5:45 · Mohamed 5:15.
 
-**Narrative order:** Alaa opens on slides 1–5; Mahmoud presents technology, architecture and testing strategy on slides 6–8; Ebrahim explains the class diagram, OOP concepts, end-to-end system flow and safe-save behaviour on slides 9–10, then returns for database integration on slide 15; Mohamed explains the database and ERD on slides 11–12 and the JUnit logic demo on slide 14; Alaa returns for quality evidence, Postman, the web application demo and close; Mahmoud presents Selenium and defect reporting on slides 17–18.
+**Narrative order:** Alaa opens on slides 1–5; Mahmoud presents technology, architecture and testing strategy on slides 6–8; Ebrahim explains the class diagram, OOP concepts, end-to-end system flow and safe-save behaviour on slides 9–10, then returns for database integration on slide 15; Mohamed presents the database, ERD, quality results and TDD approach on slides 11–14; Alaa returns for Postman, the web application demo and close on slides 16 and 19–20; Mahmoud presents Selenium and defect reporting on slides 17–18.
 
 ---
 
@@ -130,7 +130,7 @@ Use docs/pitch/assets/backend-postgresql-erd.png. Explain caregiver → recipien
 
 ## Slide 13 — Quality results and TDD
 
-**Speaker:** Alaa Shehata · **Time:** 1:30
+**Speaker:** Mohamed Hemdan · **Time:** 1:30
 
 Report 700/700 backend JUnit tests passed with zero failures/errors. Explain JaCoCo values: 93.2% line, 92.5% instruction, 76.5% branch, 93.8% method and 99.5% class coverage. Postman CI: 95 requests, 95 scripts, 129 assertions and zero failures. Selenium 216 is a historical result from pinned revision 30b01f08…, not current-branch evidence.
 

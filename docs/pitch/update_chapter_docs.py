@@ -20,7 +20,7 @@ run_block = """## Run of show — 30 minutes
 | 10 | End-to-end system workflow | Ebrahim Ahmed | 2:30 |
 | 11 | Database overview | Mohamed Hemdan | 0:45 |
 | 12 | PostgreSQL ERD | Mohamed Hemdan | 1:15 |
-| 13 | Quality results & TDD approach | Alaa Shehata | 1:30 |
+| 13 | Quality results & TDD approach | Mohamed Hemdan | 1:30 |
 | 14 | JUnit logic live demo | Mohamed Hemdan | 1:45 |
 | 15 | JUnit database integration demo | Ebrahim Ahmed | 1:45 |
 | 16 | API live demo — Postman desktop | Alaa Shehata | 2:15 |
@@ -32,9 +32,9 @@ run_block = """## Run of show — 30 minutes
 
 The 30-minute allocation includes speaker handoffs and live tool interaction. Keep audience Q&A after the timed presentation unless the event organiser has included it in the same slot.
 
-**Speaker allocation:** Alaa 13:15 · Mahmoud 7:15 · Ebrahim 5:45 · Mohamed 3:45.
+**Speaker allocation:** Alaa 11:45 · Mahmoud 7:15 · Ebrahim 5:45 · Mohamed 5:15.
 
-**Narrative order:** Alaa opens on slides 1–5; Mahmoud presents technology, architecture and testing strategy on slides 6–8; Ebrahim explains the class diagram, OOP concepts, end-to-end system flow and safe-save behaviour on slides 9–10, then returns for database integration on slide 15; Mohamed explains the database and ERD on slides 11–12 and the JUnit logic demo on slide 14; Alaa returns for quality evidence, Postman, the web application demo and close; Mahmoud presents Selenium and defect reporting on slides 17–18.
+**Narrative order:** Alaa opens on slides 1–5; Mahmoud presents technology, architecture and testing strategy on slides 6–8; Ebrahim explains the class diagram, OOP concepts, end-to-end system flow and safe-save behaviour on slides 9–10, then returns for database integration on slide 15; Mohamed presents the database, ERD, quality results and TDD approach on slides 11–14; Alaa returns for Postman, the web application demo and close on slides 16 and 19–20; Mahmoud presents Selenium and defect reporting on slides 17–18.
 
 ---
 """
@@ -77,7 +77,7 @@ Use docs/pitch/assets/backend-postgresql-erd.png. Explain caregiver → recipien
 
 ## Slide 13 — Quality results and TDD
 
-**Speaker:** Alaa Shehata · **Time:** 1:30
+**Speaker:** Mohamed Hemdan · **Time:** 1:30
 
 Report 700/700 backend JUnit tests passed with zero failures/errors. Explain JaCoCo values: 93.2% line, 92.5% instruction, 76.5% branch, 93.8% method and 99.5% class coverage. Postman CI: 95 requests, 95 scripts, 129 assertions and zero failures. Selenium 216 is a historical result from pinned revision 30b01f08…, not current-branch evidence.
 
@@ -185,7 +185,7 @@ So the complete web path is React → REST API → Java and Spring Boot → Post
 
 ---
 
-## ACT IV — MOHAMED HEMDAN: DATABASE AND LOGIC TEST (slides 11–12, 14)
+## ACT IV — MOHAMED HEMDAN: DATABASE, QUALITY EVIDENCE AND LOGIC TEST (slides 11–14)
 
 ### [SLIDE 11 — database overview · 0:45]
 
@@ -207,11 +207,9 @@ This presentation diagram shows nine core tables. The full schema contains twelv
 
 ---
 
-## ACT V — ALAA SHEHATA: QUALITY EVIDENCE AND LIVE DEMONSTRATIONS (slides 13, 16, 19–20)
-
 ### [SLIDE 13 — quality results · 1:30]
 
-**ALAA:** “This slide brings the evidence together, but the four panels measure different things.
+**MOHAMED:** “This slide brings the evidence together, but the four panels measure different things.
 
 The backend JUnit suite recorded 700 tests passed, with zero failures and zero errors. JaCoCo measured 93.2 percent line coverage, 92.5 percent instruction coverage, 76.5 percent branch coverage, 93.8 percent method coverage and 99.5 percent class coverage. The expanded Postman collection passed 95 requests and 129 assertions in its dedicated CI run. The Selenium figure is 216 executions across eight language and viewport profiles, but that result belongs to a pinned earlier application revision, not the current presentation branch.
 
@@ -246,6 +244,8 @@ mvn -f backend/pom.xml -Dtest=MedicationIntakeEventRepositoryTest test
 This is database integration testing using an isolated test database, not production data. We can explain what the result proves without opening the implementation.”
 
 **[SHOW THE PASSING TEST SUMMARY ONLY.]**
+
+## ACT V — ALAA SHEHATA: LIVE DEMONSTRATIONS (slides 16, 19–20)
 
 ### [SLIDE 16 — API testing with Postman · 2:15]
 
@@ -338,10 +338,10 @@ Pause, make eye contact and leave the closing slide visible.
 ## Final delivery checklist
 
 - Target runtime is exactly **30:00**, including live demonstrations and handoffs.
-- Alaa presents slides 1–5, 13, 16, 19 and 20.
+- Alaa presents slides 1–5, 16, 19 and 20.
 - Mahmoud Hewidy presents slides 6–8, 17 and 18.
 - Ebrahim Ahmed presents slides 9, 10 and 15.
-- Mohamed Hemdan presents slides 11, 12 and 14.
+- Mohamed Hemdan presents slides 11–14.
 - Explain the 700 tests as an accumulated backend JUnit regression suite; do not double-count the live logic and integration examples.
 - Keep coverage provenance, Selenium pinned-revision caveat and Newman-versus-Postman distinction clear.
 - Use synthetic data only. Never display real care-recipient data, passwords, tokens or provider keys.
@@ -353,7 +353,7 @@ def main():
     notes = re.sub(r"\*\*DEPI Software Testing Track · Capstone(?: 2026)? · .*?\*\*",
                    "**DEPI Software Testing Track · Capstone · 20 slides · 30-minute run**",
                    notes, count=1)
-    notes = re.sub(r"## Run of show\n.*?\n---\n\n## Slide 01",
+    notes = re.sub(r"## Run of show.*?\n---\n\n## Slide 01",
                    run_block + "\n---\n\n## Slide 01",
                    notes, count=1, flags=re.S)
     start = notes.find("## Slide 07")

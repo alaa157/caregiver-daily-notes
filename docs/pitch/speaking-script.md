@@ -88,7 +88,7 @@ So the complete web path is React → REST API → Java and Spring Boot → Post
 
 ---
 
-## ACT IV — MOHAMED HEMDAN: DATABASE AND LOGIC TEST (slides 11–12, 14)
+## ACT IV — MOHAMED HEMDAN: DATABASE, QUALITY EVIDENCE AND LOGIC TEST (slides 11–14)
 
 ### [SLIDE 11 — database overview · 0:45]
 
@@ -110,11 +110,9 @@ This presentation diagram shows nine core tables. The full schema contains twelv
 
 ---
 
-## ACT V — ALAA SHEHATA: QUALITY EVIDENCE AND LIVE DEMONSTRATIONS (slides 13, 16, 19–20)
-
 ### [SLIDE 13 — quality results · 1:30]
 
-**ALAA:** “This slide brings the evidence together, but the four panels measure different things.
+**MOHAMED:** “This slide brings the evidence together, but the four panels measure different things.
 
 The backend JUnit suite recorded 700 tests passed, with zero failures and zero errors. JaCoCo measured 93.2 percent line coverage, 92.5 percent instruction coverage, 76.5 percent branch coverage, 93.8 percent method coverage and 99.5 percent class coverage. The expanded Postman collection passed 95 requests and 129 assertions in its dedicated CI run. The Selenium figure is 216 executions across eight language and viewport profiles, but that result belongs to a pinned earlier application revision, not the current presentation branch.
 
@@ -149,6 +147,8 @@ mvn -f backend/pom.xml -Dtest=MedicationIntakeEventRepositoryTest test
 This is database integration testing using an isolated test database, not production data. We can explain what the result proves without opening the implementation.”
 
 **[SHOW THE PASSING TEST SUMMARY ONLY.]**
+
+## ACT V — ALAA SHEHATA: LIVE DEMONSTRATIONS (slides 16, 19–20)
 
 ### [SLIDE 16 — API testing with Postman · 2:15]
 
@@ -241,10 +241,10 @@ Pause, make eye contact and leave the closing slide visible.
 ## Final delivery checklist
 
 - Target runtime is exactly **30:00**, including live demonstrations and handoffs.
-- Alaa presents slides 1–5, 13, 16, 19 and 20.
+- Alaa presents slides 1–5, 16, 19 and 20.
 - Mahmoud Hewidy presents slides 6–8, 17 and 18.
 - Ebrahim Ahmed presents slides 9, 10 and 15.
-- Mohamed Hemdan presents slides 11, 12 and 14.
+- Mohamed Hemdan presents slides 11–14.
 - Explain the 700 tests as an accumulated backend JUnit regression suite; do not double-count the live logic and integration examples.
 - Keep coverage provenance, Selenium pinned-revision caveat and Newman-versus-Postman distinction clear.
 - Use synthetic data only. Never display real care-recipient data, passwords, tokens or provider keys.

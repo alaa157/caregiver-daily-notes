@@ -15,16 +15,15 @@
 
 The repository contains a **20-slide DEPI Software Testing capstone presentation** for Rafeek (رفيق). The presentation now has a **30-minute, four-speaker run of show** that includes the live testing demonstrations and connected web application demo.
 
-The current working branch for this revision is `docs/script-v2`. Slide 9 restores the Java class diagram and OOP overview, slide 10 gives the end-to-end system workflow, and the IDE/source-code walkthrough is removed. Final speaker split: Alaa 1–5, 13, 16, 19–20; Mahmoud 6–8, 17–18; Ebrahim 9–10, 15; Mohamed 11–12, 14.
+The current working branch for this revision is `docs/script-v2`. Slide 9 restores the Java class diagram and OOP overview, slide 10 gives the end-to-end system workflow, and the IDE/source-code walkthrough is removed. Final speaker split: Alaa 1–5, 16, 19–20; Mahmoud 6–8, 17–18; Ebrahim 9–10, 15; Mohamed 11–14.
 
 ### Current presentation flow
 
 - **Slides 1–5 — Alaa:** opening, team and GitHub collaboration, problem/solution and core capabilities.
 - **Slides 6–8 — Mahmoud Hewidy:** technology stack, connected application architecture and risk-led testing strategy.
 - **Slides 9–10 — Ebrahim Ahmed:** Java class diagram and OOP overview, followed by the complete daily-note system workflow. Explain controller/service/repository/audit responsibilities, encapsulation, inheritance and abstraction. No IDE or source-code walkthrough.
-- **Slides 11–12 — Mohamed Hemdan:** PostgreSQL database overview and ERD.
-- **Slide 13 — Alaa:** quality evidence and the test-first/TDD approach.
-- **Slides 14–15 — Mohamed / Ebrahim:** JUnit logic demo, then database integration demo.
+- **Slides 11–14 — Mohamed Hemdan:** PostgreSQL database overview, ERD, quality evidence/TDD approach and JUnit logic demo.
+- **Slide 15 — Ebrahim Ahmed:** JUnit database integration demo.
 - **Slide 16 — Alaa:** Postman desktop Collection Runner.
 - **Slides 17–18 — Mahmoud:** Selenium browser demo and formal defects PDF walkthrough.
 - **Slides 19–20 — Alaa:** connected web application demo and close.
@@ -188,7 +187,7 @@ The planned **30:00** includes speaker handoffs and live tool interaction. Q&A s
 | 10 | End-to-end system workflow | Ebrahim Ahmed | 2:30 | Lost confirmation, safe retry, one saved note and separate correction |
 | 11 | Database overview | Mohamed Hemdan | 0:45 | PostgreSQL, JPA/Hibernate, Flyway and integrity |
 | 12 | PostgreSQL ERD | Mohamed Hemdan | 1:15 | Nine core tables and important ownership/history relationships |
-| 13 | Quality results & TDD approach | Alaa Shehata | 1:30 | 700 backend tests, coverage and the test-first approach |
+| 13 | Quality results & TDD approach | Mohamed Hemdan | 1:30 | 700 backend tests, coverage and the test-first approach |
 | 14 | JUnit logic live demo | Mohamed Hemdan | 1:45 | Run SafetySignalEvaluatorTest |
 | 15 | JUnit database integration live demo | Ebrahim Ahmed | 1:45 | Run MedicationIntakeEventRepositoryTest |
 | 16 | API live demo — Postman desktop | Alaa Shehata | 2:15 | Run the collection in desktop Collection Runner |
@@ -197,7 +196,7 @@ The planned **30:00** includes speaker handoffs and live tool interaction. Q&A s
 | 19 | Connected web application demo | Alaa Shehata | 4:15 | Show note creation, history and separately traceable correction |
 | 20 | Closing | Alaa Shehata | 0:30 | Deliver the product close and invite questions |
 
-**Speaker allocation:** Alaa 13:15 · Mahmoud Hewidy 7:15 · Ebrahim Ahmed 5:45 · Mohamed Hemdan 3:45.
+**Speaker allocation:** Alaa 11:45 · Mahmoud Hewidy 7:15 · Ebrahim Ahmed 5:45 · Mohamed Hemdan 5:15.
 
 ## 6. Slide content and presenter handoffs
 
@@ -246,7 +245,7 @@ Use docs/pitch/assets/backend-class-diagram.png. Explain NoteController → Dail
 **10. End-to-end system workflow**
 Follow React → REST API → authentication/controller → DailyNoteService → DailyNoteRepository → PostgreSQL. Explain identity, validation, recipient ownership, transactional note+audit persistence, safe retry and separate traceable corrections. Android remains a standalone local-first Kotlin/Room app.
 
-### Slides 11–12 — Mohamed Hemdan: database and ERD
+### Slides 11–13 — Mohamed Hemdan: database, ERD and quality evidence
 
 **11. Database overview**
 Explain PostgreSQL as the relational store, JPA/Hibernate as the mapping layer, Flyway as versioned migrations, and foreign keys, uniqueness constraints and transactions as integrity controls. The full backend schema has twelve tables.
@@ -254,7 +253,7 @@ Explain PostgreSQL as the relational store, JPA/Hibernate as the mapping layer, 
 **12. PostgreSQL ERD**
 Use `docs/pitch/assets/backend-postgresql-erd.png` and its PlantUML source. Follow caregiver → recipient → daily notes, care-plan versions, medication records and intake events. Corrections use append-only batches/events. The diagram shows nine core tables; audit_events, safety_acknowledgements and recipient_create_requests are omitted for readability.
 
-### Slide 13 — Alaa: quality evidence and TDD
+### Slide 13 — Mohamed: quality evidence and TDD
 
 Explain the distinct evidence panels:
 - Backend JUnit: 700/700 passed, zero failures and zero errors.
@@ -460,7 +459,7 @@ Use pdfinfo to verify both PDFs have 20 pages. Inspect the actual rendered pages
 ### Completed in this branch
 
 - The speaking script and presenter notes have been rewritten for a 30:00 run of show and the requested four-speaker sequence.
-- The browser deck follows the 20-slide sequence: Alaa 1–5, 13, 16, 19–20; Mahmoud 6–8, 17–18; Ebrahim 9–10, 15; Mohamed 11–12, 14.
+- The browser deck follows the 20-slide sequence: Alaa 1–5, 16, 19–20; Mahmoud 6–8, 17–18; Ebrahim 9–10, 15; Mohamed 11–14.
 - The browser deck and HTML update source carry the new speaker assignments and slide timings.
 - Slide 13 browser/source evidence now shows 95/95 Postman requests and 129 assertions.
 - Slide 18 browser/source wording points to docs/testing/rafeek-defects-report.pdf and no longer presents a manual retest.
@@ -495,7 +494,7 @@ The browser deck includes a slide counter, progress indicator, presenter/speaker
 
 ### Timing
 
-The new planned presentation runtime is **30:00**, including live demos and speaker handoffs. Q&A follows the 30-minute slot unless the organiser explicitly includes it. Per-speaker allocation: Alaa 13:15, Mahmoud Hewidy 7:15, Ebrahim Ahmed 5:45, Mohamed Hemdan 3:45.
+The new planned presentation runtime is **30:00**, including live demos and speaker handoffs. Q&A follows the 30-minute slot unless the organiser explicitly includes it. Per-speaker allocation: Alaa 11:45, Mahmoud Hewidy 7:15, Ebrahim Ahmed 5:45, Mohamed Hemdan 5:15.
 
 ### Rehearsal checklist
 
