@@ -256,10 +256,10 @@ def add_slides(prs):
 
     # JaCoCo coverage — typographic metrics, no instruction / branch bars
     txt(s,"JaCoCo · BACKEND COVERAGE",7.02,2.13,3.30,.23,9.1,CLAY_LIGHT,True)
-    txt(s,"93.3%",7.02,2.43,1.85,.61,30,WHITE,True)
+    txt(s,"93.2%",7.02,2.43,1.85,.61,30,WHITE,True)
     txt(s,"LINE COVERAGE",8.84,2.72,1.40,.18,7.8,"DCE5D6",True)
-    txt(s,"INSTRUCTION  92.6%",7.05,3.20,2.35,.19,8.8,"DCE5D6",False)
-    txt(s,"BRANCH  76.7%",9.74,3.20,2.53,.19,8.8,"DCE5D6",False)
+    txt(s,"INSTRUCTION  92.5%",7.05,3.20,2.35,.19,8.8,"DCE5D6",False)
+    txt(s,"BRANCH  76.5%",9.74,3.20,2.53,.19,8.8,"DCE5D6",False)
     txt(s,"METHOD  93.8%",7.05,3.48,2.35,.19,8.8,"DCE5D6",False)
     txt(s,"CLASS  99.5%",9.74,3.48,2.53,.19,8.8,"DCE5D6",False)
 
@@ -381,7 +381,7 @@ def add_slides(prs):
     rect(s,7.08,0,.12,7.5,CLAY,CLAY,False)
     # Wordmark and editorial statement on the quiet side of the photograph.
     s.shapes.add_picture(str(ASSETS / "logo-white.png"), Inches(.82), Inches(.62), width=Inches(2.05))
-    txt(s,"DEPI · SOFTWARE TESTING CAPSTONE · 2026",.86,1.55,5.65,.25,8.8,CLAY_LIGHT,True)
+    txt(s,"DEPI · SOFTWARE TESTING CAPSTONE",.86,1.55,5.65,.25,8.8,CLAY_LIGHT,True)
     txt(s,"Care should never",.84,2.22,5.92,.58,28,WHITE,True,valign=MSO_ANCHOR.TOP)
     txt(s,"get lost in the handover.",.84,2.88,5.98,.63,27,CLAY_LIGHT,True,valign=MSO_ANCHOR.TOP)
     txt(s,"Rafeek keeps daily observations clear,\ncorrections traceable, and care teams\nconnected through a shared record.",

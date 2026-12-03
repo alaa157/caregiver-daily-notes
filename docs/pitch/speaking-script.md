@@ -1,6 +1,6 @@
 # Rafeek — DEPI Four-Speaker Presentation Script
 
-**Software Testing Track · Capstone 2026**
+**Software Testing Track · Capstone**
 
 ## Opening section — Alaa Shehata (slides 1–6)
 
@@ -46,8 +46,6 @@ We’ll focus on Java in the next section because it connects the application lo
 
 ## ACT II — ALAA SHEHATA / EBRAHIM AHMED (slides 7–11)
 
-## ACT II — ALAA SHEHATA / EBRAHIM AHMED (slides 7–11)
-
 ### [SLIDE 7 — application architecture · 0:35]
 
 “This is the path we will follow in the live demo: the React web client sends a request through the REST API. The Java Spring Boot backend authenticates the caregiver, validates the request, applies ownership and business rules, then reads or writes PostgreSQL.
@@ -90,7 +88,7 @@ JUnit logic tests verify deterministic rules. JUnit integration tests boot the S
 
 ### [SLIDE 13 — Quality results · 0:50]
 
-**MOHAMED:** “This is the backend coverage snapshot measured on 19 November: 93.3 percent of lines, 92.6 percent of instructions, 76.7 percent of branches, 93.8 percent of methods and 99.5 percent of classes. Separately, the backend JUnit suite recorded 700 tests executed and 700 passed on 2 December. These are different evidence snapshots, so keep their dates in the presenter notes rather than implying they came from one run. Coverage measures exercised code; it isn't proof that every behaviour is correct.” The exact snapshot dates are in the presenter notes, not on the slide.
+**MOHAMED:** “This is the backend coverage report from the latest run: 93.2 percent of lines, 92.5 percent of instructions, 76.5 percent of branches, 93.8 percent of methods and 99.5 percent of classes. Separately, the backend JUnit suite recorded 700 tests executed and 700 passed on 2 December. These are different evidence snapshots, so keep their dates in the presenter notes rather than implying they came from one run. Coverage measures exercised code; it isn't proof that every behaviour is correct.” The exact snapshot dates are in the presenter notes, not on the slide.
 
 ### [SLIDE 14 — JUnit logic live demo · 0:45]
 

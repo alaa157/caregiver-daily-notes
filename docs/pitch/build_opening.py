@@ -83,7 +83,7 @@ def build():
     txt(s,"A companion in every\nmoment of care.",.80,2.10,7.25,1.48,35,WHITE,True,valign=MSO_ANCHOR.TOP)
     txt(s,"A bilingual daily-care documentation and continuity platform.",.84,3.88,7.1,.60,16,"DCE5D6",False,valign=MSO_ANCHOR.TOP)
     box(s,.82,4.82,5.30,.42,"315D48","547564",True)
-    txt(s,"DEPI SOFTWARE TESTING TRACK   ·   CAPSTONE 2026",.99,4.88,4.96,.28,9.2,PALE,True,PP_ALIGN.CENTER)
+    txt(s,"DEPI SOFTWARE TESTING TRACK   ·   CAPSTONE",.99,4.88,4.96,.28,9.2,PALE,True,PP_ALIGN.CENTER)
     txt(s,"Project presentation",.85,5.55,3.3,.30,12,CLAY_LIGHT,True)
     box(s,10.87,.55,1.80,1.78,WHITE,WHITE,True)
     pic(s,ASSETS/"depi-logo.png",11.19,.64,w=1.16)
@@ -118,7 +118,7 @@ def build():
     line(s,6.03,5.92,6.03,6.37,BORDER,1)
     txt(s,"GROUP CODE",6.31,5.90,1.35,.16,7.5,CLAY,True)
     txt(s,"ONL5_SWD6_S2",6.31,6.10,2.10,.22,11,INK,True)
-    txt(s,"DEPI · Software Testing Track · 2026",9.03,6.06,3.30,.25,9.5,PINE,True,PP_ALIGN.RIGHT)
+    txt(s,"DEPI · Software Testing Track",9.03,6.06,3.30,.25,9.5,PINE,True,PP_ALIGN.RIGHT)
     footer(s,2,"Team")
 
     # 03 PROBLEM

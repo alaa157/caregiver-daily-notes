@@ -145,8 +145,8 @@ r'''<!-- ================= SLIDE 13 · QUALITY RESULTS ================= -->
       <div class="card" style="padding:28px 32px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)">
         <div style="font-size:18px;color:var(--clay-light);font-weight:900;letter-spacing:.08em">JaCoCo · BACKEND COVERAGE</div>
         <div style="display:grid;grid-template-columns:230px 1fr;gap:25px;align-items:center;margin-top:23px">
-          <div><div style="font-size:68px;line-height:1;font-weight:900;color:#fff">93.3%</div><div style="font-size:17px;color:#DCE5D6;font-weight:800;margin-top:8px">LINE COVERAGE</div></div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;row-gap:20px;column-gap:16px;font-size:18px;color:#DCE5D6"><div>INSTRUCTION<br><b style="font-size:23px;color:#fff">92.6%</b></div><div>BRANCH<br><b style="font-size:23px;color:#fff">76.7%</b></div><div>METHOD<br><b style="font-size:23px;color:#fff">93.8%</b></div><div>CLASS<br><b style="font-size:23px;color:#fff">99.5%</b></div></div>
+          <div><div style="font-size:68px;line-height:1;font-weight:900;color:#fff">93.2%</div><div style="font-size:17px;color:#DCE5D6;font-weight:800;margin-top:8px">LINE COVERAGE</div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;row-gap:20px;column-gap:16px;font-size:18px;color:#DCE5D6"><div>INSTRUCTION<br><b style="font-size:23px;color:#fff">92.5%</b></div><div>BRANCH<br><b style="font-size:23px;color:#fff">76.5%</b></div><div>METHOD<br><b style="font-size:23px;color:#fff">93.8%</b></div><div>CLASS<br><b style="font-size:23px;color:#fff">99.5%</b></div></div>
         </div>
       </div>
       <div class="card" style="padding:28px 32px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)">
@@ -164,7 +164,7 @@ r'''<!-- ================= SLIDE 13 · QUALITY RESULTS ================= -->
     <div style="font-size:17px;line-height:1.35;color:#C3CFC5;margin-top:22px"><b style="color:var(--clay-light)">EVIDENCE SCOPE:</b> JUnit and Postman are passing snapshots; JaCoCo is a separate coverage report; Selenium remains tied to a pinned earlier revision.</div>
   </div>
   <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-white.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Mohamed Hemdan</span><span>Quality evidence</span><span class="num">13 / 20</span></div></div>
-  <div class="notes">QUALITY RESULTS — 0:50. “This slide puts the evidence into one view. The backend JUnit suite recorded 700 tests executed and 700 passed on 2 December, with zero failures and zero errors. The Postman collection recorded 92 requests, 124 assertions and zero failures in the same CI snapshot. JaCoCo is a separate coverage report last verified on 19 November: 93.3 percent line, 92.6 percent instruction, 76.7 percent branch, 93.8 percent method and 99.5 percent class coverage. The Selenium snapshot has 216 passing executions across eight profiles, but it belongs to a pinned earlier Task 9 revision, not the current presentation branch. Keep those evidence scopes separate. Coverage measures exercised code; it is not proof that every behaviour is correct.” TRANSITION: “Let's run representative examples from these layers.”</div>
+  <div class="notes">QUALITY RESULTS — 0:50. “This slide puts the evidence into one view. The backend JUnit suite recorded 700 tests executed and 700 passed on 2 December, with zero failures and zero errors. The Postman collection recorded 92 requests, 124 assertions and zero failures in the same CI snapshot. JaCoCo is a separate coverage report from the latest run: 93.2 percent line, 92.5 percent instruction, 76.5 percent branch, 93.8 percent method and 99.5 percent class coverage. The Selenium snapshot has 216 passing executions across eight profiles, but it belongs to a pinned earlier Task 9 revision, not the current presentation branch. Keep those evidence scopes separate. Coverage measures exercised code; it is not proof that every behaviour is correct.” TRANSITION: “Let's run representative examples from these layers.”</div>
 </section></div>''',
 r'''<!-- ================= SLIDE 14 · JUNIT LOGIC LIVE ================= -->
 <div class="frame" id="f14"><section class="slide dark" data-speaker="Mohamed Hemdan" data-time="0:45">
@@ -288,7 +288,7 @@ r'''<!-- ================= SLIDE 20 · DEDICATED CLOSING ================= -->
   <div style="position:absolute;inset:0;display:grid;grid-template-columns:54% 46%;height:100%;">
     <div style="background:#1D4635;padding:72px 66px;display:flex;flex-direction:column;">
       <img src="assets/logo-white.png" alt="Rafeek" style="width:245px;height:auto;object-fit:contain;align-self:flex-start">
-      <div style="font-size:15px;letter-spacing:.14em;color:#E0A08C;font-weight:900;margin-top:90px">DEPI · SOFTWARE TESTING CAPSTONE · 2026</div>
+      <div style="font-size:15px;letter-spacing:.14em;color:#E0A08C;font-weight:900;margin-top:90px">DEPI · SOFTWARE TESTING CAPSTONE</div>
       <h1 style="font-size:57px;line-height:1.06;color:#fff;font-weight:900;margin:32px 0 0">Care should never</h1>
       <h1 style="font-size:54px;line-height:1.06;color:#E0A08C;font-weight:900;margin:8px 0 0">get lost in the handover.</h1>
       <p style="font-size:24px;line-height:1.42;color:#DCE5D6;max-width:650px;margin-top:34px">Rafeek keeps daily observations clear, corrections traceable, and care teams connected through a shared record.</p>

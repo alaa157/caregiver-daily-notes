@@ -1,6 +1,6 @@
 # Rafeek — DEPI Presentation Presenter Notes
 
-**DEPI Software Testing Track · Capstone 2026 · 20 slides**
+**DEPI Software Testing Track · Capstone · 20 slides**
 
 Companion to rafeek-pitch-deck.html and rafeek-pitch-deck.pptx. Press **N** in the browser deck for speaker notes.
 
@@ -155,7 +155,7 @@ The diagram shows nine core tables. Three supporting tables — audit_events, sa
 
 **Speaker:** Mohamed Hemdan · **Time:** 0:50
 
-“This is the backend coverage snapshot measured on 19 November: 93.3 percent of lines, 92.6 percent of instructions, 76.7 percent of branches, 93.8 percent of methods and 99.5 percent of classes. Separately, the backend JUnit suite recorded 700 tests executed and 700 passed on 2 December. These are different evidence snapshots, so keep their dates in the presenter notes rather than implying they came from one run. Coverage measures exercised code; it is not proof that every behaviour is correct.”
+“This is the backend coverage report from the latest run: 93.2 percent of lines, 92.5 percent of instructions, 76.5 percent of branches, 93.8 percent of methods and 99.5 percent of classes. Separately, the backend JUnit suite recorded 700 tests executed and 700 passed on 2 December. These are different evidence snapshots, so keep their dates in the presenter notes rather than implying they came from one run. Coverage measures exercised code; it is not proof that every behaviour is correct.”
 
 **Takeaway:** The numbers are measured and kept in their proper scope; exact snapshot dates stay in the presenter notes.
 

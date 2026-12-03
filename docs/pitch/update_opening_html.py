@@ -17,7 +17,7 @@ r'''<!-- ================= SLIDE 01 · COVER ================= -->
   <div class="pad" style="padding-top:300px">
     <h1 class="head" style="font-size:94px;max-width:1080px;color:#fff">A companion in every<br>moment of care.</h1>
     <p class="sub" style="margin-top:30px;max-width:1100px;color:#DCE5D6;font-size:30px">A bilingual daily-care documentation and continuity platform.</p>
-    <div class="chips" style="margin-top:44px"><span class="chip">DEPI Software Testing Track</span><span class="chip">Capstone Project</span><span class="chip clay">2026</span></div>
+    <div class="chips" style="margin-top:44px"><span class="chip">DEPI Software Testing Track</span><span class="chip">Capstone Project</span></div>
     <div style="margin-top:46px;font-size:21px;color:#E0A08C;font-weight:700">Project presentation</div>
   </div>
   <div class="foot"><div class="meta"><span class="spk">Alaa Shehata · Project Lead</span></div><div class="meta"><span>Rafeek · رفيق</span><span class="num">01 / 20</span></div></div>
@@ -139,8 +139,8 @@ for i,block in enumerate(slides,1):
     nxt=text.find("<!-- ================= SLIDE ",start+len(marker))
     if nxt<0: raise RuntimeError(f"Missing next slide marker after {i}")
     text=text[:start]+block+"\n\n"+text[nxt:]
-text=text.replace("<title>Rafeek — رفيق · Startup Pitch Deck · DEPI Capstone 2026</title>",
-                  "<title>Rafeek — رفيق · DEPI Software Testing Capstone 2026</title>")
+text=text.replace("<title>Rafeek — رفيق · Startup Pitch Deck · DEPI Capstone</title>",
+                  "<title>Rafeek — رفيق · DEPI Software Testing Capstone</title>")
 html_path.write_text(text)
 print("Updated HTML opening slides 1–6.")
 
@@ -151,7 +151,7 @@ start7=old_notes.find("## Slide 07")
 later=old_notes[start7:] if start7>=0 else ""
 notes_head="""# Rafeek — DEPI Presentation Presenter Notes
 
-**DEPI Software Testing Track · Capstone 2026 · 20 slides**
+**DEPI Software Testing Track · Capstone · 20 slides**
 
 Companion to rafeek-pitch-deck.html and rafeek-pitch-deck.pptx. Press **N** in the browser deck for speaker notes.
 
@@ -231,7 +231,7 @@ slide7=old_script.find("### [SLIDE 7")
 later_script=old_script[slide7:] if slide7>=0 else ""
 script_head="""# Rafeek — DEPI Four-Speaker Presentation Script
 
-**Software Testing Track · Capstone 2026**
+**Software Testing Track · Capstone**
 
 ## Opening section — Alaa Shehata (slides 1–6)
 
