@@ -13,47 +13,36 @@
 
 ## 1. Current state at handoff
 
-The repository contains a **20-slide DEPI Software Testing capstone presentation** for Rafeek (رفيق). The source deck, browser presentation, PDFs, speaker notes, speaking script, diagrams, defect register and manual regression checklist are all in **docs/pitch/**.
+The repository contains a **20-slide DEPI Software Testing capstone presentation** for Rafeek (رفيق). The presentation now has a **30-minute, four-speaker run of show** that includes the live testing demonstrations and connected web application demo.
 
-The working branch is `docs/depi-presentation-closing`, created from current `origin/main` after the earlier presentation-opening PR was merged. Confirm the current tip with `git log -1 --oneline` and `git ls-remote origin refs/heads/docs/depi-presentation-closing`. The branch tracks its matching origin ref.
+The current working branch is `docs/depi-presentation-script`, created from the latest `main` after PR #1128 (opening) and PR #1131 (dedicated closing slide) were merged on 3 December 2026. No PR has been opened for this 30-minute script/reordering pass. Compare the branch with current `main` before any further branch action; do not reset, force-push, merge or open a PR without the user's direction.
 
-### Latest visual changes
+### Current presentation flow
 
-- **Slide 13 — Quality results:** replaced the five horizontal coverage bars with a balanced 2×2 evidence grid, following the results-page structure of the previous deck. The four panels are Backend/JUnit, JaCoCo, API/Postman and Browser/Selenium. Visible run dates and branch/method/instruction bars have been removed. Exact evidence dates remain in presenter notes.
-- **Slide 18 — Defects and manual verification:** revised the report panel and the three Reproduce / Compare / Retest cards. Card heights, text boxes and vertical spacing were corrected to prevent text clipping.
-- **Slide 19 — Live web demo:** retains the six-step caregiver workflow and the proof panel showing that the original note remains intact while the correction is separately visible and traceable.
-- **Slide 20 — Dedicated close:** added a separate photo-led closing page with the line “Care should never get lost in the handover.”, a concise product promise and a clear Thank you / Questions & discussion finish. Slide 19 no longer doubles as the ending.
+- **Slides 1–8 — Alaa:** opening, team and GitHub collaboration, product problem/solution, capabilities, stack, architecture and testing strategy.
+- **Slides 9–10 — Ebrahim:** Java class diagram, then live DailyNoteService IDE walkthrough.
+- **Slides 11–12 — Mohamed Hemdan:** database overview and PostgreSQL ERD.
+- **Slide 13 — Alaa:** quality evidence and the test-first/TDD approach introduced in DEPI initiative classes.
+- **Slides 14–18 — live evidence:** Hemdan runs JUnit logic; Ebrahim runs the database integration test; Alaa runs Postman desktop Collection Runner; Mahmoud runs Selenium and presents the formal defects PDF.
+- **Slides 19–20 — Alaa:** connected web application demo and close.
 
-The visual updates were made in both PowerPoint and HTML. PDF and compressed PDF were regenerated from the revised PowerPoint.
+The browser presentation and the source build/update scripts have been reordered to match this sequence. Slide 13's browser version now shows the latest Postman CI result, and slide 18 directs the presenter to the formal defects PDF rather than a manual-retest demonstration.
 
-### GitHub / PR status — important
+### Important build/export state
 
-At the latest GitHub check after opening the dedicated closing-slide PR on 3 December 2026:
+The **HTML presentation and script sources have been updated** on this branch. The PowerPoint builder source is also updated, but **the PowerPoint, full PDF and compressed PDF have not yet been rebuilt from the new order**. Until that rebuild is completed, the current PowerPoint/PDF exports may still show the previous slide order and older slide 13 / slide 18 content. Do not present the old exports as the final 30-minute deck.
 
-| Item | Observed value |
-|---|---|
-| PR | #1131 |
-| State | open |
-| Merged | false |
-| Draft | false |
-| Head branch | docs/depi-presentation-closing |
-| Base branch | main |
-| Base SHA recorded on PR | 419dbd13bff663253c518421654e431a2973ce43 |
-| Current main SHA | 419dbd13bff663253c518421654e431a2973ce43 |
-| GitHub mergeable flag | true on the latest fetch; recheck before any merge action |
-| Branch comparison | 1 commit ahead and 0 behind `main` at PR creation; recalculate after handoff updates |
+### GitHub / previous PR status
 
-**PR #1128 (the earlier presentation-opening PR) was merged on 3 December 2026.** This closing-slide update is in the separate PR #1131. GitHub reported #1131 as mergeable at the latest fetch; recheck mergeability and compare the latest branch/base refs before any PR action. Do not reset the branch, force-push, retarget, close or merge PR #1131 without the user's explicit approval.
-
-The GitHub combined-status query was not used to assert CI success for this visual update. Check workflow runs and PR checks directly before making a CI claim.
+- PR #1128 — presentation opening: merged on 3 December 2026.
+- PR #1131 — dedicated closing slide: merged on 3 December 2026.
+- Current work: `docs/depi-presentation-script`; no PR created yet.
 
 Useful links:
-- [PR #1131 — dedicated closing slide](https://github.com/alaa157/caregiver-daily-notes/pull/1131)
-- [PR #1128 — earlier presentation opening, merged](https://github.com/alaa157/caregiver-daily-notes/pull/1128)
-- [Presentation branch](https://github.com/alaa157/caregiver-daily-notes/tree/docs/depi-presentation-closing)
+- [Current 30-minute presentation branch](https://github.com/alaa157/caregiver-daily-notes/tree/docs/depi-presentation-script)
+- [Merged PR #1128 — presentation opening](https://github.com/alaa157/caregiver-daily-notes/pull/1128)
+- [Merged PR #1131 — dedicated closing slide](https://github.com/alaa157/caregiver-daily-notes/pull/1131)
 - [Main branch](https://github.com/alaa157/caregiver-daily-notes/tree/main)
-
----
 
 ## 2. Deliverables and source files
 
@@ -66,7 +55,7 @@ Useful links:
 | docs/pitch/rafeek-pitch-deck-compressed.pdf | Compressed 20-page PDF export |
 | docs/pitch/rafeek-pitch-deck.html | Browser presentation with keyboard navigation and presenter-note overlay |
 | docs/pitch/presenter-notes.md | Run of show, slide explanations, demo preparation and speaker guidance |
-| docs/pitch/speaking-script.md | Spoken script for slides 1–19 |
+| docs/pitch/speaking-script.md | 30-minute spoken script for all 20 slides and four speakers |
 | docs/pitch/HANDOFF.md | This maintainer handoff |
 
 ### Build/update sources
@@ -178,233 +167,151 @@ Typeface: **DM Sans** for the Latin presentation; Arabic should continue to use 
 
 ---
 
-## 5. Slide-by-slide run of show
+## 5. Thirty-minute slide-by-slide run of show
 
-Speaker assignments and times below follow the slide-specific sections in presenter-notes.md and the speaking script. One stale item in the presenter-notes run-of-show table is called out in §12.
+The planned **30:00** includes speaker handoffs and live tool interaction. Q&A should follow the timed presentation unless the event organiser has included it in the same slot.
 
 | # | Slide | Speaker | Time | Purpose |
 |---:|---|---|---:|---|
 | 1 | Cover & introduction | Alaa Shehata | 0:30 | Introduce Rafeek and the DEPI capstone |
-| 2 | Team & supervision | Alaa Shehata | 0:35 | Team responsibilities, supervisor and training partner |
-| 3 | The problem | Alaa Shehata | 0:40 | Fragmented observations and incomplete handovers |
-| 4 | The solution | Alaa Shehata | 0:45 | Record, preserve, retrieve and hand over |
-| 5 | Core capabilities | Alaa Shehata | 0:45 | Daily observations, bilingual support, history, corrections, medication tracking and deterministic safety cues |
-| 6 | Technology stack | Alaa Shehata | 0:45 | Java/Spring backend, React web client and standalone Android |
-| 7 | Application architecture | Alaa Shehata | 0:35 | Connected web architecture vs. separate local-first Android app |
-| 8 | Java class diagram | Ebrahim Ahmed | 0:45 | Controller/service/repository/entity relationships and OOP concepts |
-| 9 | DailyNoteService + live IDE | Alaa Shehata | 0:50 | Service guarantees, followed by a live IDE walkthrough |
-| 10 | Database overview | Ebrahim Ahmed | 0:35 | PostgreSQL, JPA/Hibernate, Flyway and integrity |
-| 11 | PostgreSQL ERD | Ebrahim Ahmed | 0:40 | Nine core tables and important ownership/history relationships |
-| 12 | Testing approach | Mohamed Hemdan | 0:50 | Risk-led JUnit, Postman and Selenium testing strategy |
-| 13 | Quality results | Mohamed Hemdan | 0:50 | JUnit, JaCoCo, Postman and Selenium evidence in a 2×2 grid |
-| 14 | JUnit logic live demo | Mohamed Hemdan | 0:45 | Run SafetySignalEvaluatorTest |
-| 15 | JUnit integration live demo | Ebrahim Ahmed | 0:45 | Run MedicationIntakeEventRepositoryTest |
-| 16 | API live demo — Postman | Mohamed Hemdan | 1:00 | Run the Postman collection in desktop Collection Runner |
-| 17 | Selenium live demo | Mahmoud Hewidy | 1:00 | Run the Java Selenium MT-14 scenario |
-| 18 | Defect register + manual retest | Mohamed Hemdan | 1:15 | Explain DEF-004 and record a manual regression result |
-| 19 | Web application demo | Mahmoud Hewidy | 2:00 | Show the complete note/correction/history flow; use synthetic data only |
-| 20 | Dedicated closing + Q&A | Alaa Shehata | 0:20 | Deliver the final product message and invite questions |
+| 2 | Team, responsibilities & GitHub collaboration | Alaa Shehata | 1:15 | Credit the team and explain the shared GitHub workflow |
+| 3 | The problem | Alaa Shehata | 1:00 | Fragmented observations and incomplete handovers |
+| 4 | The solution | Alaa Shehata | 1:00 | Record, preserve, retrieve and hand over |
+| 5 | Core capabilities | Alaa Shehata | 1:00 | Daily observations, bilingual support, history, corrections and medication tracking |
+| 6 | Technology stack | Alaa Shehata | 1:00 | Connected web stack and standalone Android architecture |
+| 7 | Application architecture | Alaa Shehata | 1:00 | Connected web path versus separate local-first Android app |
+| 8 | Testing strategy | Alaa Shehata | 1:15 | Risk-led testing across JUnit, Postman and Selenium |
+| 9 | Java class diagram | Ebrahim Ahmed | 1:30 | Controller/service/repository/entity relationships and OOP concepts |
+| 10 | DailyNoteService live IDE walkthrough | Ebrahim Ahmed | 2:30 | Identity, validation, ownership, idempotency, transaction and append |
+| 11 | Database overview | Mohamed Hemdan | 0:45 | PostgreSQL, JPA/Hibernate, Flyway and integrity |
+| 12 | PostgreSQL ERD | Mohamed Hemdan | 1:15 | Nine core tables and important ownership/history relationships |
+| 13 | Quality results & TDD approach | Alaa Shehata | 1:30 | 700 backend tests, coverage and the test-first approach |
+| 14 | JUnit logic live demo | Mohamed Hemdan | 1:45 | Run SafetySignalEvaluatorTest |
+| 15 | JUnit database integration live demo | Ebrahim Ahmed | 1:45 | Run MedicationIntakeEventRepositoryTest |
+| 16 | API live demo — Postman desktop | Alaa Shehata | 2:15 | Run the collection in desktop Collection Runner |
+| 17 | Selenium live demo | Mahmoud Hewidy | 2:00 | Run the Java Selenium MT-14 scenario |
+| 18 | Defect register & formal PDF report | Mahmoud Hewidy | 2:00 | Walk through the 14-finding defect report PDF |
+| 19 | Connected web application demo | Alaa Shehata | 4:15 | Show note creation, history and separately traceable correction |
+| 20 | Closing | Alaa Shehata | 0:30 | Deliver the product close and invite questions |
 
-Slides 14–17 are intended as live exits from the deck. Return to the presentation after each demonstration. Slide 9 also leaves the deck for the actual IDE.
-
----
+**Speaker allocation:** Alaa 16:30 · Ebrahim 5:45 · Mohamed Hemdan 3:45 · Mahmoud Hewidy 4:00.
 
 ## 6. Slide content and presenter handoffs
 
-### Slides 1–6 — approved opening
+### Slides 1–6 — Alaa: opening and project framing
 
-**1. Cover & introduction**
-Introduce Rafeek (رفيق) as a bilingual daily-care documentation and continuity platform. The DEPI logo is intentionally secondary to the Rafeek identity.
+**1. Cover & introduction**  
+Introduce Rafeek (رفيق) as a bilingual daily-care documentation and continuity platform.
 
-**2. Team & supervision**
-The four contributors and responsibilities shown are:
-- Alaa Shehata — Project Lead & Maintainer; architecture, backend services, Android, testing strategy and release engineering.
-- Ebrahim Ahmed — Backend Engineering; daily-notes API, validation, record history and structured-signal contracts.
-- Mahmoud Hewidy — Frontend Engineering; React/TypeScript workflows, accessibility and Arabic RTL experience.
-- Mohamed Hemdan — Backend & Security; authentication, JWT security, care plans and append-only audit logging.
+**2. Team, responsibilities & GitHub collaboration**  
+Credit the four contributors:
+- Alaa Shehata — Project Lead & Maintainer; architecture, integration, backend services, Android, testing strategy and release coordination.
+- Ebrahim Ahmed — Backend Engineering; daily-notes API, validation, persistence and record-history behaviour.
+- Mahmoud Hewidy — Frontend Engineering; React/TypeScript caregiver workflows, accessibility, Arabic RTL and browser testing.
+- Mohamed Hemdan — Backend & Security; authentication, authorisation, care plans and audit logging.
 
-Supervisor: Mina Yonan. Training partner: GlobalKnowledge. The official DEPI group code is **ONL5_SWD6_S2**. It is shown on slide 2 (cover card) in the PowerPoint, HTML deck and both PDFs, and in the spoken notes; the build scripts carry it, so rebuilds keep it.
+Mention supervisor Mina Yonan, training partner GlobalKnowledge and official DEPI group code **ONL5_SWD6_S2**. Explain that GitHub was the shared development workspace: branches, pull requests, issues and reviews helped the team coordinate, track changes and stay on the same page.
 
-**3. The problem**
+**3. The problem**  
 Scattered observations, incomplete handovers and difficulty reconstructing a consistent history. Do not add invented prevalence statistics.
 
-**4. The solution**
-Record → preserve → retrieve → hand over. Explain that original notes stay intact and corrections are traceable.
+**4. The solution**  
+Record → preserve → retrieve → hand over. Original notes stay intact; corrections are traceable.
 
-**5. Core capabilities**
-Daily observations; Arabic and English; recipient history; traceable corrections; medication tracking; deterministic safety cues for caregiver review. Keep the non-diagnostic qualification.
+**5. Core capabilities**  
+Daily observations, Arabic and English, recipient history, traceable corrections, medication tracking and deterministic safety cues for caregiver review. Do not describe cues as diagnoses.
 
-**6. Technology stack**
-Java 21 / Spring Boot backend, security, JPA/Hibernate, PostgreSQL, Flyway, Maven, JUnit and JaCoCo. React/TypeScript is the connected web client. Kotlin/Jetpack Compose and Room describe the separate local-first Android app.
+**6. Technology stack**  
+Java 21 / Spring Boot backend, Spring Security / JWT, JPA/Hibernate, PostgreSQL, Flyway, Maven, JUnit and JaCoCo. React/TypeScript is the connected web client. Kotlin/Jetpack Compose with Room is the separate local-first Android app.
 
-### Slide 7 — application architecture
+### Slides 7–8 — Alaa: architecture and testing strategy
 
-Show the connected web path: React web client → REST API → Spring Boot → PostgreSQL. Android is visually separate and labelled local-first / Room.
+**7. Application architecture**  
+Show React → REST API → Spring Boot → PostgreSQL. Android remains separate and local-first; do not depict it as a second connected client to the Spring backend.
 
-The live application workflow later in the deck must follow the connected web path. Do not imply Android is connected to this Spring Boot backend.
+**8. Testing strategy**  
+Alaa explains the risks that drove test selection: cross-caregiver access, duplicate writes, silent edits, persistence failures, deterministic signal behaviour and bilingual/responsive browser workflows. Map the risks to JUnit logic, JUnit integration, Postman API and Selenium browser tests. Hand over to Ebrahim.
 
-### Slide 8 — Java class diagram
+### Slides 9–10 — Ebrahim: Java class model and live code
 
-Use **docs/pitch/assets/backend-class-diagram.png** and its PlantUML source. Keep the diagram AI-free.
+**9. Java class diagram**  
+Use `docs/pitch/assets/backend-class-diagram.png` and its PlantUML source. Walk through NoteController → DailyNoteService → DailyNoteRepository → DailyNote. Explain Caregiver/CareRecipient ownership, ObservationColumns inheritance, AuditService/AuditEvent, encapsulation, inheritance and repository abstraction.
 
-Talk through NoteController → DailyNoteService → repository → entity. Identify:
-- Encapsulation: entity state is controlled.
-- Inheritance: DailyNote reuses ObservationColumns.
-- Abstraction: the repository hides persistence details.
+**10. DailyNoteService live IDE walkthrough**  
+Open `backend/src/main/java/com/caregiver/notes/DailyNoteService.java`. Ebrahim walks through:
+1. `create()` — authenticated caregiver identity, note-date validation, idempotency-key handling, owner-scoped active recipient lookup, transactional note and audit write.
+2. `recoverCreate()` — fresh-read recovery after a concurrent unique-constraint race; matching payload returns the committed result, different payload is rejected.
+3. `append()` — separate traceable addendum; it does not overwrite the original note.
 
-This is a high-level map, not a source-code listing.
+Emphasise that identity comes from the authenticated principal, not a client-supplied owner ID, and the audit event joins the successful write transaction.
 
-### Slide 9 — DailyNoteService and live IDE
+### Slides 11–12 — Mohamed Hemdan: database and ERD
 
-Do not paste source code on this slide. Leave the deck and open:
+**11. Database overview**  
+Explain PostgreSQL as the relational store, JPA/Hibernate as the mapping layer, Flyway as versioned migrations, and foreign keys, uniqueness constraints and transactions as integrity controls. The full backend schema has twelve tables.
 
-**backend/src/main/java/com/caregiver/notes/DailyNoteService.java**
+**12. PostgreSQL ERD**  
+Use `docs/pitch/assets/backend-postgresql-erd.png` and its PlantUML source. Follow caregiver → recipient → daily notes, care-plan versions, medication records and intake events. Corrections use append-only batches/events. The diagram shows nine core tables; audit_events, safety_acknowledgements and recipient_create_requests are omitted for readability.
 
-Show three methods:
-1. create() — authenticated caregiver identity, date/request validation, idempotency, ownership-scoped recipient check and transactional save.
-2. recoverCreate() — recovers the committed result after a concurrent unique-key race.
-3. append() — creates a separate, traceable addendum rather than overwriting the original note.
+### Slide 13 — Alaa: quality evidence and TDD
 
-Explain the service's identity, validation, idempotency, ownership and audit/persistence boundaries. Keep the walkthrough at method level rather than reading the whole class.
+Explain the distinct evidence panels:
+- Backend JUnit: 700/700 passed, zero failures and zero errors.
+- JaCoCo: 93.2% line, 92.5% instruction, 76.5% branch, 93.8% method and 99.5% class coverage.
+- Postman: the expanded 3 December CI collection passed 95 requests, 95 scripts and 129 assertions with zero failures.
+- Selenium: 216 executions across eight profiles, recorded against pinned earlier revision 30b01f08…; not current-branch evidence.
 
-### Slide 10 — database overview
+Connect the 700-test count to the test-first mindset introduced during the DEPI initiative classes: define expected behaviour, express it in a test, implement or adjust the code, then keep the test as a regression check. Describe 700 as the accumulated backend regression suite; the logic and integration tests demonstrated live are already included in it. Do not double-count them.
 
-Explain PostgreSQL as the connected application's relational store, JPA/Hibernate as entity persistence mapping and Flyway as versioned schema migration. Mention keys, constraints and transactions as integrity mechanisms.
+### Slide 14 — Mohamed Hemdan: JUnit logic live demo
 
-The full backend schema has 12 tables.
+Run from the repository root:
 
-### Slide 11 — PostgreSQL ERD
-
-Use **docs/pitch/assets/backend-postgresql-erd.png** and its PlantUML source. The diagram shows nine core tables. Three supporting tables are deliberately omitted:
-- audit_events
-- safety_acknowledgements
-- recipient_create_requests
-
-Explain caregiver ownership, recipients, daily notes, append-only correction batches/events, medication records and intake events.
-
-**Do not substitute the older docs/diagrams/erd/05-erd.puml.** It describes a different account/local-first data model. The presentation ERD is based on backend Flyway migrations.
-
-### Slide 12 — testing approach
-
-The slide is risk-led, not merely a list of tools. Important risk targets include:
-- Silent record edits or lost correction history.
-- Cross-caregiver data access.
-- Duplicate writes and unsafe retry behaviour.
-- Missing/incorrect deterministic safety cues.
-- API authentication/validation failures.
-- Browser language-direction and responsive-layout issues.
-
-The layers represented are JUnit logic, JUnit integration, Postman API and Selenium browser tests.
-
-### Slide 13 — quality results
-
-This is the new results page. It uses a 2×2 grid:
-1. Backend JUnit execution.
-2. JaCoCo backend coverage.
-3. Postman API regression.
-4. Selenium browser regression.
-
-Keep the precise evidence dates in presenter notes; **the slide itself intentionally contains no date**. Do not reintroduce the old horizontal instruction/branch/method bars. See §8 for numbers and qualification.
-
-### Slide 14 — JUnit logic live demo
-
-Leave the deck and run from the repository root:
-
-~~~bash
+```bash
 mvn -f backend/pom.xml -Dtest=SafetySignalEvaluatorTest test
-~~~
+```
 
-Open SafetySignalEvaluatorTest. Show one threshold boundary and one repeated-missed-medication case. Distinct dates count; duplicate reports on one date do not. Do not call the configured thresholds clinically validated.
+Show a below/at/above configured pain-threshold test and the repeated-missed-medication case. Distinct dates count; duplicate reports on one date do not. Do not call thresholds clinically validated.
 
-### Slide 15 — JUnit database integration live demo
+### Slide 15 — Ebrahim: JUnit database integration live demo
 
-Run:
+Run from the repository root:
 
-~~~bash
+```bash
 mvn -f backend/pom.xml -Dtest=MedicationIntakeEventRepositoryTest test
-~~~
+```
 
-Explain that the repository test boots a JPA test context, applies Flyway migrations against an isolated H2 database in PostgreSQL mode, writes an intake event, clears the persistence context and reloads the row. Point out preserved caregiver, recipient and medication references, states and timestamps.
+Explain the JPA test context, Flyway and isolated H2 database in PostgreSQL mode. Save an intake event, flush, clear the persistence context and reload it. Show caregiver, recipient, medication, intake state, verification state and timestamps.
 
-The test database is isolated; this is not the live demo PostgreSQL database.
+### Slide 16 — Alaa: API live demo with Postman
 
-### Slide 16 — API testing with Postman
+The live demonstration is **Postman desktop Collection Runner**, not Newman. Import `docs/testing/postman/rafeek-api.postman_collection.json`, set `baseUrl` to the local backend origin (do not append `/api`), and run the eight folders in order. Use a disposable database and synthetic accounts. Explain that expected 401/404/409/422 responses can be passing contract assertions. Distinguish the 3 December CI result from the live result produced in the room.
 
-**The live demo is Postman desktop Collection Runner.** Open Postman, import:
+### Slide 17 — Mahmoud Hewidy: Selenium live demo
 
-**docs/testing/postman/rafeek-api.postman_collection.json**
+The Java Selenium suite contains 27 scenarios across English and Arabic and four viewport widths: 1280, 768, 390 and 320 CSS pixels. Run the documented MT-14 lost-confirmation-and-retry scenario. The 216-pass historical result belongs to pinned revision 30b01f08…, not the current presentation branch.
 
-Set the collection variable baseUrl to the local backend origin. Do not append /api; requests include that path. Run the eight folders from top to bottom without reordering them; later requests reuse tokens and resource IDs created by earlier scripts.
+### Slide 18 — Mahmoud Hewidy: defect register and PDF
 
-The collection covers authentication, recipients, daily notes, medications, safety signals, care plans, optional AI/BYOK and security/authorisation. Security cases use the second synthetic caregiver to validate isolation.
+Open **`docs/testing/rafeek-defects-report.pdf`**. It contains fourteen findings: twelve fixed and verified, two closed with remaining limitations recorded. Use DEF-004 as a historical example: a typed correction on a note with a Not recorded observation previously returned HTTP 500. The fix canonicalised null observation states and was verified by 18/18 focused controller tests and the 700/700 backend suite.
 
-Important distinction: the CI workflow runs the Postman collection headlessly using Newman; the **presentation demonstration uses Postman desktop Collection Runner**, as requested. Do not describe the live demonstration as Newman.
+Explain the report structure: severity, component, environment, reproduction, expected/actual behaviour, evidence, root cause, fix and verification. Do not stage the historical failure. This is a PDF report walkthrough, not a manual retest; keep the manual checklist NOT RUN until a person actually executes it.
 
-Use a disposable database and synthetic data only. The BYOK folder fails closed when no provider key is configured; do not add a paid provider key for the presentation.
+### Slide 19 — Alaa: connected web application demo
 
-### Slide 17 — Selenium live demo
-
-The Java Selenium suite has 27 JUnit 5 scenarios across English and Arabic and four viewport widths: 1280, 768, 390 and 320 CSS pixels. The total historical result is 216 executions across eight language/viewport profiles.
-
-For the live demonstration, run the MT-14 lost-confirmation retry scenario in demo mode:
-
-Windows PowerShell, from docs/testing/selenium:
-
-~~~powershell
-.\mvnw.cmd "-Dtest=NotesTest#mt14LostConfirmationAndRetry" "-Dqa.profiles=ar-320" "-Dqa.demo=true" test
-~~~
-
-Linux/macOS, from the same folder:
-
-~~~sh
-./mvnw "-Dtest=NotesTest#mt14LostConfirmationAndRetry" "-Dqa.profiles=ar-320" "-Dqa.demo=true" test
-~~~
-
-Requirements: JDK 21, Node.js 20+, npm and Chrome. The suite pins the Task 9 application revision and caches it under .qa-cache/.
-
-**Critical evidence caveat:** the 216 passing executions were recorded on 2 December 2026 against pinned application revision 30b01f08bc51c8da2ed11bbc89dba1f3a73dfbe7, not the current presentation branch. Do not claim 216 current-branch passes unless the suite is rerun against the exact presentation target. The slide labels this as a pinned earlier revision.
-
-### Slide 18 — defect register and manual retest
-
-Open **docs/pitch/assets/defect-register.csv** and then the full report:
-
-**docs/testing/defects/def-004-corrections-npe.md**
-
-The register has 14 findings. DEF-004 is a historical, fixed backend-testing defect: typed correction on a note with a never-recorded observation previously returned HTTP 500. The fix canonicalised null observation states and was verified by 18/18 focused controller tests and the 700/700 backend suite.
-
-**Do not pretend to reproduce the old HTTP 500. Do not stage a fake failure.** DEF-004 was found by backend testing, not by manual exploratory testing.
-
-Instead, manually regress the fixed behaviour:
-1. Sign in using a prepared synthetic caregiver.
-2. Open a synthetic daily note with one observation set to Not recorded.
-3. Add a typed correction to that field and save.
-4. Reopen the note history.
-5. Confirm the original note is unchanged and the correction appears as a separate traceable event.
-6. Record the real observed result, environment/build and evidence in **docs/pitch/assets/manual-test-checklist.csv**.
-
-The checklist currently has one test, MT-MAN-01, and its status is **NOT RUN**. Keep it that way until a person actually executes the manual regression. If it passes, record PASS and evidence. If it fails, record the exact expected/actual result and evidence, then create a new defect. Do not change DEF-004's historical status because of the manual demonstration.
-
-### Slide 19 — live web application demo
-
-Use the connected web application, not the standalone Android client. Prepare a synthetic caregiver account and recipient in advance.
-
-Live sequence:
+Use the connected web client and prepared synthetic caregiver/recipient:
 1. Sign in.
 2. Select the prepared recipient.
 3. Create a short daily note with synthetic observations.
 4. Save and retrieve it from recipient history.
 5. Add a correction.
-6. Reopen the original note and show that it remains intact while the correction is separately visible and traceable.
+6. Reopen the original and show it remains intact while the correction appears separately and traceably.
 
-Avoid external AI-provider calls during the demonstration. The proof is preservation of the original record plus a separate, traceable correction event.
+Avoid external AI-provider calls. Keep the browser session and prepared account ready. If the live environment fails, state that plainly and use prepared synthetic screenshots; do not imply the live demo succeeded.
 
-### Slide 20 — dedicated closing and Q&A
+### Slide 20 — Alaa: closing
 
-Return to the deck after the live web demo. Leave the closing slide on screen; do not end on the workflow slide.
-
-**Alaa's closing line:** “Care should never get lost in the handover. Rafeek keeps daily observations clear, corrections traceable, and care teams connected through a shared record. Thank you — we're happy to take your questions.” Pause, make eye contact and invite questions.
-
----
+Return to the dedicated closing slide. Deliver: “Care should never get lost in the handover. Rafeek keeps daily observations clear, corrections traceable, and care teams connected through a shared record.” Thank the supervisor, training partner and team, then invite questions.
 
 ## 7. Technical and diagram references
 
@@ -439,43 +346,34 @@ The 14-row register is the slide 18 source. DEF-008 and DEF-012 are “closed”
 
 ## 8. Testing results and evidence provenance
 
-Keep executed results, coverage metrics, test inventory and historical pinned-revision results distinct.
+Keep executed results, coverage metrics and historical pinned-revision results distinct.
 
-| Evidence | Result shown in slide 13 | Provenance / qualification |
+| Evidence | Current verified result | Provenance / qualification |
 |---|---:|---|
-| Backend JUnit suite | 700/700 passed; 0 failures; 0 errors | CI result recorded 2 Dec 2026, PR #1126 head |
-| Postman API collection | 92/92 requests; 92 test scripts; 124 assertions; 0 failures | Historical CI snapshot recorded 2 Dec 2026. On 3 Dec the collection grew to 95 requests (deactivate alias, restore, edit-and-accept validation); take the new totals from the PR #1128 CI run before quoting them |
-| JaCoCo line coverage | 93.2% (3,419 / 3,670) | Re-measured 3 Dec 2026 on `main`, 700/700 green; report in docs/testing/coverage/ |
-| JaCoCo instruction coverage | 92.5% (17,782 / 19,228) | Re-measured 3 Dec 2026 on `main`; branch 76.5% (1,556 / 2,034) |
-| JaCoCo branch coverage | 76.7% (1,560 / 2,034) | Report measured 19 Nov 2026 |
+| Backend JUnit suite | 700/700 passed; 0 failures; 0 errors | CI run 47100843456, backend job 144233868301, 3 Dec 2026 |
+| Postman API collection | 95/95 requests; 95 test scripts; 129 assertions; 0 failures | Dedicated Postman job 144233867878 in run 47100843456, 3 Dec 2026. This is Newman CI evidence, not the desktop live run. |
+| JaCoCo line coverage | 93.2% (3,419 / 3,670) | Measured 3 Dec 2026 |
+| JaCoCo instruction coverage | 92.5% (17,782 / 19,228) | Measured 3 Dec 2026 |
+| JaCoCo branch coverage | 76.5% (1,556 / 2,034) | Measured 3 Dec 2026 |
 | JaCoCo method coverage | 93.8% (830 / 885) | Report measured 19 Nov 2026 |
 | JaCoCo class coverage | 99.5% (212 / 213) | Report measured 19 Nov 2026 |
 | Selenium | 216 passed across 8 profiles | Recorded 2 Dec 2026 against pinned revision 30b01f08…; not current-branch evidence |
 
-**Generated deck still shows the 2 Dec / 19 Nov figures (not refreshed on 3 Dec).** Update these before the next rebuild, then run the three build scripts above: `build_chapter.py` (93.3% / 92.6% / 76.7%, `92 / 92`, 124 assertions), `update_chapter_html.py` and `update_chapter_docs.py` (the same coverage and Postman sentences). Use 93.2% / 92.5% / 76.5% for JaCoCo, and the verified totals from the PR #1128 CI run for Postman.
+The 3 December workflow's backend and Postman jobs succeeded. A separate frontend browser-test job was cancelled, so do not describe the overall workflow as fully green. The Postman job itself completed successfully and recorded 95 requests, 95 test scripts, 129 assertions and zero failures.
 
 ### Interpretation rules
 
-- Backend JUnit's 700 tests already include the logic and database/integration tests demonstrated on slides 14 and 15. Do not add category counts to 700 as though they are disjoint suites.
+- The 700 backend JUnit tests include the logic and repository/integration tests demonstrated on slides 14 and 15. Do not add those examples to 700.
 - JaCoCo is a coverage measurement, not a test-pass count.
-- The JaCoCo snapshot date (19 Nov) and JUnit/Postman CI snapshot date (2 Dec) are different. The user explicitly asked for no dates on slide 13; dates are in presenter notes and this handoff to preserve provenance.
-- The Selenium 216-pass result belongs to the pinned earlier Task 9 app revision. Do not present it as evidence for the current presentation branch.
-- A Postman request can pass when the expected response is an error such as 400, 401, 404, 409 or 422. Explain that assertions validate the contract, not simply that every request returns HTTP 200.
+- The line, instruction and branch measurements are from 3 Dec; method and class figures are from 19 Nov. Keep provenance dates in presenter notes, not on slide 13.
+- The Selenium 216-pass result belongs to the pinned earlier Task 9 revision. Do not claim it is evidence for the current presentation branch.
+- A Postman request can pass when the expected response is an error such as 400, 401, 404, 409 or 422. Assertions validate the API contract, not simply that every request returns HTTP 200.
 - A coverage percentage does not establish correctness, clinical validity or absence of defects.
+- The test-first/TDD explanation is based on the team's experience in the DEPI initiative classes. Do not claim every historical test in the repository was written before implementation; describe the 700 as the accumulated backend regression suite.
 
-### Related test inventory (not the slide 13 result grid)
+### Related test inventory
 
-docs/testing/README.md describes the broader project test inventory. It includes backend, web unit/static, Playwright, Android JVM/instrumentation and AI-evaluation testing. That inventory is wider than the four focused testing demonstrations in the presentation. Do not introduce its inventory figures onto slide 13 without checking their execution status and date.
-
-For the capstone presentation the live demonstrations requested are:
-- JUnit logic.
-- JUnit repository/database integration.
-- API regression in Postman desktop Collection Runner.
-- Java Selenium browser workflow.
-
-No separate Android testing section or Playwright demonstration is included in the core deck.
-
----
+The wider project also contains web, Android and AI-evaluation tests. Those are outside the four live test demonstrations in this 30-minute presentation. Keep slide 13 focused on the four evidence panels in the deck.
 
 ## 9. Build and export workflow
 
@@ -556,30 +454,29 @@ Use pdfinfo to verify both PDFs have 20 pages. Inspect the actual rendered pages
 
 ---
 
-## 10. Validation completed on the latest visual revision
+## 10. Validation state for the 30-minute revision
 
-The latest presentation visual changes were validated before this handoff:
+### Completed in this branch
 
-- PowerPoint opened through LibreOffice and exported to PDF.
-- PDF and compressed PDF both contain 20 pages.
-- PowerPoint contains 20 slides.
-- Browser HTML contains 20 frames, IDs f1 through f20.
-- Slide 13 was checked in the rendered PowerPoint export: 2×2 grid, current values present, no visible dates and no metric progress bars.
-- Slide 18 was checked at presentation resolution: the report card and all three action cards fit, with no clipped body text.
-- Slide 19 was checked at presentation resolution as a distinct live-demo slide: all six workflow cards and arrows are evenly aligned; the proof panel fits.
-- Slide 20 was checked at presentation resolution: the closing statement, Rafeek mark, Thank you / Q&A text and photo-led composition fit without clipping.
-- The earlier approved slides 1–6 were preserved during the continuation rebuild; their footer denominators show /20.
-- Python source scripts compiled successfully.
-- The visible slide 13 text was checked for date strings and metric bars.
-- git diff --check passed on the visual revision.
+- The speaking script and presenter notes have been rewritten for a 30:00 run of show and the requested four-speaker sequence.
+- The browser deck was reordered to: slides 1–7 opening/architecture, slide 8 testing strategy, slides 9–10 Ebrahim's Java section, slides 11–12 Hemdan's database section, slide 13 quality results, slides 14–18 live testing/defect evidence, slide 19 web demo, slide 20 close.
+- The browser deck and HTML update source carry the new speaker assignments and slide timings.
+- Slide 13 browser/source evidence now shows 95/95 Postman requests and 129 assertions.
+- Slide 18 browser/source wording points to docs/testing/rafeek-defects-report.pdf and no longer presents a manual retest.
+- The PowerPoint builder source has been reordered and updated for the revised slide 13 and slide 18 content.
+- The GitHub collaboration talk track is included on slide 2's speaking script, presenter notes and HTML presenter-note overlay.
+- The document generator templates were updated so a later run does not restore the old speaker sequence or 16:10 timing.
 
-### What was not executed
+### Not yet completed
 
-The work in this presentation-editing session was deck/document generation and visual validation. It did **not** run the application test suites, JUnit logic/integration tests, Postman collection, Selenium browser suite or the manual MT-MAN-01 regression. Do not state otherwise.
+- The updated PowerPoint builder has **not** been run. The current PPTX still needs rebuilding from slides 7–20.
+- The full-size and compressed PDFs have **not** been regenerated from the new PowerPoint.
+- The new PPTX/PDF output has not received a rendered visual review.
+- Do not claim the final PowerPoint/PDF is already in the new slide order until those exports are rebuilt and checked.
 
-A Playwright package/browser was not available in the editing environment for browser-runtime verification of the HTML deck. The HTML received structural checks (frame count, text and slide IDs), but was not validated with an automated browser session in this work.
+### Required final validation
 
----
+After rebuilding, confirm 20 PowerPoint slides, 20 browser frames and 20 pages in both PDFs. Inspect slides 8–13 and 18–20 at presentation size, especially title/body fit after the reorder. Run Python compile checks for build_chapter.py, update_chapter_html.py, update_chapter_docs.py and update_opening_html.py; run git diff --check.
 
 ## 11. Browser presentation controls
 
@@ -595,32 +492,28 @@ The browser deck includes a slide counter, progress indicator, presenter/speaker
 
 ---
 
-## 12. Known follow-ups and pre-rehearsal checklist
+## 12. Known follow-ups and 30-minute rehearsal checklist
 
-### Presentation timing now aligned
+### Timing
 
-Slide 13 is labelled **Quality results · 0:50** in the slide notes, run of show, HTML metadata and speaking script. With the separate 0:20 closing slide, the planned deck runtime is **16:10** (4:00 opening + 12:10 continuation), excluding live setup delays and Q&A. The timing is maintained in `update_chapter_docs.py` so regeneration does not restore the earlier 0:40 label or 15:40 total.
+The new planned presentation runtime is **30:00**, including live demos and speaker handoffs. Q&A follows the 30-minute slot unless the organiser explicitly includes it. Per-speaker allocation: Alaa 16:30, Ebrahim 5:45, Mohamed Hemdan 3:45, Mahmoud Hewidy 4:00.
 
-### Next-session checklist
+### Rehearsal checklist
 
 - [ ] Start with git status --short --branch; do not overwrite uncommitted user changes.
-- [ ] Fetch origin and inspect current PR #1131 status before any branch reconciliation.
-- [ ] Review PR #1131 mergeability and the branch comparison before any PR action; calculate fresh ahead/behind counts and inspect the diff.
-- [ ] Do not merge, force-push, close or retarget PR #1131 without explicit user approval.
-- [x] Reconcile slide 13 to Quality results · 0:50; planned deck runtime is 16:10 including the new 0:20 closing slide.
-- [ ] Review all 20 slides if any visual change affects shared helpers, footer spacing, typography or theme tokens.
-- [ ] Review slides 13, 18, 19 and 20 after further edits; slide 20 is the dedicated final close.
-- [ ] Keep the live API demo in Postman desktop Collection Runner; distinguish this from headless Newman CI execution.
-- [ ] Reconfirm the 700 JUnit / 92 Postman / JaCoCo / Selenium figures and dates from their evidence sources before changing slide 13.
-- [ ] Keep the Selenium pinned-revision caveat visible on slide 13 and in presenter notes unless a new run is made against the exact current target.
-- [ ] Prepare the IDE, Postman desktop, browser, synthetic demo account and disposable database before rehearsal.
-- [ ] Run the manual MT-MAN-01 regression only with synthetic data, then record the actual result and evidence. Until then, leave it as NOT RUN.
-- [ ] Re-export full and compressed PDFs after final PowerPoint visual review.
-- [ ] Check 20 slides / 20 HTML frames / 20 PDF pages, page numbering and text overflow.
+- [ ] Rebuild the PowerPoint using build_chapter.py so slides 8–12 appear in the new order.
+- [ ] Run update_chapter_html.py and update_chapter_docs.py; keep the generated outputs aligned with the sources.
+- [ ] Verify slide 13 shows 700/700 JUnit and 95/95 Postman with 129 assertions; dates remain in presenter notes, not on the slide.
+- [ ] Review slide 18 and confirm it points to docs/testing/rafeek-defects-report.pdf; do not claim a manual retest was executed.
+- [ ] Export fresh full-size and compressed PDFs after the PowerPoint visual review.
+- [ ] Verify 20 PPTX slides / 20 HTML frames / 20 PDF pages; inspect slides 8–13 and 18–20 for fit and clipping.
 - [ ] Run Python compile checks and git diff --check.
-- [ ] Commit and push only the agreed changes to docs/depi-presentation-closing; check the remote branch head afterwards.
-
----
+- [ ] Rehearse the handoffs and keep the total to 30:00.
+- [ ] Prepare the IDE, Postman desktop, Selenium environment, defects PDF, disposable database and prepared synthetic web account before the presentation.
+- [ ] Use only synthetic data; no real care-recipient records, credentials, tokens or provider keys.
+- [ ] Keep the Selenium pinned-revision caveat and distinguish Postman desktop from Newman CI.
+- [ ] Leave the manual checklist as NOT RUN until a person executes the manual regression and records evidence.
+- [ ] Do not merge or open a PR for this branch without the user's direction.
 
 ## 13. Non-negotiable accuracy and privacy guardrails
 
