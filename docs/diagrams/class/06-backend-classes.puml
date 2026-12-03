@@ -3,14 +3,12 @@
 skinparam backgroundColor #F7F6F3
 skinparam defaultTextColor #1F2A2E
 skinparam fontName "IBM Plex Sans"
-skinparam fontSize 11
+skinparam fontSize 12
 skinparam shadowing false
 skinparam linetype ortho
-skinparam nodesep 28
-skinparam ranksep 36
-skinparam packageStyle rectangle
+skinparam nodesep 30
+skinparam ranksep 38
 skinparam classAttributeIconSize 0
-skinparam ArrowColor #5B6B70
 skinparam class {
   BackgroundColor #FAF9F5
   BorderColor #00897B
@@ -21,244 +19,110 @@ skinparam interface {
   BorderColor #24507E
   FontColor #1F2A2E
 }
-skinparam package {
-  BackgroundColor #F7F6F3
-  BorderColor #00897B
-  FontColor #0E6B66
-}
 skinparam note {
   BackgroundColor #E8F0F9
   BorderColor #24507E
   FontColor #1F2A2E
 }
+title Rafeek | Java backend — presentation class diagram
+top to bottom direction
 
-title Rafeek — Java backend class diagram
-left to right direction
-
-package "HTTP / REST API" {
-  class NoteController <<RestController>> {
-    - service : DailyNoteService
-    - signals : NoteSignalService
-    - corrections : NoteCorrectionService
-    --
-    + create(request, key) : NoteResponse
-    + get(id) : NoteDetailResponse
-    + append(id, request, key) : NoteAddendumResponse
-    + correct(id, request, key) : CorrectionHistoryResponse
-    + corrections(id) : CorrectionHistoryResponse
-  }
+class NoteController <<REST>> {
+  + create(request, key)
 }
 
-package "Application services" {
-  class DailyNoteService <<Service>> {
-    - notes : DailyNoteRepository
-    - addenda : NoteAddendumRepository
-    - corrections : NoteCorrectionEventRepository
-    - recipients : CareRecipientRepository
-    - caregivers : CaregiverRepository
-    - audit : AuditService
-    --
-    + create(request, key) : NoteResponse
-    + append(noteId, request, key) : NoteAddendumResponse
-    + getDetail(id) : NoteDetailResponse
-    + history(...) : Page<NoteResponse>
-  }
-
-  class NoteCorrectionService <<Service>> {
-    - notes : DailyNoteRepository
-    - batches : NoteCorrectionBatchRepository
-    - events : NoteCorrectionEventRepository
-    - addenda : NoteAddendumRepository
-    - caregivers : CaregiverRepository
-    - audit : AuditService
-    - calculator : EffectiveObservationCalculator
-    --
-    + append(noteId, request, key) : CorrectionHistoryResponse
-    + history(noteId) : CorrectionHistoryResponse
-  }
-
-  class NoteSignalService <<Service>> {
-    - notes : DailyNoteRepository
-    - addenda : NoteAddendumRepository
-    - recipients : CareRecipientRepository
-    --
-    + forRange(recipientId, from, to) : List<NoteSignals>
-  }
-
-  class EffectiveObservationCalculator <<Component>> {
-    - mapper : ObjectMapper
-    --
-    + replay(original, events) : Map<String, EffectiveObservation>
-    + replayWithHistory(original, events) : ReplayResult
-  }
-
-  class AuditService <<Service>> {
-    - events : AuditEventRepository
-    --
-    + record(eventType, targetType, targetId, safeMetadata) : void
-  }
+class DailyNoteService <<Spring Service>> {
+  + create(request, key)
+  + append(noteId, correction)
 }
 
-package "Spring Data repositories" {
-  interface DailyNoteRepository <<Repository>>
-  interface NoteAddendumRepository <<Repository>>
-  interface NoteCorrectionBatchRepository <<Repository>>
-  interface NoteCorrectionEventRepository <<Repository>>
-  interface CareRecipientRepository <<Repository>>
-  interface CaregiverRepository <<Repository>>
-  interface AuditEventRepository <<Repository>>
+interface DailyNoteRepository <<Spring Data>> {
+  + save(note)
+  + findByIdAndOwner(id, owner)
 }
 
-package "Core domain model" {
-  class Caregiver <<Entity>> {
-    - id : UUID
-    - email : String
-    - passwordHash : String
-    - createdAt : Instant
-  }
-
-  class CareRecipient <<Entity>> {
-    - id : UUID
-    - name : String
-    - relationship : String
-    - lifecycleStatus : RecipientLifecycleStatus
-    - active : boolean
-  }
-
-  abstract class ObservationColumns <<MappedSuperclass>> {
-    - moodState / moodValue
-    - appetiteState / appetiteValue
-    - sleepState / sleepValue
-    - mobilityState / mobilityValue
-    - medicationStatusState / medicationStatusValue
-    - painScoreState / painScoreValue
-    - fallReportedState / fallReportedValue
-    - freeTextState / freeTextValue
-    - medicationVerificationState
-  }
-
-  class DailyNote <<Entity>> {
-    - id : UUID
-    - caregiver : Caregiver
-    - recipient : CareRecipient
-    - date : LocalDate
-    - idempotencyKey : String
-    - createdAt : Instant
-  }
-
-  class NoteAddendum <<Entity>> {
-    - id : UUID
-    - note : DailyNote
-    - caregiver : Caregiver
-    - idempotencyKey : String
-    - createdAt : Instant
-  }
-
-  class NoteCorrectionBatch <<Entity, Immutable>> {
-    - id : UUID
-    - note : DailyNote
-    - caregiver : Caregiver
-    - idempotencyKey : String
-    - requestHash : String
-    - createdAt : Instant
-  }
-
-  class NoteCorrectionEvent <<Entity, Immutable>> {
-    - id : UUID
-    - batch : NoteCorrectionBatch
-    - note : DailyNote
-    - caregiver : Caregiver
-    - sequenceNo : long
-    - field : String
-    - operation : String
-    - valueJson : String
-    - createdAt : Instant
-  }
-
-  class AuditEvent <<Entity>> {
-    - id : UUID
-    - actorCaregiverId : UUID
-    - eventType : String
-    - targetType / targetId
-    - occurredAt : Instant
-  }
+class DailyNote <<JPA Entity>> {
+  - id : UUID
+  - date : LocalDate
+  - idempotencyKey : String
 }
 
-package "AI provider abstraction" {
-  interface LlmClient {
-    + complete(request) : LlmResult
-  }
-
-  class ChatCompletionsLlmClient
-  class FakeLlmClient
+abstract class ObservationColumns <<MappedSuperclass>> {
+  - observation states and values
+  - medication verification
 }
 
-' REST endpoints delegate to focused application services.
-NoteController --> DailyNoteService : note operations
-NoteController --> NoteCorrectionService : typed corrections
-NoteController --> NoteSignalService : range signals
+class Caregiver <<Entity>> {
+  - id : UUID
+  - email : String
+}
 
-' Application service dependencies.
-DailyNoteService --> DailyNoteRepository
-DailyNoteService --> NoteAddendumRepository
-DailyNoteService --> NoteCorrectionEventRepository
-DailyNoteService --> CareRecipientRepository
-DailyNoteService --> CaregiverRepository
-DailyNoteService --> AuditService : records writes
+class CareRecipient <<Entity>> {
+  - id : UUID
+  - name : String
+  - lifecycleStatus : Status
+}
 
-NoteCorrectionService --> DailyNoteRepository
-NoteCorrectionService --> NoteCorrectionBatchRepository
-NoteCorrectionService --> NoteCorrectionEventRepository
-NoteCorrectionService --> NoteAddendumRepository
-NoteCorrectionService --> CaregiverRepository
-NoteCorrectionService --> AuditService
-NoteCorrectionService --> EffectiveObservationCalculator : deterministic replay
+class AuditService <<Service>> {
+  + record(event)
+}
 
-NoteSignalService --> DailyNoteRepository
-NoteSignalService --> NoteAddendumRepository
-NoteSignalService --> CareRecipientRepository
-AuditService --> AuditEventRepository
-AuditEventRepository ..> AuditEvent : stores
+class AuditEvent <<Entity>> {
+  - eventType : String
+  - targetId : String
+  - occurredAt : Instant
+}
 
-' Domain associations.
-Caregiver "1" <-- "0..*" CareRecipient : owns
-Caregiver "1" <-- "0..*" DailyNote : owner
-CareRecipient "1" <-- "0..*" DailyNote : timeline
-DailyNote "1" <-- "0..*" NoteAddendum : append-only addenda
-DailyNote "1" <-- "0..*" NoteCorrectionBatch : correction batches
-NoteCorrectionBatch "1" <-- "1..*" NoteCorrectionEvent : immutable events
-DailyNote "1" <-- "0..*" NoteCorrectionEvent : correction history
-EffectiveObservationCalculator ..> DailyNote : reads original
-EffectiveObservationCalculator ..> NoteCorrectionEvent : replays in sequence
+NoteController --> DailyNoteService : delegates
+DailyNoteService --> DailyNoteRepository : persists / reads
+DailyNoteRepository ..> DailyNote : manages
+Caregiver "1" <-- "0..*" DailyNote : owns
+CareRecipient "1" <-- "0..*" DailyNote : recipient
+Caregiver "1" --> "0..*" CareRecipient : owns
+DailyNoteService --> AuditService : same transaction
+AuditService --> AuditEvent : writes
 
-' Object-oriented design examples in the production code.
 ObservationColumns <|-- DailyNote
-ObservationColumns <|-- NoteAddendum
-LlmClient <|.. ChatCompletionsLlmClient
-LlmClient <|.. FakeLlmClient
 
-note bottom of DailyNoteService
-  Ownership is derived from the authenticated caregiver,
-  not from a client-supplied caregiver ID.
-  Writes use explicit transactions, idempotency checks,
-  race recovery, and an audit event in the same transaction.
+note right of DailyNoteService
+  **The main class to explain**
+  create():
+  1. Get caregiver ID from authenticated user
+  2. Validate request and idempotency key
+  3. Check caregiver owns the recipient
+  4. Save note and audit event in one transaction
+  5. Recover safely from duplicate retries
 end note
 
 note bottom of ObservationColumns
-  Shared mapped superclass: each observation is stored
-  as an explicit state plus value. Legacy compatibility
-  columns are retained by the database migrations.
+  OOP: INHERITANCE
+  DailyNote reuses shared observation fields.
 end note
 
-note bottom of NoteCorrectionEvent
-  Corrections are immutable, sequenced events.
-  The original DailyNote is not rewritten; the effective
-  observation view is calculated by replaying the events.
+note bottom of DailyNoteRepository
+  OOP: ABSTRACTION
+  A repository interface hides database access.
 end note
+
+note bottom of DailyNote
+  OOP: ENCAPSULATION
+  Entity state is held in private fields.
+end note
+
+package "Polymorphism example (AI testing)" {
+  interface LlmClient {
+    + complete(request)
+  }
+  class ChatCompletionsLlmClient
+  class FakeLlmClient
+  LlmClient <|.. ChatCompletionsLlmClient
+  LlmClient <|.. FakeLlmClient
+}
 
 note bottom of LlmClient
-  One interface, two implementations:
-  provider-backed production client and fake test client.
+  OOP: POLYMORPHISM
+  The service can use a real or fake client
+  through the same interface.
 end note
 
 @enduml

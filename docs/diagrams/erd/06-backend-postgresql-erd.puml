@@ -3,265 +3,134 @@
 skinparam backgroundColor #F7F6F3
 skinparam defaultTextColor #1F2A2E
 skinparam fontName "IBM Plex Sans"
-skinparam fontSize 10
+skinparam fontSize 12
 skinparam shadowing false
 skinparam linetype ortho
-skinparam nodesep 24
-skinparam ranksep 30
-skinparam packageStyle rectangle
-skinparam ArrowColor #5B6B70
+skinparam nodesep 26
+skinparam ranksep 34
 skinparam entity {
   BackgroundColor #FAF9F5
   BorderColor #00897B
   FontColor #1F2A2E
-}
-skinparam package {
-  BackgroundColor #F7F6F3
-  BorderColor #00897B
-  FontColor #0E6B66
 }
 skinparam note {
   BackgroundColor #E8F0F9
   BorderColor #24507E
   FontColor #1F2A2E
 }
-
-title Rafeek — PostgreSQL backend entity–relationship diagram
+title Rafeek | PostgreSQL — presentation ERD
 top to bottom direction
 
-package "Identity and recipient ownership" {
-  entity "caregivers" as caregivers {
-    * id : UUID <<PK>>
-    --
-    * email : VARCHAR(320) <<UQ>>
-    * password_hash : VARCHAR(100)
-    * created_at : TIMESTAMPTZ
-  }
-
-  entity "care_recipients" as care_recipients {
-    * id : UUID <<PK>>
-    * caregiver_id : UUID <<FK>>
-    * name : VARCHAR(120)
-    relationship : VARCHAR(80)
-    date_of_birth : DATE
-    allergies / conditions : VARCHAR(500)
-    emergency_contact_name : VARCHAR(120)
-    emergency_contact_phone : VARCHAR(30)
-    * active : BOOLEAN
-    * lifecycle_status : VARCHAR(32)
-    archived_at / archived_by : TIMESTAMPTZ / UUID
-    restored_at / restored_by : TIMESTAMPTZ / UUID
-    * created_at / updated_at : TIMESTAMPTZ
-  }
+entity "caregivers" as caregiver {
+  * id : UUID <<PK>>
+  --
+  * email
 }
 
-package "Daily notes and immutable correction history" {
-  entity "daily_notes" as daily_notes {
-    * id : UUID <<PK>>
-    * caregiver_id : UUID <<FK>>
-    * recipient_id : UUID <<FK>>
-    * note_date : DATE
-    idempotency_key : VARCHAR(100)
-    * created_at : TIMESTAMPTZ
-    --
-    mood_state / mood_value
-    appetite_state / appetite_value
-    sleep_state / sleep_value
-    mobility_state / mobility_value
-    medication_status_state / medication_status_value
-    pain_score_state / pain_score_value
-    fall_reported_state / fall_reported_value
-    free_text_state / free_text_value
-    medication_verification_state : VARCHAR(20)
-    medication_verification_provided : BOOLEAN
-  }
-
-  entity "note_addenda" as note_addenda {
-    * id : UUID <<PK>>
-    * note_id : UUID <<FK>>
-    * caregiver_id : UUID <<FK>>
-    idempotency_key : VARCHAR(100)
-    * created_at : TIMESTAMPTZ
-    --
-    observation state/value columns
-    per-observation *_provided flags
-    medication verification state
-  }
-
-  entity "note_correction_batches" as note_correction_batches {
-    * id : UUID <<PK>>
-    * note_id : UUID <<FK>>
-    * caregiver_id : UUID <<FK>>
-    idempotency_key : VARCHAR(100)
-    * request_hash : VARCHAR(64)
-    * created_at : TIMESTAMPTZ
-  }
-
-  entity "note_correction_events" as note_correction_events {
-    * id : UUID <<PK>>
-    * batch_id : UUID <<FK>>
-    * note_id : UUID <<FK>>
-    * caregiver_id : UUID <<FK>>
-    * sequence_no : BIGINT
-    * field_key : VARCHAR(32)
-    * operation : VARCHAR(20)
-    value_json : TEXT
-    * created_at : TIMESTAMPTZ
-  }
+entity "care_recipients" as recipient {
+  * id : UUID <<PK>>
+  --
+  * caregiver_id : UUID <<FK>>
+  * name
+  lifecycle_status
 }
 
-package "Care plans and safety review" {
-  entity "care_plan_versions" as care_plan_versions {
-    * id : UUID <<PK>>
-    * recipient_id : UUID <<FK>>
-    * version_number : INTEGER
-    * status : VARCHAR(32)
-    * content : TEXT
-    source_type : VARCHAR(32)
-    source_summary_id : VARCHAR(160)
-    source_plan_id : UUID <<FK self>>
-    evidence_note_ids : VARCHAR(4000)
-    active_accepted_key : BOOLEAN
-    * created_at : TIMESTAMPTZ
-  }
-
-  entity "safety_acknowledgements" as safety_acknowledgements {
-    * id : UUID <<PK>>
-    * caregiver_id : UUID <<FK>>
-    * recipient_id : UUID <<FK>>
-    * rule_id : VARCHAR(80)
-    * period_end_inclusive : DATE
-    * period_days : INTEGER
-    * acknowledged_at : TIMESTAMPTZ
-  }
+entity "daily_notes" as note {
+  * id : UUID <<PK>>
+  --
+  * caregiver_id : UUID
+  * recipient_id : UUID <<FK>>
+  * note_date
+  idempotency_key
+  observation state/value fields
 }
 
-package "Medication tracking" {
-  entity "recipient_medications" as recipient_medications {
-    * id : UUID <<PK>>
-    * caregiver_id : UUID <<FK>>
-    * recipient_id : UUID <<FK>>
-    * display_name : TEXT
-    * dose_text : TEXT
-    * schedule_text : TEXT
-    * active : BOOLEAN
-    * created_at / updated_at : TIMESTAMPTZ
-  }
-
-  entity "medication_intake_events" as medication_intake_events {
-    * id : UUID <<PK>>
-    * caregiver_id : UUID <<FK>>
-    * recipient_id : UUID <<FK>>
-    * medication_id : UUID <<FK>>
-    * intake_state : VARCHAR(32)
-    * occurred_at : TIMESTAMPTZ
-    * verification_state : VARCHAR(32)
-    idempotency_key : VARCHAR(100)
-    * created_at : TIMESTAMPTZ
-    voided_at : TIMESTAMPTZ
-    voided_by : UUID <<FK>>
-    void_reason : VARCHAR(500)
-  }
+entity "note_addenda" as addendum {
+  * id : UUID <<PK>>
+  --
+  * note_id : UUID <<FK>>
+  caregiver_id : UUID
+  created_at
 }
 
-package "Audit and idempotent creation" {
-  entity "audit_events" as audit_events {
-    * id : UUID <<PK>>
-    actor_caregiver_id : UUID <<FK, nullable>>
-    * event_type : VARCHAR(80)
-    target_type / target_id : VARCHAR(80) / VARCHAR(160)
-    safe_metadata : VARCHAR(1000)
-    * occurred_at : TIMESTAMPTZ
-  }
-
-  entity "recipient_create_requests" as recipient_create_requests {
-    * id : UUID <<PK>>
-    * caregiver_id : UUID <<FK>>
-    * recipient_id : UUID <<FK>>
-    * idempotency_key : VARCHAR(100)
-    * request_digest : VARCHAR(64)
-    * created_at : TIMESTAMPTZ
-  }
+entity "note_correction_batches" as correction_batch {
+  * id : UUID <<PK>>
+  --
+  * note_id : UUID <<FK>>
+  caregiver_id : UUID
+  request_hash
 }
 
-' Direct foreign keys.
-caregivers ||--o{ care_recipients : caregiver_id
-caregivers ||--o{ daily_notes : caregiver_id
-care_recipients ||--o{ daily_notes : recipient_id
-daily_notes ||--o{ note_addenda : note_id
-caregivers ||--o{ note_addenda : caregiver_id
-daily_notes ||--o{ note_correction_batches : note_id
-caregivers ||--o{ note_correction_batches : caregiver_id
-note_correction_batches ||--o{ note_correction_events : batch_id
-daily_notes ||--o{ note_correction_events : note_id
-caregivers ||--o{ note_correction_events : caregiver_id
-care_recipients ||--o{ care_plan_versions : recipient_id
-care_plan_versions |o--o{ care_plan_versions : source_plan_id
-caregivers |o--o{ audit_events : actor_caregiver_id
-caregivers ||--o{ safety_acknowledgements : caregiver_id
-care_recipients ||--o{ safety_acknowledgements : recipient_id + caregiver_id
-caregivers ||--o{ recipient_medications : caregiver_id
-care_recipients ||--o{ recipient_medications : recipient_id + caregiver_id
-caregivers ||--o{ medication_intake_events : caregiver_id
-care_recipients ||--o{ medication_intake_events : recipient_id + caregiver_id
-recipient_medications ||--o{ medication_intake_events : medication_id + owner keys
-caregivers ||--o{ recipient_create_requests : caregiver_id
-care_recipients ||--o{ recipient_create_requests : recipient_id + caregiver_id
+entity "note_correction_events" as correction_event {
+  * id : UUID <<PK>>
+  --
+  * batch_id : UUID <<FK>>
+  * note_id : UUID <<FK>>
+  caregiver_id : UUID
+  sequence_no
+  field / operation / value
+}
 
-' Optional actor references used for lifecycle provenance.
-caregivers |o--o{ care_recipients : archived_by / restored_by
-caregivers |o--o{ medication_intake_events : voided_by
+entity "care_plan_versions" as plan {
+  * id : UUID <<PK>>
+  --
+  * recipient_id : UUID <<FK>>
+  version_number
+  status / source_type
+  content
+}
 
-note right of care_recipients
-  Composite unique key (id, caregiver_id)
-  is referenced by owner-scoped foreign keys
-  in safety_acknowledgements, medications,
-  medication_intake_events and create requests.
+entity "recipient_medications" as medication {
+  * id : UUID <<PK>>
+  --
+  * caregiver_id : UUID
+  * recipient_id : UUID <<FK>>
+  display_name / dose / schedule
+  active
+}
+
+entity "medication_intake_events" as intake {
+  * id : UUID <<PK>>
+  --
+  * medication_id : UUID <<FK>>
+  * recipient_id : UUID
+  * caregiver_id : UUID
+  intake_state / occurred_at
+  voided_at / voided_by
+}
+
+caregiver ||--o{ recipient : owns
+recipient ||--o{ note : has
+note ||--o{ addendum : append-only
+note ||--o{ correction_batch : corrections
+correction_batch ||--o{ correction_event : contains
+note ||--o{ correction_event : history
+recipient ||--o{ plan : versions
+recipient ||--o{ medication : has
+medication ||--o{ intake : logged as
+
+note right of note
+  **Daily note**
+  One note per recipient per date.
+  Original observations are not overwritten.
 end note
 
-note bottom of daily_notes
-  UNIQUE (recipient_id, note_date):
-  one daily note per recipient per day.
-  UNIQUE (caregiver_id, idempotency_key):
-  caregiver-scoped request replay protection.
-  Legacy observation columns are retained alongside
-  the explicit state/value representation.
+note bottom of correction_event
+  **Correction history**
+  Immutable events replayed in sequence.
 end note
 
-note bottom of note_correction_events
-  Immutable correction history.
-  UNIQUE (note_id, sequence_no).
-  Operations: SET, CLEAR, UNKNOWN, NOT_RECORDED.
+note bottom of medication
+  Medication and intake rows retain caregiver_id.
+  Composite foreign keys enforce matching caregiver
+  and recipient ownership.
 end note
 
-note right of recipient_medications
-  UNIQUE (id, caregiver_id, recipient_id)
-  supports the intake event's composite FK,
-  preventing a medication from being attached
-  to a different caregiver or recipient.
-end note
-
-note bottom of medication_intake_events
-  Intake rows are retained when voided;
-  voided_by and voided_at preserve provenance.
-  UNIQUE (caregiver_id, idempotency_key).
-end note
-
-note bottom of care_plan_versions
-  UNIQUE (recipient_id, version_number).
-  Only one active accepted version per recipient.
-end note
-
-note bottom of audit_events
-  Additional caregiver-scoped idempotency constraints:
-  note_addenda, note_correction_batches,
-  medication_intake_events and recipient_create_requests
-  each use UNIQUE (caregiver_id, idempotency_key).
-end note
-
-note right of safety_acknowledgements
-  UNIQUE (caregiver_id, recipient_id, rule_id,
-  period_end_inclusive, period_days).
+note bottom of intake
+  Presentation view: 9 core tables.
+  Supporting tables not shown: audit_events,
+  safety_acknowledgements, recipient_create_requests.
+  The full Flyway schema contains 12 tables.
 end note
 
 @enduml
