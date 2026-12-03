@@ -103,7 +103,9 @@ The diagram shows nine core tables. Three supporting tables — audit_events, sa
 
 **Speaker:** Mohamed Hemdan · **Time:** 0:50
 
-“This is the backend coverage report from the latest run: 93.2 percent of lines, 92.5 percent of instructions, 76.5 percent of branches, 93.8 percent of methods and 99.5 percent of classes. Separately, the backend JUnit suite recorded 700 tests executed and 700 passed on 2 December. These are different evidence snapshots, so keep their dates in the presenter notes rather than implying they came from one run. Coverage measures exercised code; it is not proof that every behaviour is correct.”
+“These panels show separate pieces of evidence, not one combined score. The backend run passed all 700 tests, with zero failures or errors. The JaCoCo report records 93.2 percent line coverage and 92.5 percent instruction coverage; it also shows 76.5 percent branch, 93.8 percent method and 99.5 percent class coverage. The Postman figures on this slide come from the earlier 2 December snapshot: 92 requests and 124 assertions. The updated collection passed the dedicated 3 December CI Postman job: 95 requests, 95 test scripts and 129 assertions, with zero failures. Coverage tells us how much code was exercised; it does not prove that every behaviour is correct.”
+
+**Evidence provenance (not spoken):** The 3 December backend CI job (run `47100843456`, job `144233868301`) recorded 700 tests, zero failures and zero errors. JaCoCo line coverage was 93.2% (3,419/3,670) and instruction coverage was 92.5% (17,782/19,228), measured on 3 December. Branch coverage was 76.5% (1,556/2,034), also measured on 3 December. Method coverage was 93.8% (830/885) and class coverage was 99.5% (212/213), measured on 19 November. The Postman figures printed on slide 13 remain the 2 December snapshot: 92 requests, 92 test scripts and 124 assertions. The expanded collection passed in the dedicated Postman job on 3 December (run `47100843456`, job `144233867878`): 95 requests, 95 test scripts, 129 assertions and zero failures. The overall workflow was cancelled because its separate frontend browser-test job was cancelled; do not describe the entire workflow as green.
 
 **Takeaway:** The numbers are measured and kept in their proper scope; exact snapshot dates stay in the presenter notes.
 
@@ -145,7 +147,7 @@ Before the presentation:
 
 Talk track: “Now we'll test the API the way a tester can inspect it interactively. Show authentication, recipients, daily notes and security. Point out that a request can pass by receiving the expected 401, 404, 409 or validation response. The caregiver-isolation scenario matters: another caregiver's record must not be exposed.”
 
-The recorded 2 December CI snapshot was 92 requests, 92 test scripts, 124 assertions and zero failures. Label this as a historical CI result; do not imply the live run has already passed until the collection is run in the room. The BYOK folder is designed to fail closed without a provider key; do not configure a paid provider key for the demo. Use synthetic accounts and data only.
+The 2 December CI snapshot is the older figure shown on slide 13: 92 requests, 92 test scripts and 124 assertions. The expanded collection ran in the dedicated Postman job on 3 December (workflow run `47100843456`, job `144233867878`) and passed 95 requests, 95 test scripts and 129 assertions, with zero failures. CI runs this collection headlessly through Newman. The Postman job completed successfully, but the overall workflow was cancelled because its separate frontend browser-test job was cancelled; do not describe the whole workflow as green. This is CI evidence, not the live Collection Runner result. During the presentation, report only the result actually produced in the room. The BYOK folder is designed to fail closed without a provider key; do not configure a paid provider key for the demo. Use synthetic accounts and data only.
 
 ## Slide 17 — Selenium live demo
 
@@ -267,7 +269,7 @@ JUnit logic tests verify deterministic rules. JUnit integration tests boot the S
 
 ### [SLIDE 13 — Quality results · 0:50]
 
-**MOHAMED:** “This is the backend coverage report from the latest run: 93.2 percent of lines, 92.5 percent of instructions, 76.5 percent of branches, 93.8 percent of methods and 99.5 percent of classes. Separately, the backend JUnit suite recorded 700 tests executed and 700 passed on 2 December. These are different evidence snapshots, so keep their dates in the presenter notes rather than implying they came from one run. Coverage measures exercised code; it isn't proof that every behaviour is correct.” The exact snapshot dates are in the presenter notes, not on the slide.
+**MOHAMED:** “These panels show separate pieces of evidence, not one combined score. The backend run passed all 700 tests, with zero failures or errors. The JaCoCo report records 93.2 percent line coverage and 92.5 percent instruction coverage; it also shows 76.5 percent branch, 93.8 percent method and 99.5 percent class coverage. The Postman figures on this slide come from the earlier 2 December snapshot: 92 requests and 124 assertions. The updated collection passed the dedicated 3 December CI Postman job: 95 requests, 95 test scripts and 129 assertions, with zero failures. Coverage tells us how much code was exercised; it does not prove that every behaviour is correct.”
 
 ### [SLIDE 14 — JUnit logic live demo · 0:45]
 
@@ -291,7 +293,7 @@ Explain that the test boots the JPA repository slice, applies Flyway migrations 
 
 “Now we'll test the API in a way a tester can inspect interactively. Open Postman, import the Rafeek collection, set the base URL to the local backend, then use Collection Runner. Keep the folders in order because later requests reuse tokens and resource IDs. Show authentication, recipients, daily notes and security. A request can pass by receiving the expected 401, 404, 409 or validation response. The caregiver-isolation test is especially important: another caregiver's record must not be exposed.”
 
-**For the live segment, use Postman Collection Runner in the desktop UI.** The recorded 2 December CI snapshot was 92 requests, 92 test scripts, 124 assertions and zero failures; label it as a historical CI result, not as the outcome of the live run. Use a disposable database and synthetic data. The BYOK folder is fail-closed without a provider key; do not configure a paid provider key.
+**For the live segment, use Postman Collection Runner in the desktop UI.** The figures visible on slide 13 are the earlier 2 December snapshot: 92 requests and 124 assertions. The expanded collection passed the dedicated 3 December CI Postman job: 95 requests, 95 test scripts and 129 assertions, with zero failures. This is CI evidence, not the live Collection Runner result; report the result actually produced during the presentation. Use a disposable database and synthetic data. The BYOK folder fails closed without a provider key; do not configure a paid provider key.
 
 ### [SLIDE 17 — Selenium live demo · 1:00]
 
