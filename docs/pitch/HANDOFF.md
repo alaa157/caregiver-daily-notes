@@ -428,7 +428,7 @@ Both presentation diagrams are deliberately AI-free. Do not introduce AI compone
 - Presentation register: docs/pitch/assets/defect-register.csv
 - Manual regression checklist: docs/pitch/assets/manual-test-checklist.csv
 
-The 14-row register is the slide 18 source. Some issue states in the defect documentation are “closed” or “fixed (CI verification pending)”; do not casually describe every historical report as fully verified. Check the individual report if discussing a defect beyond DEF-004.
+The 14-row register is the slide 18 source. DEF-008 and DEF-012 are “closed”, not “fixed”: DEF-008’s root cause was never isolated and DEF-012 had only a first palette pass, so do not describe them as fixed. DEF-013 and DEF-014 are verified by the CI run on PR #1125 (run 46664296761). Check the individual report if discussing a defect beyond DEF-004.
 
 ---
 
@@ -439,13 +439,15 @@ Keep executed results, coverage metrics, test inventory and historical pinned-re
 | Evidence | Result shown in slide 13 | Provenance / qualification |
 |---|---:|---|
 | Backend JUnit suite | 700/700 passed; 0 failures; 0 errors | CI result recorded 2 Dec 2026, PR #1126 head |
-| Postman API collection | 92/92 requests; 92 test scripts; 124 assertions; 0 failures | CI snapshot recorded 2 Dec 2026; collection is run headlessly in CI and interactively in Postman for the presentation |
-| JaCoCo line coverage | 93.3% (3,423 / 3,670) | Report measured 19 Nov 2026 |
-| JaCoCo instruction coverage | 92.6% (17,806 / 19,228) | Report measured 19 Nov 2026 |
+| Postman API collection | 92/92 requests; 92 test scripts; 124 assertions; 0 failures | Historical CI snapshot recorded 2 Dec 2026. On 3 Dec the collection grew to 95 requests (deactivate alias, restore, edit-and-accept validation); take the new totals from the PR #1128 CI run before quoting them |
+| JaCoCo line coverage | 93.2% (3,419 / 3,670) | Re-measured 3 Dec 2026 on `main`, 700/700 green; report in docs/testing/coverage/ |
+| JaCoCo instruction coverage | 92.5% (17,782 / 19,228) | Re-measured 3 Dec 2026 on `main`; branch 76.5% (1,556 / 2,034) |
 | JaCoCo branch coverage | 76.7% (1,560 / 2,034) | Report measured 19 Nov 2026 |
 | JaCoCo method coverage | 93.8% (830 / 885) | Report measured 19 Nov 2026 |
 | JaCoCo class coverage | 99.5% (212 / 213) | Report measured 19 Nov 2026 |
 | Selenium | 216 passed across 8 profiles | Recorded 2 Dec 2026 against pinned revision 30b01f08…; not current-branch evidence |
+
+**Generated deck still shows the 2 Dec / 19 Nov figures (not refreshed on 3 Dec).** Update these before the next rebuild, then run the three build scripts above: `build_chapter.py` (93.3% / 92.6% / 76.7%, `92 / 92`, 124 assertions), `update_chapter_html.py` and `update_chapter_docs.py` (the same coverage and Postman sentences). Use 93.2% / 92.5% / 76.5% for JaCoCo, and the verified totals from the PR #1128 CI run for Postman.
 
 ### Interpretation rules
 

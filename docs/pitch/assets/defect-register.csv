@@ -11,5 +11,5 @@ DEF-009,Major,android / AI model catalog,"Bearer prefix failed key-character val
 DEF-010,Minor,android / legacy migration,"Main database migration backup was not deleted",fixed,../../testing/defects/def-010-migration-backup-cleanup.md
 DEF-011,Major,android / session store,"Session DataStore lacked singleton registry; second graph crashed",fixed,../../testing/defects/def-011-session-datastore-singleton.md
 DEF-012,Major,web / landing + auth,"Rebrand palette contrast and accessible brand label findings",closed,../../testing/defects/def-012-rebrand-a11y.md
-DEF-013,Minor,web / theme-menu test,"Dashboard theme-menu test queried lazy top bar before render",fixed (CI verification pending),../../testing/defects/def-013-theme-menu-test-lazy-race.md
-DEF-014,Minor,Postman / API regression,"Collection drifted from current activity schema, query filters and BYOK identifier",fixed (CI verification pending),../../testing/defects/def-014-postman-collection-contract-drift.md
+DEF-013,Minor,web / theme-menu test,"Dashboard theme-menu test queried lazy top bar before render",fixed,../../testing/defects/def-013-theme-menu-test-lazy-race.md
+DEF-014,Minor,Postman / API regression,"Collection drifted from current activity schema, query filters and BYOK identifier",fixed,../../testing/defects/def-014-postman-collection-contract-drift.md
