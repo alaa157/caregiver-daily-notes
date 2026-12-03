@@ -2,10 +2,10 @@
 
 **Last verified:** 3 December 2026
 **Repository:** alaa157/caregiver-daily-notes
-**Working directory used for this handoff:** `/tmp/pr-wt` (local worktree for the PR branch)
-**Branch:** docs/depi-presentation-opening (checked out locally as `pr1128-work`)
-**Current branch HEAD:** run `git log -1` and `git ls-remote origin refs/heads/docs/depi-presentation-opening` to confirm the latest tip; do not rely on a hardcoded SHA.
-**Pull request:** [#1128 — docs: rework DEPI presentation opening](https://github.com/alaa157/caregiver-daily-notes/pull/1128)
+**Working directory used for this handoff:** `/tmp/pr-wt` (local worktree for the closing-slide PR)
+**Branch:** docs/depi-presentation-closing
+**Current branch HEAD:** run `git log -1` and `git ls-remote origin refs/heads/docs/depi-presentation-closing` to confirm the latest tip; do not rely on a hardcoded SHA.
+**Pull request:** [#1131 — docs(pitch): add dedicated closing slide](https://github.com/alaa157/caregiver-daily-notes/pull/1131)
 
 > This document replaces the earlier handoff. It describes the current 20-slide deck and its sources, not the original 15-slide deck or the former plan to add a continuation.
 
@@ -15,7 +15,7 @@
 
 The repository contains a **20-slide DEPI Software Testing capstone presentation** for Rafeek (رفيق). The source deck, browser presentation, PDFs, speaker notes, speaking script, diagrams, defect register and manual regression checklist are all in **docs/pitch/**.
 
-The local PR worktree is `/tmp/pr-wt` on the `pr1128-work` alias for `docs/depi-presentation-opening`. Confirm the current tip with `git log -1 --oneline` and `git ls-remote origin refs/heads/docs/depi-presentation-opening`. The local alias has no upstream-tracking marker; use explicit origin ref names for fetch/push operations.
+The working branch is `docs/depi-presentation-closing`, created from current `origin/main` after the earlier presentation-opening PR was merged. Confirm the current tip with `git log -1 --oneline` and `git ls-remote origin refs/heads/docs/depi-presentation-closing`. The branch tracks its matching origin ref.
 
 ### Latest visual changes
 
@@ -28,28 +28,29 @@ The visual updates were made in both PowerPoint and HTML. PDF and compressed PDF
 
 ### GitHub / PR status — important
 
-At the GitHub check immediately before this dedicated closing-slide update on 3 December 2026:
+At the latest GitHub check after opening the dedicated closing-slide PR on 3 December 2026:
 
 | Item | Observed value |
 |---|---|
-| PR | #1128 |
+| PR | #1131 |
 | State | open |
 | Merged | false |
 | Draft | false |
-| Head branch | docs/depi-presentation-opening |
+| Head branch | docs/depi-presentation-closing |
 | Base branch | main |
-| Base SHA recorded on PR | fec1dadee942ab0e3a3a97a9ab367d367d3a1be7 |
-| Current main SHA | fec1dadee942ab0e3a3a97a9ab367d367d3a1be7 |
-| GitHub mergeable flag | true on the latest fetch; recheck after pushing and before any merge action |
-| Branch comparison | current PR head was 11 commits ahead and 0 behind `main`; recalculate after the closing-slide commit |
+| Base SHA recorded on PR | 419dbd13bff663253c518421654e431a2973ce43 |
+| Current main SHA | 419dbd13bff663253c518421654e431a2973ce43 |
+| GitHub mergeable flag | true on the latest fetch; recheck before any merge action |
+| Branch comparison | 1 commit ahead and 0 behind `main` at PR creation; recalculate after handoff updates |
 
-**Do not merge this PR without the user's explicit approval.** GitHub reported the PR as mergeable at the latest fetch. Recheck mergeability and compare the latest branch/base refs before any PR action. The PR branch had merged the then-current `main` and was 11 commits ahead / 0 behind before this closing-slide update; recalculate after any new commit. A future maintainer must fetch both refs and inspect the changed files. Do not reset the branch, force-push, retarget the PR or merge it without explicit approval.
+**PR #1128 (the earlier presentation-opening PR) was merged on 3 December 2026.** This closing-slide update is in the separate PR #1131. GitHub reported #1131 as mergeable at the latest fetch; recheck mergeability and compare the latest branch/base refs before any PR action. Do not reset the branch, force-push, retarget, close or merge PR #1131 without the user's explicit approval.
 
 The GitHub combined-status query was not used to assert CI success for this visual update. Check workflow runs and PR checks directly before making a CI claim.
 
 Useful links:
-- [PR #1128](https://github.com/alaa157/caregiver-daily-notes/pull/1128)
-- [Presentation branch](https://github.com/alaa157/caregiver-daily-notes/tree/docs/depi-presentation-opening)
+- [PR #1131 — dedicated closing slide](https://github.com/alaa157/caregiver-daily-notes/pull/1131)
+- [PR #1128 — earlier presentation opening, merged](https://github.com/alaa157/caregiver-daily-notes/pull/1128)
+- [Presentation branch](https://github.com/alaa157/caregiver-daily-notes/tree/docs/depi-presentation-closing)
 - [Main branch](https://github.com/alaa157/caregiver-daily-notes/tree/main)
 
 ---
@@ -603,9 +604,9 @@ Slide 13 is labelled **Quality results · 0:50** in the slide notes, run of show
 ### Next-session checklist
 
 - [ ] Start with git status --short --branch; do not overwrite uncommitted user changes.
-- [ ] Fetch origin and inspect current PR #1128 status before any branch reconciliation.
-- [ ] Review the current PR mergeability and the branch divergence; calculate fresh ahead/behind counts and inspect the diff before deciding whether any branch update is necessary.
-- [ ] Do not merge, force-push, close or retarget PR #1128 without explicit user approval.
+- [ ] Fetch origin and inspect current PR #1131 status before any branch reconciliation.
+- [ ] Review PR #1131 mergeability and the branch comparison before any PR action; calculate fresh ahead/behind counts and inspect the diff.
+- [ ] Do not merge, force-push, close or retarget PR #1131 without explicit user approval.
 - [x] Reconcile slide 13 to Quality results · 0:50; planned deck runtime is 16:10 including the new 0:20 closing slide.
 - [ ] Review all 20 slides if any visual change affects shared helpers, footer spacing, typography or theme tokens.
 - [ ] Review slides 13, 18, 19 and 20 after further edits; slide 20 is the dedicated final close.
@@ -617,7 +618,7 @@ Slide 13 is labelled **Quality results · 0:50** in the slide notes, run of show
 - [ ] Re-export full and compressed PDFs after final PowerPoint visual review.
 - [ ] Check 20 slides / 20 HTML frames / 20 PDF pages, page numbering and text overflow.
 - [ ] Run Python compile checks and git diff --check.
-- [ ] Commit and push only the agreed changes to docs/depi-presentation-opening; check remote branch head afterwards.
+- [ ] Commit and push only the agreed changes to docs/depi-presentation-closing; check the remote branch head afterwards.
 
 ---
 
