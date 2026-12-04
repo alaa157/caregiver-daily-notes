@@ -8,6 +8,7 @@ from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 import re
+from io import BytesIO
 
 ROOT = Path(__file__).resolve().parents[2]
 ORIGINAL_COMMIT = "644f3059f61acd081fb3f93e016e500b0f077d3a"
@@ -245,6 +246,45 @@ def renumber(prs):
                         run.text = ""
 
 
+
+def edit_design_workflow(slide, diagram_blob):
+    # Merge the old class diagram into the existing daily-note design walkthrough.
+    set_text(slide.shapes[1], "OOP DESIGN & DAILY-NOTE WORKFLOW", 9.4, PINE, True)
+    set_text(slide.shapes[2], "OOP responsibilities protect one daily note.", 25, INK, True)
+    set_text(slide.shapes[3],
+             "Follow the request from controller to persistence, audit and traceable history.",
+             11.5, MUTED, False)
+    remove_content(slide)
+
+    steps = [
+        ("01", "WEB REQUEST", "React sends the caregiver's note through the REST API."),
+        ("02", "IDENTITY", "Authentication establishes the signed-in caregiver."),
+        ("03", "VALIDATION & OWNERSHIP", "The request and recipient relationship are checked."),
+        ("04", "SAVE & AUDIT", "The note and its audit event are committed together."),
+        ("05", "SAFE RETRY", "A matching retry returns the saved result, not a duplicate."),
+        ("06", "TRACEABLE CORRECTION", "A later correction is separate; the original remains intact."),
+    ]
+    for i, (num, heading, body) in enumerate(steps):
+        y = 2.10 + i * 0.72
+        add_rect(slide, .72, y, 4.20, .63, WHITE, BORDER)
+        add_text(slide, num, .90, y + .10, .36, .18, 8.2, CLAY, True)
+        add_text(slide, heading, 1.36, y + .08, 3.35, .19, 9.0, PINE, True)
+        add_text(slide, body, 1.36, y + .31, 3.36, .22, 7.6, MUTED, False,
+                 valign=MSO_ANCHOR.TOP)
+
+    # Reuse the original diagram artwork as a legible inset, without rebuilding it.
+    add_rect(slide, 5.12, 2.08, 7.50, 4.58, PALE, BORDER)
+    slide.shapes.add_picture(BytesIO(diagram_blob), Inches(5.25), Inches(2.18),
+                             width=Inches(7.22))
+    add_rect(slide, 5.25, 6.28, 7.22, .28, WHITE, BORDER)
+    add_text(slide,
+             "OOP: Encapsulation controls state  ·  Inheritance reuses fields  ·  Abstraction hides persistence details",
+             5.36, 6.33, 7.00, .16, 7.2, PINE, True, PP_ALIGN.CENTER)
+    for footer in slide.shapes:
+        if footer.has_text_frame and footer.text.strip() == "SYSTEM WORKFLOW":
+            set_text(footer, "OOP & WORKFLOW", 8.5, MUTED, True)
+
+
 def build():
     with tempfile.NamedTemporaryFile(suffix=".pptx") as original:
         subprocess.run([
@@ -255,19 +295,37 @@ def build():
         prs = Presentation(original.name)
     assert len(prs.slides) == 20, f"Expected original 20-slide deck, got {len(prs.slides)}"
 
+    # Capture the original class diagram before its standalone slide is removed.
+    diagram_shape = prs.slides[8].shapes[4]
+    diagram_blob = prs.slides[8].part.related_part(diagram_shape._element.blipFill.blip.rEmbed).blob
+
     edit_solution_and_capabilities(prs.slides[3])
     edit_technology_and_architecture(prs.slides[6])
+    edit_design_workflow(prs.slides[9], diagram_blob)
 
-    # Remove old feature slide 5, old standalone technology slide 6,
-    # and the superseded quality-results slide 13 (700 / JaCoCo).
-    for index in [12, 5, 4]:
+    # Carry the one useful database-overview point onto the ERD slide.
+    erd = prs.slides[11]
+    db_note = erd.shapes[15]
+    db_note.top = Inches(5.94)
+    db_note.height = Inches(.52)
+    set_text(db_note,
+             "9 of 12 tables shown. JPA maps entities; Flyway manages migrations. Tables are not Java classes.",
+             7.15, MUTED, False)
+
+    # Remove superseded slides: old feature / tech slides, class diagram,
+    # database overview, and the old aggregate quality-results slide.
+    for index in [12, 10, 8, 5, 4]:
         delete_slide(prs, index)
 
     remove_old_aggregate_count(prs)
     renumber(prs)
-    assert len(prs.slides) == 17
+    assert len(prs.slides) == 15
     prs.save(DECK)
     print(f"Saved {DECK} with {len(prs.slides)} slides")
+
+
+if __name__ == "__main__":
+    build()
 
 
 if __name__ == "__main__":

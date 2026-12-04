@@ -1,6 +1,6 @@
 # Rafeek — DEPI Software Testing Presentation Script
 
-**17 slides · 27:15 planned runtime · Four presenters**
+**15 slides · 25:00 planned runtime · Four presenters**
 
 ## Slide 1 — Cover (0:30)
 **Speaker: Alaa Shehata**
@@ -46,51 +46,31 @@ We chose the tests by starting with the risks. A caregiver must not see another 
 
 That is why we use several levels together. JUnit checks backend rules and persistence. Postman checks the HTTP contract, including authentication, validation and ownership. Selenium checks the caregiver's browser experience. No single test level proves everything, so the layers complement each other.
 
-I'll hand over to Ebrahim to explain the classes behind one daily note.
+I'll hand over to Ebrahim to walk through the OOP design behind one daily note, then Mohamed will explain the database relationships.
 
-## Slide 7 — Java class diagram and OOP (1:30)
+## Slide 7 — OOP design and daily-note workflow (2:30)
 **Speaker: Ebrahim Ahmed**
 
-This diagram is a map of the main classes involved in one daily note. We do not need to read every field or method; the important thing is to understand each responsibility and how the classes work together.
+Use the left side to follow one daily note from the browser request to its preserved history. The inset on the right connects those steps to the Java design.
 
-The NoteController receives the REST request and passes the work to DailyNoteService. The service applies identity, validation, recipient ownership and safe-retry rules. It uses DailyNoteRepository to save or retrieve the note. AuditService records an AuditEvent with the successful change.
+NoteController receives the REST request and delegates to DailyNoteService. The service applies the business rules: it uses the signed-in caregiver identity, validates the request, and checks recipient ownership. It calls DailyNoteRepository to save or retrieve the note, while AuditService records the successful change.
 
-The diagram also shows relationships between Caregiver, CareRecipient and DailyNote. A caregiver owns their recipients, and each note is associated with the correct caregiver and recipient.
+The domain model connects Caregiver, CareRecipient and DailyNote. A caregiver owns their recipients, and each note belongs to the correct recipient. The diagram also illustrates three OOP concepts in the actual design: encapsulation keeps entity state controlled; inheritance lets DailyNote reuse shared observation fields through ObservationColumns; and abstraction lets the repository interface hide persistence details. We are not reading every field — focus on responsibilities and how the objects collaborate.
 
-There are three object-oriented concepts here: encapsulation keeps state controlled, inheritance lets DailyNote reuse shared observation fields through ObservationColumns, and abstraction lets the repository interface hide database details.
+Now follow the request path. Authentication establishes who is signed in. Validation and ownership checks happen before saving. The note and its audit event are committed together. A matching retry returns the saved result instead of creating a duplicate; a conflicting payload is rejected. A later correction is recorded separately, so the original note remains intact.
 
-## Slide 8 — How the system protects a daily note (2:30)
-**Speaker: Ebrahim Ahmed**
+That is the connection between the OOP structure and the behavior the tests will verify.
 
-Now let's follow the complete system rather than an individual class. The caregiver starts in the React web client. The request reaches the REST API, then the backend identifies the signed-in caregiver before processing the note.
-
-The service validates the request and date, checks that the selected recipient belongs to that caregiver, and then saves the note. The note and its audit event are committed together, so the record and its history stay consistent.
-
-There is also a safe-retry guarantee. Suppose the save succeeded but the confirmation was lost. When the caregiver repeats the same request, the system returns the already-saved result instead of creating a duplicate. If the new request conflicts with a different payload, it is rejected instead of silently changing the record.
-
-A later correction is recorded separately. The original note remains available, and the history shows the additional information as a separate entry.
-
-The complete web path is React, REST API, Java and Spring Boot, then PostgreSQL, with authentication, ownership, validation, persistence and audit along the way. Android is a separate local-first Kotlin and Room application.
-
-## Slide 9 — Database overview (0:45)
+## Slide 8 — PostgreSQL entity relationships (1:15)
 **Speaker: Mohamed Hemdan**
 
-PostgreSQL is the relational database for the connected web application. JPA and Hibernate map application data to relational tables, while Flyway manages schema changes as versioned migrations.
+This ERD shows nine core tables from the full twelve-table schema. Start with the caregiver: a caregiver owns care recipients, and the recipients' records remain scoped to that caregiver. Each recipient can have daily notes, care-plan versions and medication records.
 
-Foreign keys preserve relationships, uniqueness constraints prevent duplicates where required, and transactions keep related changes together. The full backend schema contains twelve tables. The next slide focuses on nine core tables so the main ownership and history relationships are easy to follow.
+The daily note is the original record for a recipient and date. Later corrections use separate addenda, correction batches and events, so the original is not silently overwritten. Medication intake events link back to the medication, recipient and caregiver, and preserve the reported intake state, verification state and recorded time.
 
-## Slide 10 — PostgreSQL entity relationships (1:15)
-**Speaker: Mohamed Hemdan**
+One important distinction: JPA maps application entities to database tables, while Flyway manages schema migrations. Database tables are not Java classes. The ERD focuses on the nine core tables; three supporting tables are omitted for readability.
 
-Start with the caregiver. A caregiver owns care recipients, and records underneath those recipients remain scoped to that caregiver. Each recipient can have daily notes, care-plan versions and medication records.
-
-The daily note is the original record for a recipient and date. Later corrections are represented through separate addenda and correction batches and events. That matters because a correction should be traceable instead of silently overwriting the original.
-
-Medication intake events link to the medication, recipient and caregiver. They retain the reported intake state and the time it occurred. Verification state is kept separately from the reported intake state.
-
-This diagram shows nine core tables. The full schema contains twelve; audit_events, safety_acknowledgements and recipient_create_requests are omitted to keep the diagram readable.
-
-## Slide 11 — JUnit logic live demo (1:45)
+## Slide 9 — JUnit logic live demo (1:45)
 **Speaker: Mohamed Hemdan**
 
 We will check the deterministic safety rules. For the pain threshold, the tests check one value below the configured limit, the value at the limit, and one above it: 6, 7 and 8 when the limit is 7. Another case checks repeated missed-medication reports: two reports on the same date count as one date; separate dates are what matter. We also distinguish explicit values from information that is missing.
@@ -101,7 +81,7 @@ This demonstrates boundary analysis and input categories. These are configured r
 
     mvn -f backend/pom.xml -Dtest=SafetySignalEvaluatorTest test
 
-## Slide 12 — JUnit database integration live demo (1:45)
+## Slide 10 — JUnit database integration live demo (1:45)
 **Speaker: Ebrahim Ahmed**
 
 This example checks that a medication event keeps the right information after it is saved and retrieved. We verify that the event still points to the correct caregiver, recipient and medication, and that intake status, verification status and recorded time are preserved.
@@ -112,7 +92,7 @@ This is database integration testing using an isolated test database, not produc
 
     mvn -f backend/pom.xml -Dtest=MedicationIntakeEventRepositoryTest test
 
-## Slide 13 — API testing with Postman (2:15)
+## Slide 11 — API testing with Postman (2:15)
 **Speaker: Alaa Shehata**
 
 Now I'll show three API cases in Postman's desktop Collection Runner.
@@ -121,7 +101,7 @@ First, Register caregiver A creates a synthetic caregiver account and should ret
 
 Together, these cover successful registration, successful creation and validation of invalid input. We use synthetic data and a disposable database. The broader CI Collection Runner result is separate from this live three-request demonstration.
 
-## Slide 14 — Selenium browser demo (2:00)
+## Slide 12 — Selenium browser demo (2:00)
 **Speaker: Mahmoud Hewidy**
 
 Selenium lets us check the browser workflow from the user's point of view. The suite contains 27 scenarios across English and Arabic and four viewport widths: 1280, 768, 390 and 320 CSS pixels. That gives us eight language-and-viewport profiles.
@@ -136,7 +116,7 @@ On Windows, use .\mvnw.cmd with the same arguments.
 
 The saved 216-pass result belongs to a pinned earlier application revision. Do not describe it as a fresh current-branch run.
 
-## Slide 15 — Defect register and report (2:00)
+## Slide 13 — Defect register and report (2:00)
 **Speaker: Mahmoud Hewidy**
 
 Testing is not only about showing green results. We also need to record failures clearly so another developer can understand the problem, reproduce it and verify the fix.
@@ -145,16 +125,16 @@ The report contains fourteen documented findings. Let's look at DEF-004 as a his
 
 We are showing the historical report, not pretending the old failure still exists. The purpose of the report is to make the defect and its resolution traceable.
 
-## Slide 16 — Connected web application demo (4:15)
+## Slide 14 — Connected web application demo (4:15)
 **Speaker: Alaa Shehata**
 
-We have looked at the architecture, class relationships and test evidence. Now I'll bring those pieces together in the application itself. This is the connected web client following the React, REST API, Spring Boot and PostgreSQL path.
+We have looked at the architecture, OOP design, database relationships and test evidence. Now I'll bring those pieces together in the application itself. This is the connected web client following the React, REST API, Spring Boot and PostgreSQL path.
 
 I'll use a prepared synthetic caregiver and recipient. First, I sign in. Then I select the recipient and create a short daily note using synthetic observations. I save it, return to recipient history and retrieve the note.
 
 Now I'll add a correction. When I reopen the history, the original daily note is still there. The correction appears separately, with its own traceable history. We are not silently rewriting what was originally recorded.
 
-## Slide 17 — Closing (0:30)
+## Slide 15 — Closing (0:30)
 **Speaker: Alaa Shehata**
 
 Care should never get lost in the handover. Rafeek keeps daily observations clear, corrections traceable, and care teams connected through a shared record.
@@ -175,17 +155,15 @@ Thank you. We're happy to take your questions.
 | 4 | 1:30 |
 | 5 | 1:15 |
 | 6 | 1:15 |
-| 7 | 1:30 |
-| 8 | 2:30 |
-| 9 | 0:45 |
-| 10 | 1:15 |
-| 11 | 1:45 |
-| 12 | 1:45 |
-| 13 | 2:15 |
-| 14 | 2:00 |
-| 15 | 2:00 |
-| 16 | 4:15 |
-| 17 | 0:30 |
-| **Total** | **27:15** |
+| 7 | 2:30 |
+| 8 | 1:15 |
+| 9 | 1:45 |
+| 10 | 1:45 |
+| 11 | 2:15 |
+| 12 | 2:00 |
+| 13 | 2:00 |
+| 14 | 4:15 |
+| 15 | 0:30 |
+| **Total** | **25:00** |
 
 The total excludes Q&A. Actual runtime will depend on live-tool setup and how long the audience discussion runs.
