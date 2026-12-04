@@ -23,10 +23,11 @@
 - Slide 3: problem.
 - Slide 4: combines solution workflow and core capabilities.
 - Slide 5: combines technology stack and application architecture.
-- Slide 6: testing approach.
-- Slide 7: combines the six-step daily-note workflow with the Java class diagram as a visual inset. It retains the OOP concepts (encapsulation, inheritance, abstraction), controller/service/repository/audit responsibilities, safe retry and traceable correction.
-- Slide 8: PostgreSQL ERD. The former database-overview slide is removed; the key explanation is moved here: JPA maps entities, Flyway manages migrations, and tables are not Java classes. The diagram shows nine core tables from the twelve-table schema.
-- Slides 9–13: JUnit logic, JUnit integration, Postman, Selenium and defect register.
+- Slide 6: combines the six-step daily-note workflow with the Java class diagram inset; covers encapsulation, inheritance, abstraction, controller/service/repository/audit responsibilities, safe retry and traceable correction. The full-size [class diagram backup](assets/backend-class-diagram.png) is ready for Q&A.
+- Slide 7: PostgreSQL ERD. The former database-overview slide is removed; JPA maps entities, Flyway manages migrations, and tables are not Java classes. The diagram shows nine core tables from the twelve-table schema.
+- Slide 8: testing approach, moved to sit directly before the live demos.
+- Slides 9–12: JUnit logic, JUnit integration, Postman and Selenium. Alaa drives the shared screen; the named teammate narrates each demo.
+- Slide 13: defect register and report walkthrough.
 - Slide 14: connected web application demo.
 - Slide 15: closing.
 - The old aggregate quality-results slide (700 / JaCoCo) remains omitted.
@@ -40,9 +41,9 @@
 | 3 | Problem | Alaa | 1:00 |
 | 4 | Solution & capabilities | Alaa | 1:30 |
 | 5 | Tech stack & architecture | Mahmoud | 1:15 |
-| 6 | Testing approach | Mahmoud | 1:15 |
-| 7 | OOP design & daily-note workflow | Ebrahim | 2:30 |
-| 8 | PostgreSQL ERD | Mohamed | 1:15 |
+| 6 | OOP design & daily-note workflow | Ebrahim | 2:30 |
+| 7 | PostgreSQL ERD | Mohamed | 1:15 |
+| 8 | Testing approach | Mahmoud | 1:15 |
 | 9 | JUnit logic | Mohamed | 1:45 |
 | 10 | JUnit integration | Ebrahim | 1:45 |
 | 11 | Postman | Alaa | 2:15 |
@@ -52,7 +53,7 @@
 | 15 | Closing | Alaa | 0:30 |
 | | **Total** | | **25:00** |
 
-Q&A is not included in the planned runtime.
+Q&A is not included in the planned runtime. The speaker transition is Mahmoud → Ebrahim → Mohamed → Mahmoud across slides 5–8.
 
 ## Evidence and demo safety
 

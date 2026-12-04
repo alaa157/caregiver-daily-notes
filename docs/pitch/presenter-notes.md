@@ -6,34 +6,35 @@ Companion to rafeek-pitch-deck.pptx, rafeek-pitch-deck.pdf and rafeek-pitch-deck
 
 ## Run of show
 
-| # | Slide | Presenter | Time | Live / report cue |
+| # | Slide | Narrator / speaker | Time | Live / report cue |
 |---:|---|---|---:|---|
 | 1 | Cover | Alaa Shehata | 0:30 | None |
 | 2 | Team & supervision | Alaa Shehata | 1:15 | None |
 | 3 | The problem | Alaa Shehata | 1:00 | None |
 | 4 | Solution & capabilities | Alaa Shehata | 1:30 | Four-stage workflow and three capability groups |
-| 5 | Tech stack & application architecture | Mahmoud Hewidy | 1:15 | Java/Spring backend, connected web path, standalone Android |
-| 6 | Testing approach | Mahmoud Hewidy | 1:15 | JUnit logic/integration, Postman API, Selenium browser |
-| 7 | OOP design & daily-note workflow | Ebrahim Ahmed | 2:30 | Class-diagram inset; controller → service → repository / audit; safe retry and correction |
-| 8 | PostgreSQL ERD | Mohamed Hemdan | 1:15 | Nine core tables from the twelve-table schema; JPA vs Flyway distinction |
-| 9 | JUnit logic demo | Mohamed Hemdan | 1:45 | Terminal pass summary |
-| 10 | JUnit integration demo | Ebrahim Ahmed | 1:45 | Terminal pass summary |
-| 11 | Postman desktop demo | Alaa Shehata | 2:15 | Three selected requests in Collection Runner |
-| 12 | Java Selenium demo | Mahmoud Hewidy | 2:00 | MT-14 browser scenario; saved run is historical |
+| 5 | Tech stack & application architecture | Mahmoud Hewidy | 1:15 | Hands over to Ebrahim |
+| 6 | OOP design & daily-note workflow | Ebrahim Ahmed | 2:30 | Class-diagram inset; controller → service → repository / audit |
+| 7 | PostgreSQL ERD | Mohamed Hemdan | 1:15 | Nine core tables; JPA vs Flyway distinction; hands over to Mahmoud |
+| 8 | Testing approach | Mahmoud Hewidy | 1:15 | Leads directly into unit-test demo |
+| 9 | JUnit logic demo | Mohamed Hemdan | 1:45 | Narrator: Mohamed; screen driver: Alaa |
+| 10 | JUnit integration demo | Ebrahim Ahmed | 1:45 | Narrator: Ebrahim; screen driver: Alaa |
+| 11 | Postman desktop demo | Alaa Shehata | 2:15 | Narrator and screen driver: Alaa |
+| 12 | Java Selenium demo | Mahmoud Hewidy | 2:00 | Narrator: Mahmoud; screen driver: Alaa |
 | 13 | Defect register & report | Mahmoud Hewidy | 2:00 | Fourteen defects; DEF-004 walkthrough |
 | 14 | Connected web app demo | Alaa Shehata | 4:15 | Sign in, select recipient, create, retrieve, correct, review |
 | 15 | Closing | Alaa Shehata | 0:30 | Thank the team and invite Q&A |
-| | **Total** | | **25:00** | Q&A not included |
+
+**Total: 25:00** · Q&A not included.
 
 ## What changed from the previous 20-slide version
 
 - Slides 1–2 are retained from the original 20-slide deck; only their footer counter denominator changes to /15.
 - The problem slide remains slide 3; the solution workflow and capability summary are combined as slide 4.
 - The technology stack and application architecture are combined as slide 5.
-- Slide 6 introduces the testing strategy.
-- The standalone Java class-diagram slide is folded into slide 7 as an inset alongside the six-step daily-note workflow and concept-level OOP explanation.
-- The database-overview slide is removed. Its key distinction is transferred to slide 8: JPA maps entities, Flyway manages migrations, and tables are not Java classes.
-- Slide 8 is the PostgreSQL ERD, followed immediately by testing demonstrations on slides 9–13.
+- Slide 6 combines the six-step daily-note workflow with the Java class diagram as an inset and concept-level OOP explanation.
+- Slide 7 is the PostgreSQL ERD. The database overview is removed; JPA/Flyway and the distinction between tables and Java classes are explained here.
+- Slide 8 moves the testing strategy to directly precede the demonstrations.
+- Slides 9–12 are JUnit logic, JUnit integration, Postman and Selenium demonstrations.
 - The old aggregate quality-results slide (700 / JaCoCo) remains omitted.
 
 ## Evidence integrity and demo safety
@@ -70,10 +71,7 @@ React 18 / TypeScript → HTTPS REST API / JWT → Java 21 / Spring Boot 3.3.4 �
 The backend stack also uses Spring Security, Spring Data JPA and Hibernate. Maven builds the application and JUnit 5 runs tests.
 Android is separate: Kotlin / Jetpack Compose and local-first Room storage.
 
-### Slide 6 — Testing approach
-Connect each risk with the corresponding layer: JUnit logic, JUnit integration, Postman API contracts, and Java Selenium browser workflows. The key targets are ownership, safe retries, corrections and bilingual responsive use.
-
-### Slide 7 — OOP design & daily-note workflow
+### Slide 6 — OOP design & daily-note workflow
 Use the left column to narrate the six steps from request to traceable correction. Use the right inset to connect the path to the Java class model:
 - NoteController receives the REST request.
 - DailyNoteService applies identity, validation and ownership rules.
@@ -82,28 +80,35 @@ Use the left column to narrate the six steps from request to traceable correctio
 - Caregiver → CareRecipient → DailyNote shows ownership and association.
 Explain encapsulation, inheritance through ObservationColumns, and repository abstraction at concept level. Do not read every field or method. Emphasise the transaction, matching safe retry, conflict rejection and append-only correction.
 
-### Slide 8 — PostgreSQL ERD
+### Slide 7 — PostgreSQL ERD
 The diagram shows nine core tables; the full schema contains twelve. Explain caregiver → recipient → notes, addenda/correction events, medication records and intake events. State clearly: JPA maps application entities to database tables; Flyway manages schema migrations; tables are not Java classes. Three supporting tables are omitted from the visual.
 
+### Slide 8 — Testing approach
+Connect each risk with the corresponding layer: JUnit logic, JUnit integration, Postman API contracts, and Java Selenium browser workflows. The key targets are ownership, safe retries, corrections and bilingual responsive use. This slide should lead straight into the first unit-test demo.
+
 ### Slide 9 — JUnit logic live demo
+Narrator: Mohamed Hemdan. Alaa Shehata operates the shared screen and runs the prepared test; Mohamed explains the cases and result.
+
 Command:
     mvn -f backend/pom.xml -Dtest=SafetySignalEvaluatorTest test
 Show the below / at / above pain-threshold cases and repeated missed-medication reports across distinct verified dates. Explain that repeated entries on the same date count once. These are configured review rules, not medical diagnosis.
 
 ### Slide 10 — JUnit integration live demo
+Narrator: Ebrahim Ahmed. Alaa Shehata operates the shared screen and runs the prepared test; Ebrahim explains the persistence checks.
+
 Command:
     mvn -f backend/pom.xml -Dtest=MedicationIntakeEventRepositoryTest test
 Show that after save, flush, clearing the persistence context and reloading, the event retains caregiver, recipient and medication ownership, intake state, verification state and timestamp. The test uses an isolated test database.
 
 ### Slide 11 — Postman
-Use Postman desktop Collection Runner. Run only:
+Narrator and screen driver: Alaa Shehata. Use Postman desktop Collection Runner. Run only:
 1. Register caregiver A (expected 201 + token).
 2. Create recipient (expected 201 + ACTIVE recipient).
 3. Create recipient — blank name rejected (expected 422).
 The 422 is a passing test because invalid input is rejected. Use synthetic data and a disposable database. The broader Newman CI result is separate from the live three-request demo.
 
 ### Slide 12 — Selenium MT-14
-From docs/testing/selenium:
+Narrator: Mahmoud Hewidy. Alaa Shehata operates the shared screen and starts the scenario. From docs/testing/selenium:
     ./mvnw "-Dtest=NotesTest#mt14LostConfirmationAndRetry" "-Dqa.profiles=ar-320" "-Dqa.demo=true" test
 On Windows use .\mvnw.cmd. The saved 216-pass JSON is historical pinned-revision evidence, not a fresh full run of the current branch.
 
@@ -118,8 +123,8 @@ Deliver the closing sentence, thank the supervisor, training partner and teammat
 
 ## Before presenting
 
-- [ ] Verify slide 1–2 still display the original cover/team content and all slide counters end in /15.
-- [ ] Open the class-diagram inset, PostgreSQL ERD and defect report before the audience arrives.
+- [ ] Verify the order is Stack → OOP/workflow → ERD → Testing approach → JUnit demos, and all slide counters end in /15.
+- [ ] Open [the full-size class diagram](assets/backend-class-diagram.png) in a separate window before presenting. The inset on slide 6 is intentionally compact; switch to the full-resolution diagram if the panel asks to inspect class names or relationships during Q&A. Also open the PostgreSQL ERD and defect report.
 - [ ] Run both focused JUnit tests once before the event.
 - [ ] Start Spring Boot on a disposable database, import the Postman collection and prepare the three selected requests.
 - [ ] Verify Java Selenium MT-14 environment (JDK 21, Node 20+, npm, Chrome) and open the saved run JSON in advance.

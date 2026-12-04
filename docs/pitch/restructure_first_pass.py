@@ -285,6 +285,36 @@ def edit_design_workflow(slide, diagram_blob):
             set_text(footer, "OOP & WORKFLOW", 8.5, MUTED, True)
 
 
+
+def reorder_slides(prs, order):
+    slide_ids = list(prs.slides._sldIdLst)
+    if sorted(order) != list(range(len(slide_ids))):
+        raise ValueError("Slide order must include every current slide exactly once")
+    reordered = [slide_ids[i] for i in order]
+    for node in slide_ids:
+        prs.slides._sldIdLst.remove(node)
+    for node in reordered:
+        prs.slides._sldIdLst.append(node)
+
+
+def update_demo_cues(prs):
+    # Slides 9-12 after the new order: JUnit logic, JUnit integration, Postman, Selenium.
+    cues = {
+        8: ("Narrator: Mohamed Hemdan  ·  Driver: Alaa Shehata",
+            "Alaa runs the prepared JUnit scenario and shows the execution summary and result."),
+        9: ("Narrator: Ebrahim Ahmed  ·  Driver: Alaa Shehata",
+            "Alaa runs the prepared integration scenario and shows the execution summary and result."),
+        10: ("Narrator / driver: Alaa Shehata",
+             "Alaa runs Register caregiver A → Create recipient → reject blank name."),
+        11: ("Narrator: Mahmoud Hewidy  ·  Driver: Alaa Shehata",
+             "Alaa runs the selected Java Selenium scenario and shares the browser and JUnit/Surefire result."),
+    }
+    for slide_index, (role_line, driver_line) in cues.items():
+        slide = prs.slides[slide_index]
+        set_text(slide.shapes[9], role_line, 9.2, "EAF0E9", False)
+        set_text(slide.shapes[5], driver_line, 10.0, "EAF0E9", False)
+
+
 def build():
     with tempfile.NamedTemporaryFile(suffix=".pptx") as original:
         subprocess.run([
@@ -317,15 +347,15 @@ def build():
     for index in [12, 10, 8, 5, 4]:
         delete_slide(prs, index)
 
+    # Keep the OOP and ERD material together, then put testing immediately before demos.
+    reorder_slides(prs, [0, 1, 2, 3, 4, 6, 7, 5] + list(range(8, 15)))
+    update_demo_cues(prs)
+
     remove_old_aggregate_count(prs)
     renumber(prs)
     assert len(prs.slides) == 15
     prs.save(DECK)
     print(f"Saved {DECK} with {len(prs.slides)} slides")
-
-
-if __name__ == "__main__":
-    build()
 
 
 if __name__ == "__main__":

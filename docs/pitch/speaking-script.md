@@ -37,18 +37,9 @@ The connected backend is built with Java 21 and Spring Boot 3.3.4. Spring Securi
 
 The web client is React 18 and TypeScript and communicates through the REST API. Android is a separate application using Kotlin, Jetpack Compose and local-first Room storage. It is not another online client connected to this Spring backend.
 
-For the connected web workflow, remember this path: React, REST API, Spring Boot, PostgreSQL.
+For the connected web workflow, remember this path: React, REST API, Spring Boot, PostgreSQL. I'll hand over to Ebrahim to explain how the Java classes divide these responsibilities.
 
-## Slide 6 — Testing approach (1:15)
-**Speaker: Mahmoud Hewidy**
-
-We chose the tests by starting with the risks. A caregiver must not see another caregiver's records. A retry must not create a duplicate. A correction must not silently replace the original note. Saved data must remain consistent, and the browser workflow must work in Arabic and English at different screen sizes.
-
-That is why we use several levels together. JUnit checks backend rules and persistence. Postman checks the HTTP contract, including authentication, validation and ownership. Selenium checks the caregiver's browser experience. No single test level proves everything, so the layers complement each other.
-
-I'll hand over to Ebrahim to walk through the OOP design behind one daily note, then Mohamed will explain the database relationships.
-
-## Slide 7 — OOP design and daily-note workflow (2:30)
+## Slide 6 — OOP design and daily-note workflow (2:30)
 **Speaker: Ebrahim Ahmed**
 
 Use the left side to follow one daily note from the browser request to its preserved history. The inset on the right connects those steps to the Java design.
@@ -59,21 +50,30 @@ The domain model connects Caregiver, CareRecipient and DailyNote. A caregiver ow
 
 Now follow the request path. Authentication establishes who is signed in. Validation and ownership checks happen before saving. The note and its audit event are committed together. A matching retry returns the saved result instead of creating a duplicate; a conflicting payload is rejected. A later correction is recorded separately, so the original note remains intact.
 
-That is the connection between the OOP structure and the behavior the tests will verify.
+That is the connection between the OOP structure and the behavior the tests will verify. I'll hand over to Mohamed to show how the records are organized in PostgreSQL.
 
-## Slide 8 — PostgreSQL entity relationships (1:15)
+## Slide 7 — PostgreSQL entity relationships (1:15)
 **Speaker: Mohamed Hemdan**
 
 This ERD shows nine core tables from the full twelve-table schema. Start with the caregiver: a caregiver owns care recipients, and the recipients' records remain scoped to that caregiver. Each recipient can have daily notes, care-plan versions and medication records.
 
 The daily note is the original record for a recipient and date. Later corrections use separate addenda, correction batches and events, so the original is not silently overwritten. Medication intake events link back to the medication, recipient and caregiver, and preserve the reported intake state, verification state and recorded time.
 
-One important distinction: JPA maps application entities to database tables, while Flyway manages schema migrations. Database tables are not Java classes. The ERD focuses on the nine core tables; three supporting tables are omitted for readability.
+One important distinction: JPA maps application entities to database tables, while Flyway manages schema migrations. Database tables are not Java classes. The ERD focuses on the nine core tables; three supporting tables are omitted for readability. I'll hand over to Mahmoud to explain how we tested these guarantees.
+
+## Slide 8 — Testing approach (1:15)
+**Speaker: Mahmoud Hewidy**
+
+We chose the tests by starting with the risks. A caregiver must not see another caregiver's records. A retry must not create a duplicate. A correction must not silently replace the original note. Saved data must remain consistent, and the browser workflow must work in Arabic and English at different screen sizes.
+
+That is why we use several levels together. JUnit checks backend rules and persistence. Postman checks the HTTP contract, including authentication, validation and ownership. Selenium checks the caregiver's browser experience. No single test level proves everything, so the layers complement each other.
+
+Mohamed will now demonstrate the business-rule tests first.
 
 ## Slide 9 — JUnit logic live demo (1:45)
-**Speaker: Mohamed Hemdan**
+**Narrator: Mohamed Hemdan · Driver: Alaa Shehata**
 
-We will check the deterministic safety rules. For the pain threshold, the tests check one value below the configured limit, the value at the limit, and one above it: 6, 7 and 8 when the limit is 7. Another case checks repeated missed-medication reports: two reports on the same date count as one date; separate dates are what matter. We also distinguish explicit values from information that is missing.
+Alaa will run the prepared test while I explain the cases and result. We will check the deterministic safety rules. For the pain threshold, the tests check one value below the configured limit, the value at the limit, and one above it: 6, 7 and 8 when the limit is 7. Another case checks repeated missed-medication reports: two reports on the same date count as one date; separate dates are what matter. We also distinguish explicit values from information that is missing.
 
 This demonstrates boundary analysis and input categories. These are configured rules to support caregiver review, not diagnoses or clinically validated thresholds.
 
@@ -82,9 +82,9 @@ This demonstrates boundary analysis and input categories. These are configured r
     mvn -f backend/pom.xml -Dtest=SafetySignalEvaluatorTest test
 
 ## Slide 10 — JUnit database integration live demo (1:45)
-**Speaker: Ebrahim Ahmed**
+**Narrator: Ebrahim Ahmed · Driver: Alaa Shehata**
 
-This example checks that a medication event keeps the right information after it is saved and retrieved. We verify that the event still points to the correct caregiver, recipient and medication, and that intake status, verification status and recorded time are preserved.
+Alaa will run the prepared integration test while I explain what it verifies. This example checks that a medication event keeps the right information after it is saved and retrieved. We verify that the event still points to the correct caregiver, recipient and medication, and that intake status, verification status and recorded time are preserved.
 
 This is database integration testing using an isolated test database, not production data.
 
@@ -93,20 +93,20 @@ This is database integration testing using an isolated test database, not produc
     mvn -f backend/pom.xml -Dtest=MedicationIntakeEventRepositoryTest test
 
 ## Slide 11 — API testing with Postman (2:15)
-**Speaker: Alaa Shehata**
+**Narrator / driver: Alaa Shehata**
 
-Now I'll show three API cases in Postman's desktop Collection Runner.
+I'll run three API cases in Postman's desktop Collection Runner.
 
 First, Register caregiver A creates a synthetic caregiver account and should return 201 Created with a login token. Next, Create recipient uses that token and should return 201 Created with an ACTIVE recipient. Finally, Create recipient — blank name rejected sends invalid input and should return 422. That last request is a passing test because the API correctly rejects the blank name.
 
 Together, these cover successful registration, successful creation and validation of invalid input. We use synthetic data and a disposable database. The broader CI Collection Runner result is separate from this live three-request demonstration.
 
 ## Slide 12 — Selenium browser demo (2:00)
-**Speaker: Mahmoud Hewidy**
+**Narrator: Mahmoud Hewidy · Driver: Alaa Shehata**
 
 Selenium lets us check the browser workflow from the user's point of view. The suite contains 27 scenarios across English and Arabic and four viewport widths: 1280, 768, 390 and 320 CSS pixels. That gives us eight language-and-viewport profiles.
 
-For the demonstration, we'll run the MT-14 lost-confirmation-and-retry scenario. Watch how the browser handles the retry without accidentally creating a duplicate.
+Alaa will start the MT-14 lost-confirmation-and-retry scenario while I narrate the browser behavior. Watch how the browser handles the retry without accidentally creating a duplicate.
 
 Run from docs/testing/selenium:
 
@@ -154,8 +154,8 @@ Thank you. We're happy to take your questions.
 | 3 | 1:00 |
 | 4 | 1:30 |
 | 5 | 1:15 |
-| 6 | 1:15 |
-| 7 | 2:30 |
+| 6 | 2:30 |
+| 7 | 1:15 |
 | 8 | 1:15 |
 | 9 | 1:45 |
 | 10 | 1:45 |
