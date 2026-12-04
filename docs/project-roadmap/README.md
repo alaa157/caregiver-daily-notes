@@ -2,6 +2,13 @@
 
 This is a **standalone one-slide 16:9 visual** for use in PowerPoint, Google Slides, Keynote or Canva. It is not part of the 20-slide DEPI pitch deck.
 
+## Latest Canva design
+
+- **Edit in Canva:** https://www.canva.com/d/AkPY6wnukdZ_sKB
+- **View:** https://www.canva.com/d/nl0Zqt_M9uxtIdl
+
+The Canva version is a one-page Magic Layers conversion of the committed visual. The editable vector master remains the SVG below.
+
 ## Deliverables
 
 - `rafeek-system-roadmap.svg` — master vector source; preferred file for later visual edits.
@@ -26,16 +33,14 @@ Both marks are the same official marks shown on the cover of `docs/testing/rafee
 
 ## Architecture accuracy
 
-The web lane shows React/TypeScript → REST API → Java/Spring Boot → PostgreSQL. The roadmap keeps AI deliberately lightweight: it appears only as an optional BYOK capability. Provider/model details are intentionally omitted to keep attention on the main product workflow and architecture.
+The web lane shows React/TypeScript → REST API → Java/Spring Boot → PostgreSQL. The Android lane is a standalone, local-first Kotlin/Jetpack Compose application using Room. It is **not** shown as a second client of the Spring Boot web backend.
 
-The Android lane is separately presented as a standalone, local-first Kotlin/Jetpack Compose application using Room. It is **not** shown as a second client of the Spring Boot web backend.
-
-Safety cues are support signals for caregiver review, not diagnoses.
+AI is deliberately kept to one small note: **optional BYOK assistance**. Provider/model internals are omitted so the visual stays focused on the main product workflow and architecture. Safety cues are support signals for caregiver review, not diagnoses.
 
 ## Timeline basis
 
 - **17 Nov 2026:** API hardening and the Android demo release line.
-- **18 Nov 2026:** standalone local-first Android demo with BYOK.
+- **18 Nov 2026:** standalone local-first Android demo.
 - **19 Nov 2026:** Rafeek rebrand, test-estate audit and defect fixes.
 
 Only phases and dates listed in the project changelog are included.
