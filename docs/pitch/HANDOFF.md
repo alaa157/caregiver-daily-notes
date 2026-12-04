@@ -26,7 +26,7 @@
 - Slide 6: combines the six-step daily-note workflow with the Java class diagram inset; covers encapsulation, inheritance, abstraction, controller/service/repository/audit responsibilities, safe retry and traceable correction. The full-size [class diagram backup](assets/backend-class-diagram.png) is ready for Q&A.
 - Slide 7: PostgreSQL ERD. The former database-overview slide is removed. The ERD focuses on the core ownership, correction and medication relationships.
 - Slide 8: testing approach, moved to sit directly before the live demos.
-- Slides 9–12: JUnit logic, JUnit integration, Postman and Selenium. Alaa drives the shared screen; the named teammate narrates each demo.
+- Slides 9–10 show one representative JUnit test unit each (boundary-value logic and persist/reload integration), not full test files. Alaa drives the shared screen; Mohamed and Ebrahim narrate. The live Maven commands run the containing JUnit 5 test classes.
 - Slide 13: defect register and report walkthrough.
 - Slide 14: connected web application demo.
 - Slide 15: closing.

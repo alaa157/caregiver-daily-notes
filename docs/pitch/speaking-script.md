@@ -73,22 +73,22 @@ Mohamed will now demonstrate the business-rule tests first.
 ## Slide 9 — JUnit logic live demo (1:45)
 **Narrator: Mohamed Hemdan · Driver: Alaa Shehata**
 
-Alaa will run the prepared test while I explain the cases and result. We will check the deterministic safety rules. For the pain threshold, the tests check one value below the configured limit, the value at the limit, and one above it: 6, 7 and 8 when the limit is 7. Another case checks repeated missed-medication reports: two reports on the same date count as one date; separate dates are what matter. We also distinguish explicit values from information that is missing.
+Alaa will run the JUnit test class while Mohamed explains the one representative method shown on the slide. The method tries pain values 6, 7 and 8 against a threshold of 7. It confirms that 6 does not trigger the HIGH_PAIN rule, while 7 and 8 do. It also checks that the expected severity and banner are returned.
 
-This demonstrates boundary analysis and input categories. These are configured rules to support caregiver review, not diagnoses or clinically validated thresholds.
+This is a boundary-value test of one deterministic business rule. The signal supports caregiver review; it is not a medical diagnosis.
 
-**Run:**
+**Run the JUnit test class containing this method:**
 
     mvn -f backend/pom.xml -Dtest=SafetySignalEvaluatorTest test
 
 ## Slide 10 — JUnit database integration live demo (1:45)
 **Narrator: Ebrahim Ahmed · Driver: Alaa Shehata**
 
-Alaa will run the prepared integration test while I explain what it verifies. This example checks that a medication event keeps the right information after it is saved and retrieved. We verify that the event still points to the correct caregiver, recipient and medication, and that intake status, verification status and recorded time are preserved.
+Alaa runs the JUnit integration test class while Ebrahim explains the one representative method excerpt shown on the slide. The code shown is the key section of persistsExplicitIntakeReportWithScopedOwnershipAndTimestamps: it saves an intake event, flushes it, clears the persistence context, reloads the event using its caregiver / recipient / medication scope, and verifies the ownership references, intake state, verification state and timestamp.
 
-This is database integration testing using an isolated test database, not production data.
+This proves the saved values can be retrieved correctly from the isolated test database. It is a focused integration test, not a production database run.
 
-**Run:**
+**Run the JUnit test class containing this method:**
 
     mvn -f backend/pom.xml -Dtest=MedicationIntakeEventRepositoryTest test
 

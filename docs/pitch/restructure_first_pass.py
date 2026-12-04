@@ -315,6 +315,106 @@ def update_demo_cues(prs):
         set_text(slide.shapes[5], driver_line, 10.0, "EAF0E9", False)
 
 
+
+def add_code_text(slide, code, x, y, w, h, font_size):
+    shape = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+    tf = shape.text_frame
+    tf.clear()
+    tf.word_wrap = True
+    tf.margin_left = Pt(0)
+    tf.margin_right = Pt(0)
+    tf.margin_top = Pt(0)
+    tf.margin_bottom = Pt(0)
+    tf.vertical_anchor = MSO_ANCHOR.TOP
+    for index, line in enumerate(code.splitlines()):
+        paragraph = tf.paragraphs[0] if index == 0 else tf.add_paragraph()
+        paragraph.space_before = Pt(0)
+        paragraph.space_after = Pt(0)
+        paragraph.alignment = PP_ALIGN.LEFT
+        paragraph.line_spacing = Pt(font_size * 1.06)
+        run = paragraph.add_run()
+        run.text = line
+        run.font.name = "Consolas"
+        run.font.size = Pt(font_size)
+        run.font.color.rgb = rgb(INK)
+    return shape
+
+
+def edit_junit_demo_slide(slide, file_label, code, code_size, takeaway, role_line):
+    # Replace the generic handoff / audience cards with one representative
+    # real test unit from the corresponding backend test class.
+    for shape in list(slide.shapes)[::-1]:
+        y = shape.top / 914400
+        if 2.80 <= y < 6.85:
+            slide.shapes._spTree.remove(shape._element)
+
+    add_rect(slide, .82, 2.82, 11.70, 3.34, "F4F6F1", BORDER)
+    add_text(slide, file_label, 1.06, 2.96, 11.20, .18, 8.3, PINE, True)
+    add_code_text(slide, code, 1.06, 3.22, 11.20, 2.79, code_size)
+
+    add_text(slide, takeaway, .92, 6.20, 11.55, .20, 9.0, "EAF0E9", True)
+    add_text(slide, role_line, .92, 6.49, 11.55, .20, 9.0, "EAF0E9", False)
+
+
+def edit_junit_demo_slides(prs):
+    logic_code = """@Test
+void highPainBelowAtAndAboveThresholdPreservesSeverityAndBanner() {
+    for (int pain : List.of(6, 7, 8)) {
+        var evaluation = evaluator.evaluate(
+            List.of(note("r1", END, false, pain, null, false, null)), END, 7);
+        boolean expected = pain >= 7;
+        assertThat(hasRule(evaluation, SafetyRuleId.HIGH_PAIN))
+            .isEqualTo(expected);
+        assertThat(evaluation.needsDoctorBanner()).isEqualTo(expected);
+        if (expected) {
+            var signal = evaluation.signals().stream()
+                .filter(value -> value.ruleId() == SafetyRuleId.HIGH_PAIN)
+                .findFirst().orElseThrow();
+            assertThat(signal.severity()).isEqualTo(Severity.HIGH);
+        }
+    }
+}"""
+    integration_code = """Instant occurredAt = Instant.parse("2024-06-15T08:30:00Z");
+MedicationIntakeEvent saved = repository.save(new MedicationIntakeEvent(
+    caregiver, recipient, medication,
+    MedicationIntakeEvent.IntakeState.TAKEN,
+    occurredAt, VerificationState.UNVERIFIED));
+entityManager.flush();
+UUID eventId = saved.getId();
+UUID medicationId = medication.getId();
+UUID recipientId = recipient.getId();
+entityManager.clear();
+
+MedicationIntakeEvent found = repository.findByIdAndCaregiver_IdAndRecipient_IdAndMedication_Id(
+    eventId, caregiverId, recipientId, medicationId).orElseThrow();
+
+assertThat(found.getCaregiver().getId()).isEqualTo(caregiverId);
+assertThat(found.getRecipient().getId()).isEqualTo(recipientId);
+assertThat(found.getMedication().getId()).isEqualTo(medicationId);
+assertThat(found.getIntakeState())
+    .isEqualTo(MedicationIntakeEvent.IntakeState.TAKEN);
+assertThat(found.getVerificationState())
+    .isEqualTo(VerificationState.UNVERIFIED);
+assertThat(found.getOccurredAt()).isEqualTo(occurredAt);"""
+
+    edit_junit_demo_slide(
+        prs.slides[8],
+        "KEY TEST UNIT  ·  SafetySignalEvaluatorTest.java",
+        logic_code,
+        10.0,
+        "BOUNDARY CHECK  ·  Pain 6 → no HIGH signal  ·  Pain 7 / 8 → HIGH signal + banner",
+        "Narrator: Mohamed Hemdan  ·  Driver: Alaa Shehata",
+    )
+    edit_junit_demo_slide(
+        prs.slides[9],
+        "CORE TEST EXCERPT  ·  MedicationIntakeEventRepositoryTest.java  ·  persistsExplicitIntakeReportWithScopedOwnershipAndTimestamps()",
+        integration_code,
+        8.9,
+        "SAVE → FLUSH → CLEAR → RELOAD  ·  Then verify owner, recipient, medication, state and timestamp",
+        "Narrator: Ebrahim Ahmed  ·  Driver: Alaa Shehata",
+    )
+
+
 def build():
     with tempfile.NamedTemporaryFile(suffix=".pptx") as original:
         subprocess.run([
@@ -347,6 +447,7 @@ def build():
     # Keep the OOP and ERD material together, then put testing immediately before demos.
     reorder_slides(prs, [0, 1, 2, 3, 4, 6, 7, 5] + list(range(8, 15)))
     update_demo_cues(prs)
+    edit_junit_demo_slides(prs)
 
     remove_old_aggregate_count(prs)
     renumber(prs)

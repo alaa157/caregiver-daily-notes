@@ -87,18 +87,24 @@ Explain caregiver → recipient → notes, addenda/correction events, medication
 Connect each risk with the corresponding layer: JUnit logic, JUnit integration, Postman API contracts, and Java Selenium browser workflows. The key targets are ownership, safe retries, corrections and bilingual responsive use. This slide should lead straight into the first unit-test demo.
 
 ### Slide 9 — JUnit logic live demo
-Narrator: Mohamed Hemdan. Alaa Shehata operates the shared screen and runs the prepared test; Mohamed explains the cases and result.
+Narrator: Mohamed Hemdan. Alaa Shehata operates the shared screen and runs the JUnit test class; Mohamed narrates the representative method shown on the slide.
 
-Command:
+Selected test: SafetySignalEvaluatorTest.highPainBelowAtAndAboveThresholdPreservesSeverityAndBanner()
+
+Command (runs the containing JUnit 5 test class):
     mvn -f backend/pom.xml -Dtest=SafetySignalEvaluatorTest test
-Show the below / at / above pain-threshold cases and repeated missed-medication reports across distinct verified dates. Explain that repeated entries on the same date count once. These are configured review rules, not medical diagnosis.
+
+The test tries pain values 6, 7 and 8 against a threshold of 7. It asserts no HIGH_PAIN signal below the threshold and a HIGH signal plus banner at / above the threshold. This is a configured caregiver-review rule, not medical diagnosis.
 
 ### Slide 10 — JUnit integration live demo
-Narrator: Ebrahim Ahmed. Alaa Shehata operates the shared screen and runs the prepared test; Ebrahim explains the persistence checks.
+Narrator: Ebrahim Ahmed. Alaa Shehata operates the shared screen and runs the JUnit test class; Ebrahim narrates the representative method shown on the slide.
 
-Command:
+Selected test: MedicationIntakeEventRepositoryTest.persistsExplicitIntakeReportWithScopedOwnershipAndTimestamps()
+
+Command (runs the containing JUnit 5 test class):
     mvn -f backend/pom.xml -Dtest=MedicationIntakeEventRepositoryTest test
-Show that after save, flush, clearing the persistence context and reloading, the event retains caregiver, recipient and medication ownership, intake state, verification state and timestamp. The test uses an isolated test database.
+
+The slide shows the core test excerpt: save the event, flush, clear the persistence context, reload it through the caregiver / recipient / medication scope, then assert the ownership references, intake state, verification state and timestamp. The method uses an isolated H2 database with Flyway migrations.
 
 ### Slide 11 — Postman
 Narrator and screen driver: Alaa Shehata. Use Postman desktop Collection Runner. Run only:
