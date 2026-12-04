@@ -13,12 +13,13 @@
     "test:e2e": "npm run build -- --mode e2e && playwright test",
     "test:e2e:live": "npm run build -- --mode e2e && playwright test --config src/tests/workflow-live/playwright.config.ts",
     "typecheck": "tsc --noEmit",
-    "config:runtime": "node scripts/configure-runtime.mjs"
+    "config:runtime": "node scripts/configure-runtime.mjs",
+    "test:selenium": "node --test --test-concurrency=1 selenium/*.test.js"
   },
   "dependencies": {
-    "@fontsource/dm-serif-display": "^5.3.0",
     "@fontsource-variable/dm-sans": "^5.3.0",
     "@fontsource-variable/noto-sans-arabic": "^5.3.0",
+    "@fontsource/dm-serif-display": "^5.3.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.30.1"
@@ -34,6 +35,7 @@
     "@vitejs/plugin-react": "^4.3.4",
     "axe-core": "^4.14.0",
     "jsdom": "^25.0.1",
+    "selenium-webdriver": "^4.51.0",
     "typescript": "^5.6.3",
     "vite": "^5.4.15",
     "vitest": "^2.1.9"
