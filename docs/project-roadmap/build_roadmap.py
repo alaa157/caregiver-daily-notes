@@ -7,245 +7,333 @@ import cairosvg
 
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[1]
-ASSET_DIR = ROOT / "assets"
-ASSET_DIR.mkdir(parents=True, exist_ok=True)
+ASSETS = ROOT / "assets"
 W, H = 1920, 1080
+FONT = "DejaVu Sans, Arial, sans-serif"
 
-# The Rafeek wordmark matches the cover of the formal test-case report.
-# The DEPI logo is the mark embedded on that same report cover page.
-RAFEek_SRC = REPO / "docs/pitch/assets/logo-horizontal-en.png"
-DEPI_SRC = REPO / "docs/pitch/assets/depi-logo.png"
-RAFEek_PATH = ASSET_DIR / "rafeek-logo.png"
-DEPI_PATH = ASSET_DIR / "depi-logo.png"
-RAFEek_PATH.write_bytes(RAFEek_SRC.read_bytes())
-DEPI_PATH.write_bytes(DEPI_SRC.read_bytes())
+PALETTE = {
+    "bg": "#F2F5F1", "paper": "#FFFFFF", "ink": "#192C2A",
+    "muted": "#60716D", "line": "#DCE5DE", "line2": "#E9EEEA",
+    "forest": "#204E40", "teal": "#1D7068", "blue": "#456A96",
+    "clay": "#B96F53", "gold": "#A47B3C", "pale": "#EEF4EF",
+    "pale_blue": "#EFF3F8", "pale_clay": "#F8F0EB", "deep": "#173B34",
+}
 
 def data_uri(path):
-    return "data:image/png;base64," + b64encode(Path(path).read_bytes()).decode("ascii")
-
-P = {
-    "bg": "#F7F6F3", "paper": "#FFFFFF", "ink": "#1F2A2E",
-    "muted": "#5B6B70", "line": "#DCE3E2", "softline": "#E8ECEA",
-    "pine": "#285B45", "teal": "#0E6B66", "clay": "#C77F68",
-    "palegreen": "#DCE5D6", "paleblue": "#E8F0F9",
-    "blue": "#24507E", "sand": "#FBF0D9", "soft": "#F0F4F0",
-    "deep": "#153C32", "white": "#FFFFFF"
-}
-FONT = "DejaVu Sans, Arial, sans-serif"
+    raw = Path(path).read_bytes()
+    return "data:image/png;base64," + b64encode(raw).decode("ascii")
 
 parts = []
 def add(s): parts.append(s)
-def txt(x, y, s, size=18, color=None, weight=400, anchor="start", spacing=0, opacity=1):
-    color = color or P["ink"]
-    add(f'<text x="{x}" y="{y}" font-family="{FONT}" font-size="{size}" font-weight="{weight}" fill="{color}" text-anchor="{anchor}" letter-spacing="{spacing}" opacity="{opacity}">{escape(str(s))}</text>')
-def rect(x,y,w,h,rx=18,fill=None,stroke="none",sw=0,extra=""):
-    add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill or P["paper"]}" stroke="{stroke}" stroke-width="{sw}" {extra}/>')
-def line(x1,y1,x2,y2,color=None,width=2,dash=None,marker=None):
-    dashattr = f' stroke-dasharray="{dash}"' if dash else ""
-    markerattr = f' marker-end="url(#{marker})"' if marker else ""
-    add(f'<path d="M{x1} {y1} L{x2} {y2}" fill="none" stroke="{color or P["line"]}" stroke-width="{width}" stroke-linecap="round"{dashattr}{markerattr}/>')
-def circle(cx,cy,r,fill,stroke="none",sw=0):
-    add(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"/>')
-def chip(x,y,label,fill="#F0F4F0",color=None,stroke="none",font=14,padx=11,h=27):
-    color = color or P["pine"]
-    w = max(48, len(label)*font*0.565 + padx*2)
-    rect(x,y,w,h,h/2,fill,stroke,1 if stroke!="none" else 0)
-    txt(x+w/2,y+h/2+font*0.34,label,font,color,650,"middle")
-    return w
-def icon(kind,x,y,color=None,scale=1):
-    color = color or P["teal"]
-    p = []
-    def path(d): p.append(f'<path d="{d}"/>')
-    def circ(cx,cy,r): p.append(f'<circle cx="{cx}" cy="{cy}" r="{r}"/>')
-    if kind=="capture":
-        path("M10 5 H27 L36 14 V40 H10 Z M27 5 V14 H36 M16 22 H30 M16 29 H30 M16 36 H26")
-    elif kind=="validate":
-        path("M24 4 L38 10 V21 C38 31 32 37 24 42 C16 37 10 31 10 21 V10 Z M17 23 L22 28 L32 17")
-    elif kind=="preserve":
-        path("M24 5 L39 13 L24 21 L9 13 Z M9 22 L24 30 L39 22 M9 31 L24 39 L39 31")
-    elif kind=="enrich":
-        circ(24,24,7); path("M24 4 V12 M24 36 V44 M4 24 H12 M36 24 H44 M10 10 L15 15 M33 33 L38 38 M38 10 L33 15 M15 33 L10 38")
-    elif kind=="review":
-        circ(20,20,13); path("M20 12 V20 L26 24 M30 30 L41 41")
-    elif kind=="person":
-        circ(24,15,7); path("M9 40 C11 30 17 26 24 26 C31 26 37 30 39 40")
-    elif kind=="web":
-        path("M5 9 H43 V38 H5 Z M5 16 H43 M12 12 H13 M18 12 H19 M24 12 H25 M13 23 H34 M13 29 H30")
-    elif kind=="api":
-        path("M8 13 H40 V35 H8 Z M16 20 H32 M16 26 H32 M16 32 H27 M3 24 H8 M40 24 H45")
-    elif kind=="server":
-        path("M8 8 H40 V18 H8 Z M8 22 H40 V32 H8 Z M13 13 H15 M13 27 H15 M21 13 H35 M21 27 H35")
-    elif kind=="database":
-        path("M8 10 C8 3 40 3 40 10 V36 C40 43 8 43 8 36 Z M8 10 C8 17 40 17 40 10 M8 23 C8 30 40 30 40 23")
-    elif kind=="cloud":
-        path("M14 34 H35 C43 34 44 22 35 20 C33 10 19 9 15 19 C6 18 4 33 14 34 Z")
-    elif kind=="phone":
-        path("M15 4 H33 V44 H15 Z M21 9 H27 M22 39 H26")
-    elif kind=="brain":
-        path("M24 7 C14 2 8 12 13 18 C5 22 9 34 17 34 C18 42 29 44 32 36 C41 36 43 25 36 21 C40 11 30 5 24 10 Z M24 8 V39 M14 17 C19 18 19 23 17 25 M34 18 C29 18 29 23 31 26 M18 33 C22 29 25 30 27 34")
-    elif kind=="trend":
-        path("M7 39 V8 M7 39 H42 M12 32 L21 24 L28 29 L39 13 M33 13 H39 V19")
-    elif kind=="shield":
-        path("M24 4 L38 10 V21 C38 31 32 37 24 42 C16 37 10 31 10 21 V10 Z M17 23 L22 28 L32 17")
-    elif kind=="plan":
-        path("M12 7 H36 V41 H12 Z M18 15 H30 M18 22 H30 M18 29 H25 M28 30 L31 33 L37 25")
-    add(f'<g transform="translate({x} {y}) scale({scale})" fill="none" stroke="{color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">{"".join(p)}</g>')
-def section_label(x,y,label):
-    txt(x,y,label.upper(),14,P["muted"],750,spacing=2.0)
-def badge_row(x,y,labels,font=14,gap=8,h=26):
-    cur=x
-    for label in labels:
-        ww=chip(cur,y,label,"#F2F5F2",P["ink"],"#E1E8E3",font,10,h)
-        cur += ww+gap
-    return cur
+def rect(x, y, w, h, r=16, fill="#FFFFFF", stroke="none", sw=0, extra=""):
+    add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}" {extra}/>')
+def txt(x, y, value, size=16, color=None, weight=400, anchor="start", spacing=0, opacity=1):
+    color = color or PALETTE["ink"]
+    add(f'<text x="{x}" y="{y}" font-family="{FONT}" font-size="{size}" font-weight="{weight}" fill="{color}" text-anchor="{anchor}" letter-spacing="{spacing}" opacity="{opacity}">{escape(str(value))}</text>')
+def path(d, color=None, width=2.3, fill="none", extra=""):
+    add(f'<path d="{d}" fill="{fill}" stroke="{color or PALETTE["teal"]}" stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round" {extra}/>')
+def circle(x, y, r, fill, stroke="none", sw=0):
+    add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"/>')
+def rule(x1, y1, x2, y2, color=None, width=2, dash=None, arrow=False):
+    d = f'M{x1} {y1} L{x2} {y2}'
+    extra = f' stroke-dasharray="{dash}"' if dash else ""
+    extra += ' marker-end="url(#arrow)"' if arrow else ""
+    path(d, color or PALETTE["line"], width, extra=extra)
+def section(x, y, value):
+    txt(x, y, value.upper(), 13, PALETTE["muted"], 800, spacing=1.8)
+def pill(x, y, value, fill="#EEF4EF", color=PALETTE["forest"], stroke="#DDE7E0", fs=12.2, h=25, pad=10):
+    width = max(50, len(value) * fs * 0.555 + pad * 2)
+    rect(x, y, width, h, h/2, fill, stroke, 1)
+    txt(x + width/2, y + h/2 + fs*0.34, value, fs, color, 650, "middle")
+    return width
+def wrapped_pills(x, y, max_width, labels, fs=12, h=25, gap_x=7, gap_y=7, pad=9):
+    cx, cy = x, y
+    for value in labels:
+        width = max(49, len(value) * fs * 0.555 + pad * 2)
+        if cx != x and cx + width > x + max_width:
+            cx, cy = x, cy + h + gap_y
+        pill(cx, cy, value, "#F1F5F1", PALETTE["ink"], "#E1E9E2", fs, h, pad)
+        cx += width + gap_x
 
-# Canvas and visual system
+def icon(kind, x, y, color=None, scale=1):
+    color = color or PALETTE["teal"]
+    shapes = {
+        "capture": 'M10 5 H27 L36 14 V41 H10 Z M27 5 V14 H36 M16 22 H30 M16 29 H30 M16 36 H26',
+        "validate": 'M24 4 L39 10 V21 C39 31 32 38 24 43 C16 38 9 31 9 21 V10 Z M16 23 L22 29 L33 17',
+        "preserve": 'M8 13 L24 5 L40 13 L24 21 Z M8 22 L24 30 L40 22 M8 31 L24 39 L40 31',
+        "insight": 'M24 5 V13 M24 35 V43 M5 24 H13 M35 24 H43 M10 10 L16 16 M32 32 L38 38 M38 10 L32 16 M16 32 L10 38 M17 24 A7 7 0 1 0 31 24 A7 7 0 1 0 17 24',
+        "review": 'M20 7 A13 13 0 1 0 20 33 A13 13 0 1 0 20 7 M20 13 V20 L26 24 M30 30 L41 41',
+        "person": 'M24 7 A7 7 0 1 0 24 21 A7 7 0 1 0 24 7 M9 41 C11 30 17 26 24 26 C31 26 37 30 39 41',
+        "web": 'M5 9 H43 V39 H5 Z M5 16 H43 M12 12 H13 M19 12 H20 M26 12 H27 M13 24 H35 M13 31 H29',
+        "api": 'M8 12 H40 V36 H8 Z M15 19 H33 M15 26 H33 M15 32 H27 M3 24 H8 M40 24 H45',
+        "server": 'M8 7 H40 V18 H8 Z M8 23 H40 V34 H8 Z M13 12 H15 M13 28 H15 M21 12 H35 M21 28 H35',
+        "database": 'M8 10 C8 3 40 3 40 10 V36 C40 43 8 43 8 36 Z M8 10 C8 17 40 17 40 10 M8 23 C8 30 40 30 40 23',
+        "phone": 'M15 4 H33 V44 H15 Z M21 9 H27 M22 39 H26',
+        "shield": 'M24 4 L39 10 V21 C39 31 32 38 24 43 C16 38 9 31 9 21 V10 Z M16 23 L22 29 L33 17',
+        "history": 'M8 12 H35 M8 12 L15 5 M8 12 L15 19 M40 24 A16 16 0 1 1 36 13 M24 15 V25 L31 29',
+        "key": 'M28 9 A10 10 0 1 0 28 29 A10 10 0 1 0 28 9 M36 24 L44 32 L39 37 L35 33 L31 37',
+        "lock": 'M12 21 H36 V42 H12 Z M17 21 V15 A7 7 0 0 1 31 15 V21 M24 29 V34',
+        "layers": 'M24 5 L42 15 L24 25 L6 15 Z M6 24 L24 34 L42 24 M6 33 L24 43 L42 33',
+    }
+    add(f'<g transform="translate({x} {y}) scale({scale})" fill="none" stroke="{color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="{shapes[kind]}"/></g>')
+
+def node(x, y, w, kicker, title, subtitle, kind, accent, tint):
+    rect(x, y, w, 76, 14, tint, "#DCE6DF", 1)
+    circle(x+29, y+28, 17, "#FFFFFF")
+    icon(kind, x+13, y+12, accent, .66)
+    txt(x+55, y+23, kicker.upper(), 9.5, PALETTE["muted"], 800, spacing=1.1)
+    txt(x+55, y+47, title, 17.2, accent, 760)
+    txt(x+55, y+65, subtitle, 10.8, PALETTE["muted"], 550)
+
+def principle(x, y, num, title, sub, accent):
+    circle(x+13, y+8, 12, accent)
+    txt(x+13, y+12, num, 9.5, "#FFFFFF", 800, "middle")
+    txt(x+34, y+12, title, 13.4, PALETTE["ink"], 760)
+    txt(x+34, y+34, sub, 11.4, PALETTE["muted"], 500)
+
 add(f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{W}" height="{H}" viewBox="0 0 {W} {H}">')
 add('<defs>')
-add(f'<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{P["bg"]}"/><stop offset="1" stop-color="#EFF4F0"/></linearGradient>')
+add(f'<linearGradient id="background" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{PALETTE["bg"]}"/><stop offset="1" stop-color="#EAF0EB"/></linearGradient>')
 add('<linearGradient id="hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F4F8F4"/></linearGradient>')
-add('<filter id="shadow" x="-20%" y="-30%" width="140%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="10"/><feOffset dy="4"/><feComponentTransfer><feFuncA type="linear" slope="0.10"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>')
-add('<marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#8FA39A" stroke-width="1.5"/></marker>')
+add('<filter id="shadow" x="-15%" y="-20%" width="130%" height="150%"><feGaussianBlur in="SourceAlpha" stdDeviation="8"/><feOffset dy="3"/><feComponentTransfer><feFuncA type="linear" slope=".085"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>')
+add('<marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#8EA69B" stroke-width="1.5"/></marker>')
 add('</defs>')
-rect(0,0,W,H,0,"url(#bg)")
-circle(1860,120,210,"#EAF1EA")
-circle(30,1060,210,"#EAF0F2")
+rect(0, 0, W, H, 0, "url(#background)")
+circle(1875, 90, 210, "#E5EDE6")
+circle(25, 1045, 190, "#E7EDF1")
 
-# Header: official Rafeek and DEPI marks
-add(f'<image xlink:href="{data_uri(RAFEek_PATH)}" x="62" y="26" width="232" height="58" preserveAspectRatio="xMidYMid meet"/>')
-txt(330,41,"PROJECT MAP",13,P["teal"],750,spacing=2.1)
-txt(330,88,"System Architecture & Delivery Roadmap",42,P["ink"],750)
-txt(332,118,"From daily observations to a traceable family-care record",19,P["muted"],450)
-chip(1340,92,"OPTIONAL AI  •  BYOK","#F8F0E9",P["clay"],"#EEDDD2",13,12,28)
-rect(1744,16,126,112,20,"#FFFFFF","#E5EBE6",1,'filter="url(#shadow)"')
-add(f'<image xlink:href="{data_uri(DEPI_PATH)}" x="1754" y="20" width="106" height="100" preserveAspectRatio="xMidYMid meet"/>')
+# Header
+add(f'<image xlink:href="{data_uri(ASSETS / "rafeek-logo.png")}" x="56" y="27" width="198" height="68" preserveAspectRatio="xMidYMid meet"/>')
+txt(292, 35, "DEPI  /  SOFTWARE TESTING CAPSTONE", 12, PALETTE["teal"], 800, spacing=1.8)
+txt(290, 76, "System architecture & project roadmap", 35, PALETTE["ink"], 800)
+txt(292, 104, "From daily observations to a clear, traceable care history", 16.5, PALETTE["muted"], 500)
+pill(1450, 50, "OPTIONAL AI  •  BYOK", "#F8F0EB", PALETTE["clay"], "#EEDDD2", 12.5, 29, 13)
+rect(1740, 20, 126, 92, 17, "#FFFFFF", "#DFE7E0", 1, 'filter="url(#shadow)"')
+add(f'<image xlink:href="{data_uri(ASSETS / "depi-logo.png")}" x="1754" y="27" width="98" height="78" preserveAspectRatio="xMidYMid meet"/>')
 
-# Workflow roadmap
-section_label(62,158,"Care workflow")
-cards=[
-    ("capture","CAPTURE","daily notes  •  care details  •  medications",P["teal"],"#EAF3EF"),
-    ("validate","VALIDATE","JWT identity  •  owner checks  •  input rules",P["blue"],"#EDF2F8"),
-    ("preserve","PRESERVE","append-only notes  •  corrections  •  audit",P["pine"],"#EFF5EF"),
-    ("enrich","ENRICH","safety cues  •  trends  •  care insights",P["clay"],"#F7EFEB"),
-    ("review","REVIEW","history  •  intake events  •  care plans",P["teal"],"#EAF3F3"),
+# Workflow
+section(58, 145, "Care workflow")
+txt(1862, 145, "ONE RECORD  /  FIVE CLEAR STEPS", 11, PALETTE["muted"], 750, "end", 1.1)
+workflow = [
+    ("capture", "01", "CAPTURE", "Notes · mood · sleep · medication", PALETTE["teal"], "#EDF5F1"),
+    ("validate", "02", "VALIDATE", "Identity · ownership · input rules", PALETTE["blue"], "#F0F4F9"),
+    ("preserve", "03", "PRESERVE", "Original note · addenda · corrections", PALETTE["forest"], "#EFF5F0"),
+    ("insight", "04", "UNDERSTAND", "Trends · safety cues · care context", PALETTE["clay"], "#F8F1EC"),
+    ("review", "05", "REVIEW", "History · dose events · plan decisions", PALETTE["teal"], "#EEF5F4"),
 ]
-x0=55; cw=346; gap=24; cy=174; ch=126
-for i,(ic,title,keywords,accent,tint) in enumerate(cards):
-    x=x0+i*(cw+gap)
-    rect(x,cy,cw,ch,20,P["paper"],"#E2E9E4",1,'filter="url(#shadow)"')
-    rect(x,cy,6,ch,3,accent)
-    circle(x+48,cy+45,27,tint)
-    icon(ic,x+27,cy+24,accent,.88)
-    txt(x+88,cy+43,title,22,accent,750)
-    words=keywords.split("  •  ")
-    if len(words)>2:
-        txt(x+88,cy+75,words[0]+"  •  "+words[1],14,P["muted"],500)
-        txt(x+88,cy+97,words[2],14,P["muted"],500)
-    else:
-        txt(x+88,cy+84,keywords,14,P["muted"],500)
-    if i<4:
-        line(x+cw+3,cy+63,x+cw+gap-4,cy+63,"#94AAA0",2.5,marker="arrow")
+x0, card_w, card_y, card_h, gap = 55, 340, 164, 111, 25
+for i, (ic, num, title, desc, accent, tint) in enumerate(workflow):
+    x = x0 + i*(card_w+gap)
+    rect(x, card_y, card_w, card_h, 17, "#FFFFFF", "#E0E8E1", 1, 'filter="url(#shadow)"')
+    rect(x, card_y, 5, card_h, 2.5, accent)
+    circle(x+43, card_y+43, 25, tint)
+    icon(ic, x+23, card_y+23, accent, .83)
+    txt(x+82, card_y+36, f"{num}  /  {title}", 18, accent, 800)
+    txt(x+82, card_y+67, desc, 12.1, PALETTE["muted"], 550)
+    txt(x+82, card_y+88, ["Capture what happened", "Check before saving", "Keep the full history", "Surface review signals", "Support caregiver action"][i], 10.8, PALETTE["muted"], 450)
+    if i < 4:
+        rule(x+card_w+4, card_y+56, x+card_w+gap-5, card_y+56, "#8EA69B", 2.4, arrow=True)
 
-# Actual split architecture: web backend and standalone Android lane
-rect(45,322,1830,304,26,"#FFFFFF","#DDE7E0",1,'filter="url(#shadow)"')
-section_label(72,350,"System architecture")
-rect(67,372,112,103,15,P["deep"],P["deep"])
-txt(123,412,"WEB",17,P["white"],800,"middle",1.5)
-txt(123,437,"CONNECTED",11,"#D5E5DC",700,"middle",1.2)
-def node(x,y,w,h,kicker,title,sub,accent=P["teal"],tint="#F7FAF7",kind=None):
-    rect(x,y,w,h,16,tint,"#DCE7E0",1)
-    if kind:
-        circle(x+30,y+29,17,"#FFFFFF")
-        icon(kind,x+14,y+13,accent,.66)
-        tx=x+56
-    else:
-        tx=x+15
-    txt(tx,y+25,kicker.upper(),10,P["muted"],750,spacing=1.15)
-    txt(tx,y+50,title,18,accent,750)
-    if sub:
-        txt(tx,y+72,sub,12.2,P["muted"],500)
-node(198,374,150,88,"ACTOR","Caregiver","Browser session",P["pine"],"#F7FAF7","person")
-node(376,374,194,88,"FRONTEND","React 18","TypeScript • i18n • RTL",P["teal"],"#F1F7F4","web")
-node(598,374,150,88,"EDGE","REST API","HTTPS • JSON",P["blue"],"#F2F6FA","api")
-rect(776,374,382,88,16,"#EFF5F0","#D7E5DA",1)
-icon("server",793,391,P["pine"],.80)
-txt(846,399,"BACKEND",10,P["muted"],750,spacing=1.2)
-txt(846,423,"Java 21 • Spring Boot 3.3",18,P["pine"],750)
-txt(846,446,"JWT • validation • idempotency • notes + audit",12.5,P["muted"],550)
-node(1184,374,520,88,"PERSISTENCE","PostgreSQL","JPA / Hibernate • Flyway",P["blue"],"#F2F6FA","database")
-for a,b in [(348,376),(570,598),(748,776),(1158,1184)]:
-    line(a,418,b-4,418,"#8FA59A",2.7,marker="arrow")
-txt(198,485,"Caregiver identity comes from the verified JWT; recipient ownership is checked by the backend.",13,P["muted"],500)
+# Architecture: two deliberately separate client paths
+rect(45, 293, 1830, 265, 23, "#FFFFFF", "#DCE6DE", 1, 'filter="url(#shadow)"')
+section(72, 321, "System architecture")
+txt(1846, 321, "WEB = API-BACKED  •  ANDROID = STANDALONE LOCAL-FIRST", 10.8, PALETTE["muted"], 750, "end", .75)
 
-line(67,499,1848,499,"#E6EBE7",1.2,"5 7")
-rect(67,520,112,86,15,"#EFF2F7","#E0E6ED",1)
-txt(123,551,"ANDROID",15,P["blue"],800,"middle",.9)
-txt(123,574,"LOCAL-FIRST",10,"#5B6B70",750,"middle",.9)
-node(198,516,320,74,"NATIVE CLIENT","Kotlin 2.0","Jetpack Compose • standalone",P["blue"],"#F4F6FA","phone")
-node(560,516,320,74,"LOCAL DATA","Room database","accounts.db • per-account notes DB",P["pine"],"#F1F6F1","database")
-line(518,553,560,553,"#8FA59A",2.4,marker="arrow")
-rect(922,516,912,74,14,"#F7F8F6","#DDE5E0",1)
-icon("shield",944,531,P["pine"],.78)
-txt(1008,544,"STANDALONE  /  LOCAL-FIRST",14,P["pine"],800,spacing=.8)
-txt(1008,567,"Separate application • not connected to the Spring Boot web API",13,P["muted"],500)
+# Web lane
+node(80, 345, 155, "ACTOR", "Caregiver", "Browser session", "person", PALETTE["forest"], "#F3F7F3")
+node(255, 345, 190, "WEB CLIENT", "React 18", "EN/AR · RTL UI", "web", PALETTE["teal"], "#EFF6F2")
+node(465, 345, 155, "INTERFACE", "REST API", "HTTPS · JSON", "api", PALETTE["blue"], "#F1F5FA")
+node(640, 345, 320, "APPLICATION", "Spring Boot 3.3", "Java 21 · security · domain services", "server", PALETTE["forest"], "#EFF5F0")
+node(980, 345, 300, "PERSISTENCE", "PostgreSQL", "Spring Data JPA · Flyway", "database", PALETTE["blue"], "#F1F5FA")
+for a, b in [(235,255),(445,465),(620,640),(960,980)]:
+    rule(a+3, 383, b-5, 383, "#8EA69B", 2.3, arrow=True)
 
-# AI remains a small optional capability note, not a separate architecture layer.
-# The single label in the header is intentional; no model/provider catalogue is shown.
+# Android lane (separate)
+rect(80, 443, 1200, 83, 14, "#F5F7FA", "#E1E7EE", 1)
+pill(96, 455, "ANDROID  /  LOCAL-FIRST", "#E9EFF6", PALETTE["blue"], "#D8E2ED", 10.5, 24, 9)
+txt(98, 507, "STANDALONE APP", 10.2, PALETTE["muted"], 800, spacing=1.0)
+rect(305, 455, 263, 59, 11, "#FFFFFF", "#DFE6ED", 1)
+icon("phone", 318, 462, PALETTE["blue"], .55)
+txt(354, 478, "Kotlin 2.0", 15, PALETTE["blue"], 760)
+txt(354, 498, "Jetpack Compose", 11.2, PALETTE["muted"], 500)
+rule(571, 484, 600, 484, "#8EA1B7", 2.1, arrow=True)
+rect(606, 455, 250, 59, 11, "#FFFFFF", "#DFE6ED", 1)
+icon("database", 620, 462, PALETTE["forest"], .55)
+txt(657, 478, "Room database", 14.5, PALETTE["forest"], 760)
+txt(657, 498, "On-device · per-account", 11.2, PALETTE["muted"], 500)
+txt(882, 480, "Separate application — no Spring Boot web API dependency", 12.2, PALETTE["muted"], 650)
+txt(882, 501, "Accounts, notes and plans stay in local device storage", 11.2, PALETTE["muted"], 450)
 
-# Technology badges: only documented technologies
-section_label(62,686,"Technology stack")
-txt(62,715,"BACKEND",11,P["muted"],800,spacing=1.1)
-badge_row(170,694,["Java 21","Spring Boot 3.3","Spring Security","JWT","Spring Data JPA","Hibernate","Flyway","PostgreSQL","Maven"],13,7,26)
-txt(62,750,"CLIENTS",11,P["muted"],800,spacing=1.1)
-badge_row(170,729,["React 18","TypeScript 5","Kotlin 2.0","Jetpack Compose","Room","DataStore","Retrofit"],13,7,26)
-txt(62,785,"QUALITY / CI",11,P["muted"],800,spacing=1.1)
-badge_row(170,764,["JUnit 5","JaCoCo","Playwright","Postman","Selenium","Docker","GitHub Actions"],13,7,26)
-
-# Timeline and deliverables
-rect(45,817,895,236,20,"#FFFFFF","#E1E8E2",1)
-rect(960,817,915,236,20,"#FFFFFF","#E1E8E2",1)
-section_label(69,847,"Development timeline")
-line(103,905,864,905,"#CAD8D0",2)
-milestones=[
-    (112,"17 NOV 2026","API HARDENING","Android demo release line",P["pine"]),
-    (405,"18 NOV 2026","ANDROID DEMO","Standalone • local-first",P["teal"]),
-    (704,"19 NOV 2026","REBRAND + QA","Test audit • defect fixes",P["clay"]),
+# Trust and integrity panel
+rect(1310, 343, 530, 183, 16, "#F8FAF8", "#E3EAE4", 1)
+section(1332, 368, "Trust & data integrity")
+trust = [
+    ("key", "JWT-derived identity", "Caregiver ownership is enforced by the backend", PALETTE["teal"]),
+    ("lock", "Retry-safe writes", "Idempotency keys prevent duplicate submissions", PALETTE["blue"]),
+    ("history", "Append-only records", "Corrections remain traceable audit events", PALETTE["forest"]),
 ]
-for x,date,title,sub,accent in milestones:
-    circle(x,905,6,accent)
-    txt(x,894,date,11,accent,800,"middle")
-    txt(x,938,title,14,P["ink"],800,"middle")
-    txt(x,961,sub,11.3,P["muted"],500,"middle")
+for i, (ic, title, desc, accent) in enumerate(trust):
+    yy = 397 + i*43
+    icon(ic, 1332, yy-12, accent, .48)
+    txt(1364, yy+2, title, 12.6, PALETTE["ink"], 760)
+    txt(1364, yy+19, desc, 10.3, PALETTE["muted"], 500)
 
-section_label(984,847,"Project outcomes")
-outcomes=["Bilingual Web App","Standalone Android","REST API","PostgreSQL Model",
-          "Automated Tests","Test + Defect Reports","UML / Tech Docs","Source Code"]
-ox=984; oy=873
-for i,label in enumerate(outcomes):
-    ww=chip(ox,oy,label,"#F0F5F1",P["pine"],"#DFE8E1",14,11,32)
-    ox += ww+7
-    if i==3:
-        ox=984; oy=927
-txt(70,1072,"Rafeek is a care-support documentation tool — not a diagnostic or medical-monitoring system.",10.5,P["muted"],700,spacing=.8)
-txt(1850,1072,"DEPI • SOFTWARE TESTING CAPSTONE • 2026",10.5,P["muted"],700,"end",.7)
+# Technology stack
+section(58, 587, "Technology stack")
+txt(1862, 587, "THE IMPLEMENTATION TOOLKIT", 10.8, PALETTE["muted"], 750, "end", .9)
+tech_cards = [
+    {
+        "x":55, "title":"BACKEND & DOMAIN", "accent":PALETTE["forest"], "icon":"server",
+        "sub":"Secure REST services and persistence",
+        "chips":["Java 21","Spring Boot 3.3.4","Spring Security","JWT / JJWT","Spring Data JPA","Hibernate","Flyway","Maven","REST / JSON"]
+    },
+    {
+        "x":510, "title":"WEB EXPERIENCE", "accent":PALETTE["teal"], "icon":"web",
+        "sub":"Bilingual browser application",
+        "chips":["React 18.3","TypeScript 5.6","Vite 5.4","React Router 6","Vitest 2.1","Testing Library","axe-core","English + Arabic","RTL + bidi"]
+    },
+    {
+        "x":965, "title":"ANDROID NATIVE", "accent":PALETTE["blue"], "icon":"phone",
+        "sub":"Local-first Kotlin application",
+        "chips":["Kotlin 2.0.21","Jetpack Compose","Room","DataStore","Retrofit","kotlinx.serialization","Gradle","AGP 8.7.3","Android Keystore"]
+    },
+    {
+        "x":1420, "title":"DATA & VERIFICATION", "accent":PALETTE["clay"], "icon":"layers",
+        "sub":"Storage, test frameworks and API checks",
+        "chips":["PostgreSQL","Supabase","Docker","JUnit 5","Spring Boot Test","JaCoCo","Postman","Selenium","Compose UI tests"]
+    },
+]
+for c in tech_cards:
+    x = c["x"]
+    rect(x, 605, 445, 185, 17, "#FFFFFF", "#DEE7E0", 1, 'filter="url(#shadow)"')
+    rect(x, 605, 445, 5, 2.5, c["accent"])
+    circle(x+34, 641, 18, "#F1F5F1")
+    icon(c["icon"], x+20, 627, c["accent"], .58)
+    txt(x+64, 639, c["title"], 14.2, c["accent"], 820, spacing=.85)
+    txt(x+22, 666, c["sub"], 11.7, PALETTE["muted"], 500)
+    wrapped_pills(x+22, 680, 401, c["chips"], fs=11.4, h=25, gap_x=6, gap_y=6, pad=8)
+
+# Engineering principles, timeline and outcomes
+rect(55, 810, 900, 214, 18, "#FFFFFF", "#DEE7E0", 1)
+section(78, 840, "Engineering principles")
+pill(778, 820, "SAFETY BY DESIGN", "#EFF5F0", PALETTE["forest"], "#E0E9E1", 9.8, 22, 8)
+principles = [
+    ("01","Append-only history","Original notes are never silently overwritten",PALETTE["forest"]),
+    ("02","Verified ownership","JWT identity scopes every caregiver resource",PALETTE["teal"]),
+    ("03","Retry-safe writes","Idempotency protects repeated submissions",PALETTE["blue"]),
+    ("04","Bilingual by design","English + Arabic, RTL and mixed-direction text",PALETTE["clay"]),
+    ("05","Deterministic safety","Backend signals remain authoritative",PALETTE["gold"]),
+    ("06","Local data isolation","Android keeps data in per-account stores",PALETTE["teal"]),
+]
+positions = [(80,866),(365,866),(650,866),(80,940),(365,940),(650,940)]
+for (num,title,sub,accent),(x,y) in zip(principles, positions):
+    principle(x, y, num, title, sub, accent)
+
+rect(975, 810, 505, 214, 18, "#FFFFFF", "#DEE7E0", 1)
+section(999, 840, "Delivery milestones")
+milestones = [
+    ("17 NOV 2026","API hardening","Android demo release line",PALETTE["forest"]),
+    ("18 NOV 2026","Android demo","Standalone · local-first",PALETTE["teal"]),
+    ("19 NOV 2026","Rebrand + test audit","Defect fixes and project docs",PALETTE["clay"]),
+]
+for i,(date,title,sub,accent) in enumerate(milestones):
+    y = 870 + i*48
+    circle(1008, y-3, 5, accent)
+    txt(1024, y, date, 10.4, accent, 800, spacing=.45)
+    txt(1166, y, title, 12.2, PALETTE["ink"], 760)
+    txt(1166, y+17, sub, 10.3, PALETTE["muted"], 500)
+    if i < 2:
+        rule(1008, y+7, 1008, y+38, "#DCE5DE", 1.3)
+
+rect(1500, 810, 365, 214, 18, "#FFFFFF", "#DEE7E0", 1)
+section(1524, 840, "Project outcomes")
+outcomes = ["Web application","Android APK","REST API + schema","Test-case report","Defect report","UML + tech docs"]
+for i, value in enumerate(outcomes):
+    col = i % 2
+    row = i // 2
+    x = 1524 + col*164
+    y = 864 + row*43
+    pill(x, y, value, "#F1F5F1", PALETTE["forest"], "#E0E9E1", 10.1, 27, 8)
+
+# Footer
+rule(58, 1042, 1862, 1042, "#D7E1D9", 1.2)
+txt(60, 1065, "DEPI SOFTWARE TESTING CAPSTONE  •  2026", 9.7, PALETTE["muted"], 750, spacing=.85)
+txt(1860, 1065, "Care-support documentation — not a diagnostic or medical-monitoring system.", 10, PALETTE["muted"], 650, "end")
 add("</svg>")
 
-svg = ROOT / "rafeek-system-roadmap.svg"
-svg.write_text("".join(parts), encoding="utf-8")
-png = ROOT / "rafeek-system-roadmap.png"
-pdf = ROOT / "rafeek-system-roadmap.pdf"
-cairosvg.svg2png(bytestring=svg.read_bytes(), write_to=str(png), output_width=2880, output_height=1620)
-cairosvg.svg2pdf(bytestring=svg.read_bytes(), write_to=str(pdf), output_width=960, output_height=540)
+svg_text = "".join(parts)
+svg_path = ROOT / "rafeek-system-roadmap.svg"
+svg_path.write_text(svg_text, encoding="utf-8")
+png_path = ROOT / "rafeek-system-roadmap.png"
+pdf_path = ROOT / "rafeek-system-roadmap.pdf"
+cairosvg.svg2png(bytestring=svg_text.encode(), write_to=str(png_path), output_width=3840, output_height=2160)
+cairosvg.svg2pdf(bytestring=svg_text.encode(), write_to=str(pdf_path), output_width=960, output_height=540)
 
-# One-slide PowerPoint export; the SVG remains the editable vector source.
+# Self-contained HTML: vector remains crisp at any screen size and prints as a landscape sheet.
+rafeek_logo = data_uri(ASSETS / "rafeek-logo.png")
+depi_logo = data_uri(ASSETS / "depi-logo.png")
+html = f'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Rafeek system architecture and project roadmap — DEPI Software Testing capstone.">
+<title>Rafeek — System Architecture & Project Roadmap</title>
+<style>
+:root {{ color-scheme: light; --ink:#192c2a; --muted:#60716d; --green:#204e40; }}
+* {{ box-sizing:border-box; }}
+html,body {{ margin:0; min-height:100%; background:#e9efea; color:var(--ink); font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif; }}
+.toolbar {{ position:sticky; top:0; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:12px clamp(16px,3vw,40px); background:rgba(247,249,247,.94); border-bottom:1px solid #dce5de; backdrop-filter:blur(12px); }}
+.brand {{ display:flex; align-items:center; gap:14px; min-width:0; }}
+.brand img {{ width:104px; height:36px; object-fit:contain; }}
+.brand span {{ font-size:13px; font-weight:650; letter-spacing:.02em; color:#52635e; }}
+.actions {{ display:flex; gap:8px; }}
+.actions a,.actions button {{ appearance:none; border:1px solid #d8e2da; background:#fff; color:#24483b; border-radius:999px; padding:9px 14px; font:inherit; font-size:12px; font-weight:650; text-decoration:none; cursor:pointer; }}
+.actions button {{ background:#204e40; color:#fff; border-color:#204e40; }}
+main {{ padding:clamp(12px,2.5vw,36px); display:flex; justify-content:center; }}
+.sheet {{ width:min(100%,1800px); background:#f2f5f1; box-shadow:0 22px 70px rgba(23,59,52,.14); border:1px solid #dbe5dd; }}
+.sheet svg {{ display:block; width:100%; height:auto; }}
+@media(max-width:700px) {{ .toolbar {{ padding:10px 12px; }} .brand img {{ width:78px; }} .brand span {{ font-size:11px; }} .actions a {{ display:none; }} main {{ padding:8px; }} }}
+@media print {{
+ @page {{ size:landscape; margin:0; }}
+ html,body {{ width:100%; height:100%; background:#fff; }}
+ .toolbar {{ display:none !important; }}
+ main {{ padding:0; display:block; }}
+ .sheet {{ width:100vw; height:56.25vw; max-height:100vh; border:0; box-shadow:none; }}
+ .sheet svg {{ width:100%; height:100%; }}
+}}
+</style>
+</head>
+<body>
+<header class="toolbar">
+ <div class="brand"><img src="{rafeek_logo}" alt="Rafeek"><span>System architecture &amp; project roadmap</span></div>
+ <nav class="actions" aria-label="Document actions">
+  <a href="rafeek-system-roadmap.svg" download>Vector source</a>
+  <button type="button" onclick="window.print()">Print / Save PDF</button>
+ </nav>
+</header>
+<main>
+ <div class="sheet" role="img" aria-label="Rafeek architecture, workflow, technology stack, engineering principles, milestones and project outcomes">
+ {svg_text}
+ </div>
+</main>
+</body>
+</html>
+'''
+html_path = ROOT / "rafeek-system-roadmap.html"
+html_path.write_text(html, encoding="utf-8")
+
+# Single-slide 16:9 PowerPoint export; use the 4K raster for dependable rendering.
 prs = Presentation()
 prs.slide_width = Inches(13.333333)
 prs.slide_height = Inches(7.5)
 slide = prs.slides.add_slide(prs.slide_layouts[6])
-slide.shapes.add_picture(str(png), 0, 0, width=prs.slide_width, height=prs.slide_height)
-pptx = ROOT / "rafeek-system-roadmap.pptx"
-prs.save(pptx)
-print("Created", svg)
-print("Created", png)
-print("Created", pdf)
-print("Created", pptx)
+slide.shapes.add_picture(str(png_path), 0, 0, width=prs.slide_width, height=prs.slide_height)
+pptx_path = ROOT / "rafeek-system-roadmap.pptx"
+prs.save(pptx_path)
+
+print("Created", html_path)
+print("Created", svg_path)
+print("Created", png_path)
+print("Created", pdf_path)
+print("Created", pptx_path)

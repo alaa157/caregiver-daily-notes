@@ -1,56 +1,55 @@
-# Rafeek — System Architecture & Delivery Roadmap
+# Rafeek — System Architecture & Project Roadmap
 
-This is a **standalone one-slide 16:9 visual** for use in PowerPoint, Google Slides, Keynote or Canva. It is not part of the 20-slide DEPI pitch deck.
+A standalone **16:9 project visual** for the DEPI Software Testing capstone. It is separate from the 20-slide pitch deck.
 
-## Latest Canva design
+## Files
 
-- **Edit in Canva:** https://www.canva.com/d/AkPY6wnukdZ_sKB
-- **View:** https://www.canva.com/d/nl0Zqt_M9uxtIdl
-
-The Canva version is a one-page Magic Layers conversion of the committed visual. The editable vector master remains the SVG below.
-
-## Deliverables
-
-- `rafeek-system-roadmap.svg` — master vector source; preferred file for later visual edits.
-- `rafeek-system-roadmap.pptx` — one-slide PowerPoint export.
-- `rafeek-system-roadmap.pdf` — one-page widescreen PDF.
-- `rafeek-system-roadmap.png` — high-resolution preview/export (2880 × 1620).
+- `rafeek-system-roadmap.html` — self-contained page with the complete vector visual embedded; open it in a browser and use **Print / Save PDF** for a landscape export.
+- `rafeek-system-roadmap.svg` — editable vector master.
+- `rafeek-system-roadmap.png` — 4K image export (3840 × 2160).
+- `rafeek-system-roadmap.pdf` — one-page landscape PDF.
+- `rafeek-system-roadmap.pptx` — one-slide, 16:9 PowerPoint export.
 - `build_roadmap.py` — reproducible builder.
-- `assets/rafeek-logo.png` — official Rafeek wordmark.
-- `assets/depi-logo.png` — official DEPI logo.
+- `assets/rafeek-logo.png` and `assets/depi-logo.png` — official project and DEPI marks used in the visual.
 
-## Logo provenance
+## Visual structure
 
-Both marks are the same official marks shown on the cover of `docs/testing/rafeek-test-cases.pdf`. The Rafeek logo is also present in `docs/pitch/assets/logo-horizontal-en.png`; the DEPI cover mark is present in `docs/pitch/assets/depi-logo.png`. The slide uses the transparent project assets, not a recreated logo.
+The page is organized on a fixed 1920 × 1080 grid with consistent card widths, shared gutters, aligned section headings, and controlled chip wrapping:
 
-## Content sources
+1. Five-step caregiver workflow: capture, validate, preserve, understand, review.
+2. System architecture: connected React web path through the REST API, Spring Boot services and PostgreSQL; separate local-first Android path using Kotlin, Compose and Room.
+3. Four technology panels with the implemented backend, web, Android, data and verification toolsets.
+4. Engineering principles, dated delivery milestones and project outcomes.
 
-- `README.md`: product scope, actual technology stack, connected web and standalone Android architecture, BYOK constraints, AI safety rules and deliverables.
-- `CHANGELOG.md`: the three dated timeline milestones (17, 18 and 19 November 2026).
-- `docs/ai/eval-harness.md`: deterministic AI evaluation scope and synthetic-data basis.
-- `docs/diagrams/architecture/02-architecture.puml`: actual Android, web, backend, database and model-provider boundaries.
-- `docs/testing/rafeek-test-cases.pdf`: official report cover marks.
+## Technology coverage
+
+- **Backend & domain:** Java 21, Spring Boot 3.3.4, Spring Security, JWT / JJWT, Spring Data JPA, Hibernate, Flyway, Maven, REST / JSON.
+- **Web experience:** React 18.3, TypeScript 5.6, Vite 5.4, React Router 6, Vitest 2.1, Testing Library, axe-core, English / Arabic, RTL and bidirectional text.
+- **Android native:** Kotlin 2.0.21, Jetpack Compose, Room, DataStore, Retrofit, kotlinx.serialization, Gradle, AGP 8.7.3 and Android Keystore.
+- **Data & verification:** PostgreSQL, Supabase, Docker, JUnit 5, Spring Boot Test, JaCoCo, Postman, Selenium and Compose UI tests.
+
+The visual keeps AI to one small **optional BYOK** note; it does not expand into provider architecture or model details.
 
 ## Architecture accuracy
 
-The web lane shows React/TypeScript → REST API → Java/Spring Boot → PostgreSQL. The Android lane is a standalone, local-first Kotlin/Jetpack Compose application using Room. It is **not** shown as a second client of the Spring Boot web backend.
+The web application uses the Spring Boot REST API and PostgreSQL. The Android application is a standalone, local-first build: accounts, notes and plans are stored in per-account Room databases on the device. It is not represented as another client of the web API.
 
-AI is deliberately kept to one small note: **optional BYOK assistance**. Provider/model internals are omitted so the visual stays focused on the main product workflow and architecture. Safety cues are support signals for caregiver review, not diagnoses.
+Notes are append-only. Corrections remain traceable events. Caregiver identity and recipient ownership are enforced by the backend, and idempotency keys protect retryable writes. Safety cues are caregiver-review signals, not diagnoses.
 
-## Timeline basis
+## Timeline
 
-- **17 Nov 2026:** API hardening and the Android demo release line.
-- **18 Nov 2026:** standalone local-first Android demo.
-- **19 Nov 2026:** Rafeek rebrand, test-estate audit and defect fixes.
+The milestones shown (17, 18 and 19 November 2026) follow the dated entries in the repository `CHANGELOG.md`.
 
-Only phases and dates listed in the project changelog are included.
+## Logos
+
+The Rafeek wordmark and DEPI mark match the official marks shown on the cover of `docs/testing/rafeek-test-cases.pdf`. The original transparent project assets are reused; neither mark is redrawn.
 
 ## Rebuild
 
-From the repository root:
+From the repository root, with Python dependencies `cairosvg` and `python-pptx` available:
 
 ```bash
 python3 docs/project-roadmap/build_roadmap.py
 ```
 
-The SVG is the editable design source. The PowerPoint export is a single-slide visual placement of the high-resolution PNG; for element-level edits, edit the SVG or use the separate Canva version.
+The SVG is the editable design master. The HTML bundles the SVG and both logo images so the presentation page is portable as a single file.
