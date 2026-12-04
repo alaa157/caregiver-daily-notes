@@ -1,6 +1,6 @@
 # Spoken Pitch Script — Start Here
 
-The presentation is delivered in natural Egyptian Arabic. The current source of truth is:
+The entire spoken presentation is written in simple, natural Egyptian Arabic. Technical names are kept in the written screen instructions only when needed. The current source of truth is:
 
 - [Master script with full run-of-show, screen actions and transitions](speaking-script-egyptian-arabic-final.md)
 - [Alaa — presentation lead and only screen operator](presenter-scripts/alaa.md)
