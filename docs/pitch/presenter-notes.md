@@ -81,7 +81,7 @@ Use the left column to narrate the six steps from request to traceable correctio
 Explain encapsulation, inheritance through ObservationColumns, and repository abstraction at concept level. Do not read every field or method. Emphasise the transaction, matching safe retry, conflict rejection and append-only correction.
 
 ### Slide 7 — PostgreSQL ERD
-The diagram shows nine core tables; the full schema contains twelve. Explain caregiver → recipient → notes, addenda/correction events, medication records and intake events. State clearly: JPA maps application entities to database tables; Flyway manages schema migrations; tables are not Java classes. Three supporting tables are omitted from the visual.
+Explain caregiver → recipient → notes, addenda/correction events, medication records and intake events. Emphasise the ownership relationships and how the separate correction records preserve the original note. Three supporting tables are omitted from the visual.
 
 ### Slide 8 — Testing approach
 Connect each risk with the corresponding layer: JUnit logic, JUnit integration, Postman API contracts, and Java Selenium browser workflows. The key targets are ownership, safe retries, corrections and bilingual responsive use. This slide should lead straight into the first unit-test demo.

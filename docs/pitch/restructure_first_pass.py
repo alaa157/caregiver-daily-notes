@@ -169,27 +169,27 @@ def edit_technology_and_architecture(slide):
     # Web client.
     add_rect(slide, .98, 3.04, 1.78, 1.22, WHITE, BORDER)
     add_text(slide, "WEB CLIENT", 1.10, 3.21, 1.54, .22, 8.1, CLAY, True, PP_ALIGN.CENTER)
-    add_text(slide, "React 18\nTypeScript", 1.10, 3.52, 1.54, .54, 10.2, INK, True, PP_ALIGN.CENTER)
+    add_text(slide, "React 18 · TypeScript", 1.10, 3.57, 1.54, .30, 8.8, INK, True, PP_ALIGN.CENTER)
 
     # REST API.
     add_rect(slide, 3.42, 3.04, 1.78, 1.22, WHITE, BORDER)
     add_text(slide, "REST API", 3.54, 3.21, 1.54, .22, 8.1, CLAY, True, PP_ALIGN.CENTER)
-    add_text(slide, "HTTPS\nJWT", 3.54, 3.52, 1.54, .54, 10.2, INK, True, PP_ALIGN.CENTER)
+    add_text(slide, "HTTPS · JWT", 3.54, 3.57, 1.54, .30, 9.0, INK, True, PP_ALIGN.CENTER)
 
     # Backend card includes the important stack facts from the original technology slide.
-    add_rect(slide, 5.86, 3.04, 2.12, 1.22, WHITE, BORDER)
-    add_text(slide, "JAVA BACKEND", 5.98, 3.16, 1.88, .20, 8.1, CLAY, True, PP_ALIGN.CENTER)
-    add_text(slide, "Java 21\nSpring Boot 3.3.4",
-             5.98, 3.47, 1.88, .62, 9.2, INK, True, PP_ALIGN.CENTER)
+    add_rect(slide, 5.86, 3.04, 2.32, 1.22, WHITE, BORDER)
+    add_text(slide, "JAVA BACKEND", 5.98, 3.16, 2.08, .20, 8.1, CLAY, True, PP_ALIGN.CENTER)
+    add_text(slide, "Java 21 · Spring Boot 3.3.4",
+             5.98, 3.53, 2.08, .34, 8.0, INK, True, PP_ALIGN.CENTER)
 
     add_text(slide, "→", 2.82, 3.43, .48, .38, 22, CLAY, True, PP_ALIGN.CENTER)
     add_text(slide, "→", 5.27, 3.43, .48, .38, 22, CLAY, True, PP_ALIGN.CENTER)
     add_text(slide, "↓", 6.70, 4.28, .40, .36, 18, CLAY, True, PP_ALIGN.CENTER)
 
     # Database under backend.
-    add_rect(slide, 5.86, 4.73, 2.12, .65, DARK, DARK)
-    add_text(slide, "POSTGRESQL", 6.00, 4.81, 1.84, .22, 10.0, WHITE, True, PP_ALIGN.CENTER)
-    add_text(slide, "Flyway migrations", 6.00, 5.07, 1.84, .16, 7.5, "DCE5D6", False, PP_ALIGN.CENTER)
+    add_rect(slide, 5.86, 4.73, 2.32, .65, DARK, DARK)
+    add_text(slide, "POSTGRESQL", 6.00, 4.81, 2.04, .22, 10.0, WHITE, True, PP_ALIGN.CENTER)
+    add_text(slide, "Flyway migrations", 6.00, 5.07, 2.04, .16, 7.5, "DCE5D6", False, PP_ALIGN.CENTER)
 
     # Supporting security and persistence facts in the lower-left of the connected panel.
     add_text(slide, "SPRING SECURITY · JWT", 1.00, 4.63, 3.95, .20, 8.0, PINE, True)
@@ -198,7 +198,7 @@ def edit_technology_and_architecture(slide):
     # Standalone Android panel, right.
     add_rect(slide, 8.78, 2.12, 3.86, 3.58, WHITE, BORDER)
     add_text(slide, "STANDALONE ANDROID", 9.08, 2.40, 3.24, .22, 9, CLAY, True, PP_ALIGN.CENTER)
-    add_text(slide, "Kotlin\nJetpack Compose", 9.10, 3.12, 3.10, .68, 19.0, INK, True, PP_ALIGN.CENTER)
+    add_text(slide, "Kotlin · Jetpack Compose", 9.10, 3.27, 3.10, .36, 13.2, INK, True, PP_ALIGN.CENTER)
     add_text(slide, "Room · local-first storage", 9.12, 4.12, 3.08, .33, 11, MUTED, False, PP_ALIGN.CENTER)
     add_text(slide, "Independent from the connected web backend.",
              9.12, 4.72, 3.08, .52, 9.2, MUTED, False, PP_ALIGN.CENTER)
@@ -276,10 +276,10 @@ def edit_design_workflow(slide, diagram_blob):
     add_rect(slide, 5.12, 2.08, 7.50, 4.58, PALE, BORDER)
     slide.shapes.add_picture(BytesIO(diagram_blob), Inches(5.25), Inches(2.18),
                              width=Inches(7.22))
-    add_rect(slide, 5.25, 6.28, 7.22, .28, WHITE, BORDER)
+    add_rect(slide, 5.25, 6.30, 7.22, .30, WHITE, BORDER)
     add_text(slide,
-             "OOP: Encapsulation controls state  ·  Inheritance reuses fields  ·  Abstraction hides persistence details",
-             5.36, 6.33, 7.00, .16, 7.2, PINE, True, PP_ALIGN.CENTER)
+             "OOP: Encapsulation  ·  Inheritance  ·  Abstraction",
+             5.38, 6.34, 6.96, .21, 8.0, PINE, True, PP_ALIGN.CENTER)
     for footer in slide.shapes:
         if footer.has_text_frame and footer.text.strip() == "SYSTEM WORKFLOW":
             set_text(footer, "OOP & WORKFLOW", 8.5, MUTED, True)
@@ -335,12 +335,9 @@ def build():
 
     # Carry the one useful database-overview point onto the ERD slide.
     erd = prs.slides[11]
+    # Remove the unwanted database explanatory note from the ERD sidebar.
     db_note = erd.shapes[15]
-    db_note.top = Inches(5.94)
-    db_note.height = Inches(.52)
-    set_text(db_note,
-             "9 of 12 tables shown. JPA maps entities; Flyway manages migrations. Tables are not Java classes.",
-             7.15, MUTED, False)
+    db_note._element.getparent().remove(db_note._element)
 
     # Remove superseded slides: old feature / tech slides, class diagram,
     # database overview, and the old aggregate quality-results slide.

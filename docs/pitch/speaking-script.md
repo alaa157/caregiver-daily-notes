@@ -59,7 +59,7 @@ This ERD shows nine core tables from the full twelve-table schema. Start with th
 
 The daily note is the original record for a recipient and date. Later corrections use separate addenda, correction batches and events, so the original is not silently overwritten. Medication intake events link back to the medication, recipient and caregiver, and preserve the reported intake state, verification state and recorded time.
 
-One important distinction: JPA maps application entities to database tables, while Flyway manages schema migrations. Database tables are not Java classes. The ERD focuses on the nine core tables; three supporting tables are omitted for readability. I'll hand over to Mahmoud to explain how we tested these guarantees.
+The ERD focuses on the nine core tables; three supporting tables are omitted for readability. Focus on the ownership relationships and how note corrections and medication events retain their history. I'll hand over to Mahmoud to explain how we tested these guarantees.
 
 ## Slide 8 — Testing approach (1:15)
 **Speaker: Mahmoud Hewidy**
