@@ -560,15 +560,15 @@ body.overview #hud,body.overview #notes{display:none}
   <div class="pad" style="padding-top:100px">
     <div class="kicker">Live demonstration 03 · API · Postman</div>
     <h1 class="head" style="font-size:82px;color:#fff">API testing with Postman.</h1>
-    <p class="sub">Run the collection in Postman's desktop Collection Runner.</p>
+    <p class="sub">Run three selected requests in Postman's desktop Collection Runner.</p>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:70px">
-      <div class="card" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);padding:36px"><div style="color:var(--clay-light);font-weight:900;font-size:16px">LIVE HANDOFF</div><h3 style="font-size:34px;color:#fff;margin-top:20px">Open the Rafeek collection</h3><p style="font-size:23px;color:#C3CFC5;margin-top:18px">Set the local base URL and run the folders in their documented order.</p></div>
-      <div class="card" style="padding:36px"><div style="color:var(--pine);font-weight:900;font-size:16px">WHAT TO WATCH</div><h3 style="font-size:34px;margin-top:20px">Real HTTP evidence</h3><p style="font-size:23px;color:var(--muted);margin-top:18px">Requests, response codes, test scripts and assertions — including auth and caregiver isolation.</p></div>
+      <div class="card" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);padding:36px"><div style="color:var(--clay-light);font-weight:900;font-size:16px">LIVE HANDOFF</div><h3 style="font-size:34px;color:#fff;margin-top:20px">Three requests, in order</h3><p style="font-size:23px;color:#C3CFC5;margin-top:18px">Register caregiver A → Create recipient → reject blank name.</p></div>
+      <div class="card" style="padding:36px"><div style="color:var(--pine);font-weight:900;font-size:16px">EXPECTED RESULTS</div><h3 style="font-size:34px;margin-top:20px">201 · 201 · 422</h3><p style="font-size:23px;color:var(--muted);margin-top:18px">Registration returns a token; recipient is ACTIVE; blank name is rejected.</p></div>
     </div>
-    <p style="font-size:20px;color:#C3CFC5;margin-top:50px">Presenter: Alaa Shehata · use synthetic data and a disposable database only.</p>
+    <p style="font-size:20px;color:#C3CFC5;margin-top:50px">Presenter: Alaa Shehata · synthetic data and a disposable database only.</p>
   </div>
   <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-white.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Alaa Shehata</span><span>Postman API</span><span class="num">16 / 20</span></div></div>
-  <div class="notes">POSTMAN API — 2:15. Alaa uses desktop Collection Runner, not Newman. Run eight folders in order against a disposable local database. Expected 401/404/409/422 can be passing contract results. CI's 95/95 and 129 assertions are not the live result.</div>
+  <div class="notes">POSTMAN API — 2:15. Alaa uses desktop Collection Runner, not Newman. Select only three requests in order: Register caregiver A (201; saves the JWT token), Create recipient (201; ACTIVE recipient), and Create recipient - blank name rejected (422 expected). Set baseUrl to the backend origin without /api; request URLs append /api. Use synthetic data and a disposable database. The 95-request / 129-assertion Newman CI result is separate from this live three-request demonstration.</div>
 </section></div>
 
 <!-- ================= SLIDE 17 · SELENIUM LIVE ================= -->

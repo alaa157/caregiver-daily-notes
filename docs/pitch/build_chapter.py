@@ -317,9 +317,9 @@ def add_slides(prs):
     # 16 — POSTMAN LIVE
     s=prs.slides.add_slide(blank)
     demo_slide(s,16,"API testing with Postman","LIVE DEMO 03 · API",
-      "Run the collection in Postman's Collection Runner — in the desktop UI.",
-      "Open Postman, select the Rafeek API collection, set the local base URL, then run the folders in order.",
-      "Requests, HTTP status codes, test-script checks and assertions; include authentication and caregiver-isolation cases.",
+      "Run three selected requests in Postman's desktop Collection Runner.",
+      "Register caregiver A → Create recipient → reject blank name.",
+      "Expected: 201 + token, 201 + ACTIVE recipient, then 422 for the blank name.",
       "Alaa Shehata","Postman API")
 
     # 17 — SELENIUM LIVE

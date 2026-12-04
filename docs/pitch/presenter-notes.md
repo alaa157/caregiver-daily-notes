@@ -160,7 +160,7 @@ mvn -f backend/pom.xml -Dtest=MedicationIntakeEventRepositoryTest test
 
 **Speaker:** Alaa Shehata · **Time:** 2:15
 
-Use Postman desktop Collection Runner, not Newman, for the live demonstration. Import docs/testing/postman/rafeek-api.postman_collection.json, set baseUrl to the backend origin, do not add /api, and run the eight folders in order. Use a disposable database and synthetic accounts. Explain expected 401/404/409/422 responses and caregiver isolation. The 3 December CI run passed 95 requests, 95 scripts and 129 assertions; do not confuse CI with the live result.
+Use Postman desktop Collection Runner, not Newman. Select only three requests in this order: Register caregiver A (201; stores the JWT token), Create recipient (201; returns an ACTIVE recipient), and Create recipient - blank name rejected (422 expected). Set baseUrl to the backend origin without /api; the request URLs append /api. Use synthetic data and a disposable database. The 3 December Newman CI result (95 requests, 95 scripts, 129 assertions) is separate from this live three-request demo.
 
 ## Slide 17 — Selenium browser demo
 

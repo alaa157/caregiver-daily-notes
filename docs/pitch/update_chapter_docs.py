@@ -107,7 +107,7 @@ mvn -f backend/pom.xml -Dtest=MedicationIntakeEventRepositoryTest test
 
 **Speaker:** Alaa Shehata · **Time:** 2:15
 
-Use Postman desktop Collection Runner, not Newman, for the live demonstration. Import docs/testing/postman/rafeek-api.postman_collection.json, set baseUrl to the backend origin, do not add /api, and run the eight folders in order. Use a disposable database and synthetic accounts. Explain expected 401/404/409/422 responses and caregiver isolation. The 3 December CI run passed 95 requests, 95 scripts and 129 assertions; do not confuse CI with the live result.
+Use Postman desktop Collection Runner, not Newman. Select only three requests in this order: Register caregiver A (201; stores the JWT token), Create recipient (201; returns an ACTIVE recipient), and Create recipient - blank name rejected (422 expected). Set baseUrl to the backend origin without /api; the request URLs append /api. Use synthetic data and a disposable database. The 3 December Newman CI result (95 requests, 95 scripts, 129 assertions) is separate from this live three-request demo.
 
 ## Slide 17 — Selenium browser demo
 
@@ -251,13 +251,13 @@ This is database integration testing using an isolated test database, not produc
 
 **ALAA — USE POSTMAN DESKTOP COLLECTION RUNNER.**
 
-**ALAA:** “Now I'll test the HTTP API through Postman. We import the Rafeek collection, set its baseUrl to the local backend origin, and run the eight folders in their documented order.
+**ALAA:** “Now I'll show three simple API cases in Postman's desktop Collection Runner.
 
-A passing API test does not always mean HTTP 200. Missing authentication can correctly return 401. An ownership violation can correctly return 404. A conflict or invalid payload can return 409 or 422. The test passes when the response matches the documented contract.
+First, `Register caregiver A` creates a synthetic caregiver account and should return 201 Created with a login token. Next, `Create recipient` uses that token and should return 201 Created with an ACTIVE recipient. Finally, `Create recipient - blank name rejected` sends invalid input and should return 422. That last request is a passing test because the API correctly rejects the blank name.
 
-We use synthetic caregiver accounts and a disposable database. The dedicated 3 December CI run passed 95 requests, 95 scripts and 129 assertions with zero failures. That is the Newman CI result, not a claim about the live Postman run in this room. We will report what Collection Runner actually shows.”
+Together, these cover successful registration, successful creation and validation of invalid input. We use synthetic data and a disposable database. The separate 3 December Newman CI run passed 95 requests, 95 scripts and 129 assertions; that is not the result of this live three-request demonstration.”
 
-**[RUN THE COLLECTION OR SHOW THE PREPARED RUN SUMMARY.]**
+**[RUN ONLY THE THREE SELECTED REQUESTS IN THE STATED ORDER.]**
 
 ### [SLIDE 17 — Selenium browser demo · 2:00]
 

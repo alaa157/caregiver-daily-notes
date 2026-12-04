@@ -154,13 +154,13 @@ This is database integration testing using an isolated test database, not produc
 
 **ALAA — USE POSTMAN DESKTOP COLLECTION RUNNER.**
 
-**ALAA:** “Now I'll test the HTTP API through Postman. We import the Rafeek collection, set its baseUrl to the local backend origin, and run the eight folders in their documented order.
+**ALAA:** “Now I'll show three simple API cases in Postman's desktop Collection Runner.
 
-A passing API test does not always mean HTTP 200. Missing authentication can correctly return 401. An ownership violation can correctly return 404. A conflict or invalid payload can return 409 or 422. The test passes when the response matches the documented contract.
+First, `Register caregiver A` creates a synthetic caregiver account and should return 201 Created with a login token. Next, `Create recipient` uses that token and should return 201 Created with an ACTIVE recipient. Finally, `Create recipient - blank name rejected` sends invalid input and should return 422. That last request is a passing test because the API correctly rejects the blank name.
 
-We use synthetic caregiver accounts and a disposable database. The dedicated 3 December CI run passed 95 requests, 95 scripts and 129 assertions with zero failures. That is the Newman CI result, not a claim about the live Postman run in this room. We will report what Collection Runner actually shows.”
+Together, these cover successful registration, successful creation and validation of invalid input. We use synthetic data and a disposable database. The separate 3 December Newman CI run passed 95 requests, 95 scripts and 129 assertions; that is not the result of this live three-request demonstration.”
 
-**[RUN THE COLLECTION OR SHOW THE PREPARED RUN SUMMARY.]**
+**[RUN ONLY THE THREE SELECTED REQUESTS IN THE STATED ORDER.]**
 
 ### [SLIDE 17 — Selenium browser demo · 2:00]
 
