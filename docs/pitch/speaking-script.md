@@ -1,192 +1,125 @@
-# Rafeek — DEPI Four-Speaker Presentation Script
+# Rafeek — DEPI Software Testing Presentation Script
 
-**Software Testing Track · Capstone 2026**
+**12 slides · Target runtime: 10:30 · Four speakers**
 
-## Opening section — Alaa Shehata (slides 1–6)
+## Slide 1 — Cover and team (0:30)
+**Speaker: Alaa Shehata**
 
-### [SLIDE 1 — cover · 0:30]
+Good morning. We are presenting Rafeek — رفيق — our bilingual daily-care documentation and continuity platform. Today we will show how we tested the behaviours that protect the record: safety cues, caregiver boundaries, safe retries and traceable corrections. Each teammate will lead the test area shown with their name.
 
-Good morning. We are presenting Rafeek — رفيق — a bilingual daily-care documentation and continuity platform built as our DEPI Software Testing capstone.
+## Slide 2 — System under test (0:40)
+**Speaker: Alaa Shehata**
 
-Rafeek means companion: the goal is to help caregivers keep everyday observations together, so important context is easier to review and hand over.
+The web application follows this connected path: React and TypeScript send requests through the REST API to the Java Spring Boot backend, which authenticates the caregiver, applies validation and ownership rules, and stores records in PostgreSQL. The Android application is separate: Kotlin and Jetpack Compose with local-first Room storage. Our test demonstrations today focus on the connected web and backend path.
 
-### [SLIDE 2 — team & supervision · 0:35]
+## Slide 3 — Risk analysis (1:10)
+**Speaker: Mohamed Hemdan**
 
-I’m Alaa Shehata, project lead. Ebrahim focused on the daily-notes backend and its validation and history contracts. Mahmoud built the React and TypeScript caregiver experience, including accessibility and RTL. Mohamed worked on authentication, security, care plans and audit logging.
+We began with the risks, not with a list of tools. Four failures deserve particular attention. A safety cue could be lost. One caregiver could see another caregiver’s records. A repeated request could create a duplicate. And a correction could silently change the original record.
 
-Our supervisor is Mina Yonan, and our training partner is GlobalKnowledge. The official group code will be added once confirmed.
+Each risk has a corresponding guard: deterministic JUnit rules, ownership and JWT checks, idempotency contracts, and append-only correction tests.
 
-### [SLIDE 3 — the problem · 0:40]
+**[SHOW: docs/testing/README.md, §2 Risk focus.]**
 
-Everyday care creates a continuous stream of small observations. But those details can be scattered across notes, messages and memory. When a caregiver hands over to someone else, context may be incomplete. And when entries are inconsistent or silently overwritten, it becomes difficult to reconstruct the history.
+## Slide 4 — Test strategy (1:15)
+**Speaker: Mohamed Hemdan**
 
-We are not claiming a measured prevalence rate here; we are describing the documentation problem our system is designed to address.
+We map each risk to a test level and a tool. Logic tests check deterministic rules. Integration tests check the persistence boundary. Postman exercises the real HTTP contract, including security and expected negative responses. Regression tests protect original notes and appended corrections.
 
-### [SLIDE 4 — the solution · 0:45]
+Here is a formal example: TC-KEY-006. The precondition is a note where some observations were never recorded. The test posts a typed correction batch and inspects the result. The expected result is HTTP 201, appended events and correct replay without changing the source. The historical actual result was HTTP 500; the defect was fixed, and the verified result is now 201.
 
-Rafeek is built around one repeatable cycle. A caregiver records observations in structured fields and their own words. The original record is preserved, while corrections are appended and remain traceable. The caregiver can then retrieve a recipient’s history by date and review the changes.
+**[SHOW: docs/testing/rafeek-test-cases.pdf, printed page 5, TC-KEY-006 only.]**
 
-The goal is a clearer record for the next handover, while keeping the caregiver in control.
+## Slide 5 — JUnit logic live demo (0:45)
+**Speaker: Mohamed Hemdan**
 
-### [SLIDE 5 — core capabilities · 0:45]
+Now we will check the deterministic safety rules. We will run the pain-threshold boundary and the repeated missed-medication cases. Notice that missed medication is counted across distinct verified dates: two reports on one date do not become two days. These are caregiver-review cues, not diagnoses or clinically validated thresholds.
 
-The core workflow is supported by six capabilities. Caregivers can capture the main daily observations, record in Arabic or English, and search a recipient-specific timeline. The original record is retained when corrections are added. Medication tracking is recorded as medication and intake events.
+**[LEAVE THE DECK. RUN:]**
 
-Deterministic backend rules can surface safety cues for caregiver review; they are not a diagnosis or a substitute for clinical judgement.
+    mvn -f backend/pom.xml -Dtest=SafetySignalEvaluatorTest test
 
-### [SLIDE 6 — technology stack · 0:45]
+Open backend/src/test/java/com/caregiver/ai/SafetySignalEvaluatorTest.java and show the boundary and distinct-date tests.
 
-The main backend is built with Java 21 and Spring Boot 3.3.4. Spring Security and JWT handle authentication; Spring Data JPA and Hibernate handle persistence; PostgreSQL stores the backend records, with Flyway managing schema changes. Maven builds the project, JUnit 5 runs the tests, and JaCoCo measures coverage.
+## Slide 6 — JUnit integration live demo (0:45)
+**Speaker: Ebrahim Ahmed**
 
-The web client is React and TypeScript and talks to the backend through the REST API. The Android application is Kotlin and Jetpack Compose, with a standalone local-first Room database.
+This test checks the repository boundary. It saves and flushes a medication intake event, clears the persistence context, and reloads the event using caregiver, recipient and medication scope. Then we verify the intake state, verification state and timestamps. The test uses Flyway with an isolated H2 database in PostgreSQL mode.
 
-We’ll focus on Java in the next section because it connects the application logic, database layer and backend testing.
+**[LEAVE THE DECK. RUN:]**
+
+    mvn -f backend/pom.xml -Dtest=MedicationIntakeEventRepositoryTest test
+
+Open backend/src/test/java/com/caregiver/medications/MedicationIntakeEventRepositoryTest.java.
+
+## Slide 7 — Postman live demo (1:20)
+**Speaker: Mohamed Hemdan**
+
+We will now exercise the real HTTP API using Postman Collection Runner. The collection is ordered because later requests reuse tokens and resource IDs. We will highlight authentication, daily notes and security. A negative test can pass when the expected 4xx response is returned. The important isolation check is that caregiver B cannot retrieve caregiver A’s resources.
+
+**[LEAVE THE DECK. USE POSTMAN DESKTOP COLLECTION RUNNER.]**
+
+After the run, we will show the collection guide so the audience can see the folder order and safety rules. The README is the run guide; the actual pass and fail result is in Collection Runner. We use a disposable database and synthetic caregivers only.
+
+**[SHOW AFTER RUN: docs/testing/postman/README.md.]**
+
+## Slide 8 — Selenium live demo (1:20)
+**Speaker: Mahmoud Hewidy**
+
+MT-14 checks what happens when a save succeeds but its confirmation is lost. The user retries, and the application must still create exactly one record. We will run the Arabic 320-pixel profile in demo mode and follow the browser interaction.
+
+**[LEAVE THE DECK. FROM docs/testing/selenium, RUN:]**
+
+    ./mvnw "-Dtest=NotesTest#mt14LostConfirmationAndRetry" "-Dqa.profiles=ar-320" "-Dqa.demo=true" test
+
+On Windows, use .\mvnw.cmd with the same arguments. After the browser interaction, open docs/testing/selenium/evidence/run.json. The saved report records 216 out of 216 executions passed across 27 scenarios, English and Arabic, and four viewport widths. Important: that run was recorded on 2 December 2026 against pinned application revision 30b01f08; it is not a fresh full run of the current branch.
+
+## Slide 9 — Defect report (1:15)
+**Speaker: Mohamed Hemdan**
+
+Our defect register contains fourteen documented findings. We will use DEF-004 as an example of a useful report. A typed correction previously returned HTTP 500 when some observation fields had never been recorded. The report captures how to reproduce it, the expected and actual result, the null-state root cause, the fix and regression verification. The code now maps those null states to the canonical not-recorded values.
+
+This was found by backend testing. It is fixed; we are not going to stage the old failure as a manual demonstration.
+
+**[SHOW: docs/pitch/assets/defect-register.csv, then docs/testing/defects/def-004-corrections-npe.md.]**
+
+## Slide 10 — Manual retest (0:45)
+**Speaker: Mohamed Hemdan**
+
+Now we will manually retest the fixed behaviour using synthetic data. We open a note with a Not recorded observation, add a typed correction, save it and reopen the history. The pass criteria are that the correction saves, the original remains unchanged, and the correction appears as a separate traceable event.
+
+The checklist currently says NOT RUN. We will record the actual outcome and evidence after executing the steps. We will not mark it as passed before we see the result.
+
+**[LEAVE THE DECK. EXECUTE THE RETEST, THEN UPDATE: docs/pitch/assets/manual-test-checklist.csv.]**
+
+## Slide 11 — Lessons and limits (0:45)
+**Speaker: Alaa Shehata**
+
+Three lessons stand out. Start with the risks that matter. Test the real contracts, including expected negative responses. And close the loop: a defect report should connect reproduction, evidence, root cause, fix and retest.
+
+There are also limits. We have not performed load, penetration or mutation testing. The manual retest is not complete until it is executed. And deterministic safety cues are not clinical validation. Our demonstrations use synthetic data.
+
+## Slide 12 — Closing and Q&A (0:20)
+**Speaker: Alaa Shehata**
+
+Care should never get lost in the handover. Rafeek keeps daily observations clear, corrections traceable, and care teams connected through a shared record. Thank you — we are happy to take your questions.
 
 ---
 
-## ACT II — ALAA SHEHATA / EBRAHIM AHMED (slides 7–11)
+## Timing check
 
-## ACT II — ALAA SHEHATA / EBRAHIM AHMED (slides 7–11)
-
-### [SLIDE 7 — application architecture · 0:35]
-
-“This is the path we will follow in the live demo: the React web client sends a request through the REST API. The Java Spring Boot backend authenticates the caregiver, validates the request, applies ownership and business rules, then reads or writes PostgreSQL.
-
-The Android app is separate: a local-first Kotlin application using Room. It is not the connected web client. For this presentation, keep your attention on the web-to-backend path.”
-
-### [SLIDE 8 — Java class diagram · 0:45]
-
-**EBRAHIM:** “Start at the top: NoteController receives the request and delegates the work to DailyNoteService. The service coordinates the repositories and writes the audit event. DailyNoteRepository is an abstraction over persistence. DailyNote is connected to its caregiver and recipient, and inherits shared observation fields from ObservationColumns.
-
-That's encapsulation, inheritance and abstraction — three familiar OOP ideas, visible in real project classes. This is an overview, not a tour of every class.”
-
-### [SLIDE 9 — DailyNoteService · 0:50]
-
-**ALAA:** “This is the service that makes a save more than a database insert. It takes the caregiver identity from the authenticated session — not from a client-supplied owner ID. It validates the request, makes retries safe, checks recipient ownership, and commits the note and audit event together. If two identical requests race, it recovers the committed result instead of creating a duplicate.”
-
-**[LEAVE THE DECK — OPEN THE IDE]**
-
-Open DailyNoteService.java. Point to create(), then recoverCreate(), then append(). Explain each at the method level. No source code appears in the slide; the real code is shown live.
-
-### [SLIDE 10 — database overview · 0:35]
-
-**EBRAHIM:** “The connected backend uses PostgreSQL as its relational store. JPA and Hibernate map Java entities to tables, while Flyway versions the schema so migrations are repeatable. Keys, constraints and transactions protect relationships and consistency. The full schema contains twelve tables. We'll show the nine core tables next — not every column.”
-
-### [SLIDE 11 — PostgreSQL ERD · 0:40]
-
-**EBRAHIM:** “A caregiver owns care recipients. Those recipients have daily notes and care-plan versions. Daily notes have append-only correction batches and events, so later corrections don't overwrite the original. Medication records have intake events that preserve what was reported and when.
-
-This diagram shows nine core tables. Three supporting tables are intentionally omitted for readability: audit_events, safety_acknowledgements and recipient_create_requests.”
-
----
-
-## ACT III — MOHAMED HEMDAN / EBRAHIM / MAHMOUD (slides 12–18)
-
-### [SLIDE 12 — testing approach · 0:50]
-
-**MOHAMED:** “We started with risk, not with a tool list. What if an important safety signal disappeared? What if one caregiver could read another caregiver's records? What if a retry created duplicates, or a correction silently changed the original note?
-
-JUnit logic tests verify deterministic rules. JUnit integration tests boot the Spring and JPA layer and verify persistence. Postman exercises the real HTTP API, including authentication and ownership. Selenium drives the browser and checks the user journey. We'll demonstrate each tool live, one at a time.”
-
-### [SLIDE 13 — Quality results · 0:50]
-
-**MOHAMED:** “This is the backend coverage snapshot measured on 19 November: 93.3 percent of lines, 92.6 percent of instructions, 76.7 percent of branches, 93.8 percent of methods and 99.5 percent of classes. Separately, the backend JUnit suite recorded 700 tests executed and 700 passed on 2 December. These are different evidence snapshots, so keep their dates in the presenter notes rather than implying they came from one run. Coverage measures exercised code; it isn't proof that every behaviour is correct.” The exact snapshot dates are in the presenter notes, not on the slide.
-
-### [SLIDE 14 — JUnit logic live demo · 0:45]
-
-**MOHAMED — LEAVE THE DECK.**
-
-Run mvn -f backend/pom.xml -Dtest=SafetySignalEvaluatorTest test.
-
-Open SafetySignalEvaluatorTest. Show one threshold-boundary test, then the repeated-missed-medication test. Explain that distinct dates count, duplicate reports on the same date do not. Show the passing JUnit summary. Do not describe the thresholds as clinically validated.
-
-### [SLIDE 15 — JUnit integration live demo · 0:45]
-
-**EBRAHIM — LEAVE THE DECK.**
-
-Run mvn -f backend/pom.xml -Dtest=MedicationIntakeEventRepositoryTest test.
-
-Explain that the test boots the JPA repository slice, applies Flyway migrations to isolated H2 in PostgreSQL mode, saves an intake event, clears the persistence context and reloads it. Show that ownership relationships, intake and verification states, and timestamps are preserved.
-
-### [SLIDE 16 — API testing with Postman · 1:00]
-
-**MOHAMED — LEAVE THE DECK. USE POSTMAN DESKTOP UI.**
-
-“Now we'll test the API in a way a tester can inspect interactively. Open Postman, import the Rafeek collection, set the base URL to the local backend, then use Collection Runner. Keep the folders in order because later requests reuse tokens and resource IDs. Show authentication, recipients, daily notes and security. A request can pass by receiving the expected 401, 404, 409 or validation response. The caregiver-isolation test is especially important: another caregiver's record must not be exposed.”
-
-**For the live segment, use Postman Collection Runner in the desktop UI.** The recorded 2 December CI snapshot was 92 requests, 92 test scripts, 124 assertions and zero failures; label it as a historical CI result, not as the outcome of the live run. Use a disposable database and synthetic data. The BYOK folder is fail-closed without a provider key; do not configure a paid provider key.
-
-### [SLIDE 17 — Selenium live demo · 1:00]
-
-**MAHMOUD — LEAVE THE DECK.**
-
-“The Java Selenium suite contains 27 scenarios across English and Arabic and four viewport widths. We'll run the MT-14 lost-confirmation retry scenario in demo mode and watch the browser interact with the application.”
-
-The 216-pass result from 2 December belongs to the pinned earlier Task 9 revision (30b01f08…), not the current presentation branch. Do not claim current-branch coverage unless the suite has been rerun against the exact target. Use the documented command from docs/testing/selenium; JDK 21, Node 20+ and Chrome are required.
-
-### [SLIDE 18 — defects and manual verification · 1:15]
-
-**MOHAMED:** “We close the testing section with the report, because a finding is only useful when another person can reproduce it. The current register contains fourteen documented defects. Open the CSV and point to the report fields: ID, severity, component, summary, status and full report path.
-
-Let's use DEF-004 as the example. A typed correction on a note with never-recorded fields previously returned HTTP 500. The report records the setup, reproduction steps, expected and actual results, root cause, fix and verification. This defect is fixed. We won't pretend to reproduce the old failure.”
-
-**[MANUAL REGRESSION — LEAVE THE DECK]**
-
-“Instead, we will manually verify the fix using synthetic data. Open a note where one observation is Not recorded, add a typed correction, save it, then reopen the history. The original should remain intact, and the correction should appear as a separate event. Record the actual result and evidence in the manual test checklist. If it passes, mark PASS. If it fails, capture the expected and actual behaviour and file a new defect.”
-
-Important: DEF-004 was discovered by backend testing, not by manual exploratory testing. This manual session retests the fixed behaviour; it is not the historical discovery event. Do not alter the old defect's status during the demo.
-
----
-
-## ACT IV — MAHMOUD HEWIDY (slide 19)
-
-### [SLIDE 19 — live web application demo · 2:00]
-
-**MAHMOUD — LEAVE THE DECK.**
-
-“Now let's move from the test evidence to the caregiver workflow. We will use the connected web app so you can see the React client, REST API, Java backend and PostgreSQL path.”
-
-Use only prepared synthetic data:
-1. Sign in with the prepared demo caregiver.
-2. Select the prepared recipient.
-3. Create a short daily note with synthetic observations.
-4. Save it and retrieve it from the recipient history.
-5. Add a correction.
-6. Reopen the original note and show that the original remains intact while the correction is separately visible and traceable.
-
-Avoid external AI-provider calls during the demo.
-
-
-
----
-
-## ACT V — ALAA SHEHATA (slide 20)
-
-### [SLIDE 20 — dedicated closing · 0:20]
-
-**ALAA:** “Care should never get lost in the handover. Rafeek keeps daily observations clear, corrections traceable, and care teams connected through a shared record. Thank you — we're happy to take your questions.”
-
-Pause after the final sentence. Look up, invite questions, and leave the closing slide on screen. Do not return to the workflow slide.
-
----
-
-## Timing and delivery notes
-
-| Segment | Runtime |
-|---|---:|
-| Opening · slides 1–6 | 4:00 |
-| Architecture, code, database · slides 7–11 | 3:25 |
-| Testing strategy + quality results · slides 12–13 | 1:40 |
-| Four live testing demos · slides 14–17 | 3:30 |
-| Defect report + manual retest · slide 18 | 1:15 |
-| Web application demo · slide 19 | 2:00 |
-| Closing statement + Q&A · slide 20 | 0:20 |
-| **Planned total** | **16:10** |
-
-- Keep the live tests preconfigured and the required terminals/windows open before presenting.
-- The API demo is Postman Collection Runner in the desktop UI. Use the Postman desktop app for this segment.
-- Slides 1–6 remain the approved opening. Do not redesign them during this continuation pass.
-- Use synthetic data only; never display real care-recipient data, access tokens or provider keys.
-- The Selenium 216-pass figure is tied to a pinned earlier revision.
-- DEF-004 is a historical fixed defect. The live manual walkthrough validates the fix; it does not reproduce the old error.
-- Coverage and JUnit execution are dated separately; the 700 tests include logic and integration tests, so don't double-count them.
+| Slide | Duration |
+|---:|---:|
+| 1 | 0:30 |
+| 2 | 0:40 |
+| 3 | 1:10 |
+| 4 | 1:15 |
+| 5 | 0:45 |
+| 6 | 0:45 |
+| 7 | 1:20 |
+| 8 | 1:20 |
+| 9 | 1:15 |
+| 10 | 0:45 |
+| 11 | 0:45 |
+| 12 | 0:20 |
+| **Total** | **10:30** |
