@@ -113,9 +113,10 @@ circle(30,1060,210,"#EAF0F2")
 
 # Header: official Rafeek and DEPI marks
 add(f'<image xlink:href="{data_uri(RAFEek_PATH)}" x="62" y="26" width="232" height="58" preserveAspectRatio="xMidYMid meet"/>')
-txt(330,41,"RAfEEK  /  PROJECT MAP",13,P["teal"],750,spacing=2.1)
+txt(330,41,"PROJECT MAP",13,P["teal"],750,spacing=2.1)
 txt(330,88,"System Architecture & Delivery Roadmap",42,P["ink"],750)
 txt(332,118,"From daily observations to a traceable family-care record",19,P["muted"],450)
+chip(1340,92,"OPTIONAL AI  •  BYOK","#F8F0E9",P["clay"],"#EEDDD2",13,12,28)
 rect(1744,16,126,112,20,"#FFFFFF","#E5EBE6",1,'filter="url(#shadow)"')
 add(f'<image xlink:href="{data_uri(DEPI_PATH)}" x="1754" y="20" width="106" height="100" preserveAspectRatio="xMidYMid meet"/>')
 
@@ -125,7 +126,7 @@ cards=[
     ("capture","CAPTURE","daily notes  •  care details  •  medications",P["teal"],"#EAF3EF"),
     ("validate","VALIDATE","JWT identity  •  owner checks  •  input rules",P["blue"],"#EDF2F8"),
     ("preserve","PRESERVE","append-only notes  •  corrections  •  audit",P["pine"],"#EFF5EF"),
-    ("enrich","ENRICH","safety cues  •  trends  •  AI summaries",P["clay"],"#F7EFEB"),
+    ("enrich","ENRICH","safety cues  •  trends  •  care insights",P["clay"],"#F7EFEB"),
     ("review","REVIEW","history  •  intake events  •  care plans",P["teal"],"#EAF3F3"),
 ]
 x0=55; cw=346; gap=24; cy=174; ch=126
@@ -171,78 +172,60 @@ icon("server",793,391,P["pine"],.80)
 txt(846,399,"BACKEND",10,P["muted"],750,spacing=1.2)
 txt(846,423,"Java 21 • Spring Boot 3.3",18,P["pine"],750)
 txt(846,446,"JWT • validation • idempotency • notes + audit",12.5,P["muted"],550)
-node(1184,374,228,88,"PERSISTENCE","PostgreSQL","JPA / Hibernate • Flyway",P["blue"],"#F2F6FA","database")
-node(1438,374,396,88,"MODEL PROVIDERS","OpenAI • Gemini • xAI • OpenRouter","Backend AI proxy • BYOK request",P["clay"],"#FBF4F0","cloud")
+node(1184,374,520,88,"PERSISTENCE","PostgreSQL","JPA / Hibernate • Flyway",P["blue"],"#F2F6FA","database")
 for a,b in [(348,376),(570,598),(748,776),(1158,1184)]:
     line(a,418,b-4,418,"#8FA59A",2.7,marker="arrow")
-add(f'<path d="M967 374 V359 H1636 V374" fill="none" stroke="{P["clay"]}" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#arrow)"/>')
-txt(1296,354,"BACKEND AI PROXY",9.5,P["clay"],750,"middle",1.1)
 txt(198,485,"Caregiver identity comes from the verified JWT; recipient ownership is checked by the backend.",13,P["muted"],500)
 
 line(67,499,1848,499,"#E6EBE7",1.2,"5 7")
 rect(67,520,112,86,15,"#EFF2F7","#E0E6ED",1)
 txt(123,551,"ANDROID",15,P["blue"],800,"middle",.9)
 txt(123,574,"LOCAL-FIRST",10,"#5B6B70",750,"middle",.9)
-node(198,516,280,74,"NATIVE CLIENT","Kotlin 2.0","Jetpack Compose • standalone",P["blue"],"#F4F6FA","phone")
-node(516,516,280,74,"LOCAL DATA","Room database","accounts.db • per-account notes DB",P["pine"],"#F1F6F1","database")
-node(834,516,260,74,"KEY STORAGE","Android Keystore","Provider key stays on device",P["clay"],"#FBF4F0","shield")
-node(1132,516,340,74,"DIRECT BYOK","Provider APIs","Anthropic • OpenAI • Gemini • xAI • OpenRouter",P["clay"],"#FBF4F0","cloud")
-line(478,553,516,553,"#8FA59A",2.4,marker="arrow")
-line(796,553,834,553,"#8FA59A",2.4,marker="arrow")
-line(1094,553,1132,553,P["clay"],2.4,marker="arrow")
-rect(1515,516,319,74,14,"#F7F8F6","#DDE5E0",1)
-txt(1674,544,"SEPARATE FROM WEB API",13,P["pine"],800,"middle",.8)
-txt(1674,567,"No Spring Boot connection",13,P["muted"],500,"middle")
+node(198,516,320,74,"NATIVE CLIENT","Kotlin 2.0","Jetpack Compose • standalone",P["blue"],"#F4F6FA","phone")
+node(560,516,320,74,"LOCAL DATA","Room database","accounts.db • per-account notes DB",P["pine"],"#F1F6F1","database")
+line(518,553,560,553,"#8FA59A",2.4,marker="arrow")
+rect(922,516,912,74,14,"#F7F8F6","#DDE5E0",1)
+icon("shield",944,531,P["pine"],.78)
+txt(1008,544,"STANDALONE  /  LOCAL-FIRST",14,P["pine"],800,spacing=.8)
+txt(1008,567,"Separate application • not connected to the Spring Boot web API",13,P["muted"],500)
 
-# AI capabilities
-section_label(62,665,"AI & decision support")
-ai_cards=[
-    (70,680,400,"shield","DETERMINISTIC SAFETY","falls • pain • missed medication • appetite",P["pine"],"#EFF5EF"),
-    (493,680,330,"trend","BACKEND TRENDS","calculated server-side",P["blue"],"#F1F5FA"),
-    (846,680,330,"brain","AI SUMMARIES","evidence-grounded summaries",P["teal"],"#EFF6F5"),
-    (1199,680,650,"plan","SUGGESTED CARE PLANS","fixed action catalog • medication hard lock",P["clay"],"#FAF2EE"),
-]
-for x,y,w,ic,title,sub,accent,tint in ai_cards:
-    rect(x,y,w,74,15,tint,"#E0E8E2",1)
-    icon(ic,x+17,y+15,accent,.78)
-    txt(x+64,y+30,title,15,accent,800)
-    txt(x+64,y+53,sub,12.5,P["muted"],500)
-txt(70,776,"BYOK: provider keys are supplied per request, never stored server-side; models may escalate but cannot suppress deterministic safety flags.",12.5,P["muted"],500)
+# AI remains a small optional capability note, not a separate architecture layer.
+# The single label in the header is intentional; no model/provider catalogue is shown.
 
 # Technology badges: only documented technologies
-section_label(62,815,"Technology stack")
-txt(62,844,"BACKEND",11,P["muted"],800,spacing=1.1)
-badge_row(170,823,["Java 21","Spring Boot 3.3","Spring Security","JWT","Spring Data JPA","Hibernate","Flyway","PostgreSQL","Maven"],13,7,26)
-txt(62,879,"CLIENTS",11,P["muted"],800,spacing=1.1)
-badge_row(170,858,["React 18","TypeScript 5","Kotlin 2.0","Jetpack Compose","Room","DataStore","Retrofit"],13,7,26)
-txt(62,914,"QUALITY / CI",11,P["muted"],800,spacing=1.1)
-badge_row(170,893,["JUnit 5","JaCoCo","Playwright","Postman","Selenium","Docker","GitHub Actions"],13,7,26)
+section_label(62,686,"Technology stack")
+txt(62,715,"BACKEND",11,P["muted"],800,spacing=1.1)
+badge_row(170,694,["Java 21","Spring Boot 3.3","Spring Security","JWT","Spring Data JPA","Hibernate","Flyway","PostgreSQL","Maven"],13,7,26)
+txt(62,750,"CLIENTS",11,P["muted"],800,spacing=1.1)
+badge_row(170,729,["React 18","TypeScript 5","Kotlin 2.0","Jetpack Compose","Room","DataStore","Retrofit"],13,7,26)
+txt(62,785,"QUALITY / CI",11,P["muted"],800,spacing=1.1)
+badge_row(170,764,["JUnit 5","JaCoCo","Playwright","Postman","Selenium","Docker","GitHub Actions"],13,7,26)
 
 # Timeline and deliverables
-rect(45,936,895,117,20,"#FFFFFF","#E1E8E2",1)
-rect(960,936,915,117,20,"#FFFFFF","#E1E8E2",1)
-section_label(69,961,"Development timeline")
-line(103,990,864,990,"#CAD8D0",2)
+rect(45,817,895,236,20,"#FFFFFF","#E1E8E2",1)
+rect(960,817,915,236,20,"#FFFFFF","#E1E8E2",1)
+section_label(69,847,"Development timeline")
+line(103,905,864,905,"#CAD8D0",2)
 milestones=[
     (112,"17 NOV 2026","API HARDENING","Android demo release line",P["pine"]),
-    (405,"18 NOV 2026","ANDROID DEMO","Standalone • local-first • BYOK",P["teal"]),
+    (405,"18 NOV 2026","ANDROID DEMO","Standalone • local-first",P["teal"]),
     (704,"19 NOV 2026","REBRAND + QA","Test audit • defect fixes",P["clay"]),
 ]
 for x,date,title,sub,accent in milestones:
-    circle(x,990,6,accent)
-    txt(x,982,date,11,accent,800,"middle")
-    txt(x,1018,title,14,P["ink"],800,"middle")
-    txt(x,1038,sub,11.3,P["muted"],500,"middle")
+    circle(x,905,6,accent)
+    txt(x,894,date,11,accent,800,"middle")
+    txt(x,938,title,14,P["ink"],800,"middle")
+    txt(x,961,sub,11.3,P["muted"],500,"middle")
 
-section_label(984,961,"Project outcomes")
+section_label(984,847,"Project outcomes")
 outcomes=["Bilingual Web App","Standalone Android","REST API","PostgreSQL Model",
           "Automated Tests","Test + Defect Reports","UML / Tech Docs","Source Code"]
-ox=984; oy=975
+ox=984; oy=873
 for i,label in enumerate(outcomes):
-    ww=chip(ox,oy,label,"#F0F5F1",P["pine"],"#DFE8E1",11.5,8,24)
+    ww=chip(ox,oy,label,"#F0F5F1",P["pine"],"#DFE8E1",14,11,32)
     ox += ww+7
     if i==3:
-        ox=984; oy=1008
+        ox=984; oy=927
 txt(70,1072,"Rafeek is a care-support documentation tool — not a diagnostic or medical-monitoring system.",10.5,P["muted"],700,spacing=.8)
 txt(1850,1072,"DEPI • SOFTWARE TESTING CAPSTONE • 2026",10.5,P["muted"],700,"end",.7)
 add("</svg>")

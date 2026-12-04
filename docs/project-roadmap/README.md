@@ -26,11 +26,11 @@ Both marks are the same official marks shown on the cover of `docs/testing/rafee
 
 ## Architecture accuracy
 
-The web lane shows React/TypeScript → REST API → Java/Spring Boot → PostgreSQL. The backend AI proxy connects to supported provider APIs using per-request BYOK credentials.
+The web lane shows React/TypeScript → REST API → Java/Spring Boot → PostgreSQL. The roadmap keeps AI deliberately lightweight: it appears only as an optional BYOK capability. Provider/model details are intentionally omitted to keep attention on the main product workflow and architecture.
 
-The Android lane is separately presented as a standalone, local-first Kotlin/Jetpack Compose application using Room. Its optional BYOK provider calls are direct from the Android app, with the key held in Android Keystore. It is **not** shown as a second client of the Spring Boot web backend.
+The Android lane is separately presented as a standalone, local-first Kotlin/Jetpack Compose application using Room. It is **not** shown as a second client of the Spring Boot web backend.
 
-Safety flags are deterministic backend rules. They are not diagnoses; model output may increase urgency but cannot suppress deterministic safety flags. Suggested plans use a fixed action catalogue and a medication hard lock.
+Safety cues are support signals for caregiver review, not diagnoses.
 
 ## Timeline basis
 
