@@ -374,28 +374,19 @@ void highPainBelowAtAndAboveThresholdPreservesSeverityAndBanner() {
         }
     }
 }"""
-    integration_code = """Instant occurredAt = Instant.parse("2024-06-15T08:30:00Z");
-MedicationIntakeEvent saved = repository.save(new MedicationIntakeEvent(
-    caregiver, recipient, medication,
-    MedicationIntakeEvent.IntakeState.TAKEN,
-    occurredAt, VerificationState.UNVERIFIED));
-entityManager.flush();
-UUID eventId = saved.getId();
-UUID medicationId = medication.getId();
-UUID recipientId = recipient.getId();
-entityManager.clear();
+    integration_code = """@Test
+void saveAndFindRoundtrip() {
+    Caregiver saved = repository.saveAndFlush(
+        caregiver("  Fatma@Example.COM "));
+    entityManager.clear();
 
-MedicationIntakeEvent found = repository.findByIdAndCaregiver_IdAndRecipient_IdAndMedication_Id(
-    eventId, caregiverId, recipientId, medicationId).orElseThrow();
+    assertThat(saved.getId()).isNotNull();
+    assertThat(saved.getCreatedAt()).isNotNull();
+    var found = repository.findByEmail("fatma@example.com");
+    assertThat(found).isPresent();
+    assertThat(found.get().getId()).isEqualTo(saved.getId());
+}"""
 
-assertThat(found.getCaregiver().getId()).isEqualTo(caregiverId);
-assertThat(found.getRecipient().getId()).isEqualTo(recipientId);
-assertThat(found.getMedication().getId()).isEqualTo(medicationId);
-assertThat(found.getIntakeState())
-    .isEqualTo(MedicationIntakeEvent.IntakeState.TAKEN);
-assertThat(found.getVerificationState())
-    .isEqualTo(VerificationState.UNVERIFIED);
-assertThat(found.getOccurredAt()).isEqualTo(occurredAt);"""
 
     edit_junit_demo_slide(
         prs.slides[8],
@@ -407,12 +398,15 @@ assertThat(found.getOccurredAt()).isEqualTo(occurredAt);"""
     )
     edit_junit_demo_slide(
         prs.slides[9],
-        "CORE TEST EXCERPT  ·  MedicationIntakeEventRepositoryTest.java  ·  persistsExplicitIntakeReportWithScopedOwnershipAndTimestamps()",
+        "KEY TEST UNIT  ·  CaregiverRepositoryTest.java  ·  saveAndFindRoundtrip()",
         integration_code,
-        8.9,
-        "SAVE → FLUSH → CLEAR → RELOAD  ·  Then verify owner, recipient, medication, state and timestamp",
+        11.2,
+        "SAVE → CLEAR → FIND  ·  Confirm the same caregiver record comes back",
         "Narrator: Ebrahim Ahmed  ·  Driver: Alaa Shehata",
     )
+    set_text(prs.slides[9].shapes[2],
+             "Save a caregiver record, reload it, and find it by normalized email.",
+             11.5, "DCE5D6", False)
 
 
 def build():

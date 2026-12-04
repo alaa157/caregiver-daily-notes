@@ -84,13 +84,13 @@ This is a boundary-value test of one deterministic business rule. The signal sup
 ## Slide 10 — JUnit database integration live demo (1:45)
 **Narrator: Ebrahim Ahmed · Driver: Alaa Shehata**
 
-Alaa runs the JUnit integration test class while Ebrahim explains the one representative method excerpt shown on the slide. The code shown is the key section of persistsExplicitIntakeReportWithScopedOwnershipAndTimestamps: it saves an intake event, flushes it, clears the persistence context, reloads the event using its caregiver / recipient / medication scope, and verifies the ownership references, intake state, verification state and timestamp.
+We chose a much simpler example here: CaregiverRepositoryTest.saveAndFindRoundtrip(). The test saves one caregiver, clears the JPA persistence context, then searches using the normalized email address. Finally, it checks that the caregiver was found and that the returned ID matches the saved record.
 
-This proves the saved values can be retrieved correctly from the isolated test database. It is a focused integration test, not a production database run.
+The point is simple: we saved a record, removed the in-memory copy, fetched it again from the test database, and confirmed it is the same record.
 
 **Run the JUnit test class containing this method:**
 
-    mvn -f backend/pom.xml -Dtest=MedicationIntakeEventRepositoryTest test
+    mvn -f backend/pom.xml -Dtest=CaregiverRepositoryTest test
 
 ## Slide 11 — API testing with Postman (2:15)
 **Narrator / driver: Alaa Shehata**

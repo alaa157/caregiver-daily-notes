@@ -96,15 +96,21 @@ Command (runs the containing JUnit 5 test class):
 
 The test tries pain values 6, 7 and 8 against a threshold of 7. It asserts no HIGH_PAIN signal below the threshold and a HIGH signal plus banner at / above the threshold. This is a configured caregiver-review rule, not medical diagnosis.
 
-### Slide 10 — JUnit integration live demo
-Narrator: Ebrahim Ahmed. Alaa Shehata operates the shared screen and runs the JUnit test class; Ebrahim narrates the representative method shown on the slide.
+### Slide 10 — JUnit database integration live demo
+Narrator: Ebrahim Ahmed. Alaa Shehata operates the shared screen and runs the CaregiverRepositoryTest class; Ebrahim explains the simple save-and-find example.
 
-Selected test: MedicationIntakeEventRepositoryTest.persistsExplicitIntakeReportWithScopedOwnershipAndTimestamps()
+Selected test: CaregiverRepositoryTest.saveAndFindRoundtrip()
 
-Command (runs the containing JUnit 5 test class):
-    mvn -f backend/pom.xml -Dtest=MedicationIntakeEventRepositoryTest test
+Command:
+    mvn -f backend/pom.xml -Dtest=CaregiverRepositoryTest test
 
-The slide shows the core test excerpt: save the event, flush, clear the persistence context, reload it through the caregiver / recipient / medication scope, then assert the ownership references, intake state, verification state and timestamp. The method uses an isolated H2 database with Flyway migrations.
+Simple sequence:
+1. Save one caregiver using saveAndFlush().
+2. Clear the JPA persistence context so the test cannot rely on the in-memory entity.
+3. Find the caregiver again using the normalized email.
+4. Confirm the record exists and its ID matches the saved record.
+
+The class runs with @DataJpaTest against an isolated H2 database in PostgreSQL mode, with Flyway enabled. Keep the explanation simple: save → clear → find → match.
 
 ### Slide 11 — Postman
 Narrator and screen driver: Alaa Shehata. Use Postman desktop Collection Runner. Run only:
