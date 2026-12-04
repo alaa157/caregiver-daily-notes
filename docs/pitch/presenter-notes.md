@@ -4,27 +4,33 @@
 
 Companion to rafeek-pitch-deck.pptx, rafeek-pitch-deck.pdf and rafeek-pitch-deck.html.
 
+## Spoken script and screen operation
+
+The spoken presentation is in natural Egyptian Arabic. Use [the master Arabic script](speaking-script-egyptian-arabic-final.md) as the source of truth, and share the four individual files in [presenter-scripts/](presenter-scripts/). Alaa is the only screen operator throughout. The master script marks every switch between PowerPoint, GitHub, the web app, the test-case PDF, Terminal, Postman, Selenium and the defects PDF.
+
+External report cues: test-case PDF page 6 (footer Page 5 of 61), showing TC-KEY-006; defects PDF page 3 of 6, showing DEF-004.
+
 ## Run of show
 
 | # | Slide | Narrator / speaker | Time | Live / report cue |
 |---:|---|---|---:|---|
 | 1 | Cover | Alaa Shehata | 0:30 | None |
-| 2 | Team & supervision | Alaa Shehata | 1:15 | None |
+| 2 | Team & supervision | All four (Alaa leads) | 1:15 | Each person gives one short role introduction |
 | 3 | The problem | Alaa Shehata | 1:00 | None |
-| 4 | Solution & capabilities | Alaa Shehata | 1:30 | Four-stage workflow and three capability groups |
+| 4 | Solution & capabilities | Alaa Shehata | 1:30 | Four-stage workflow, three capability groups and a short web-app preview |
 | 5 | Tech stack & application architecture | Mahmoud Hewidy | 1:15 | Hands over to Ebrahim |
 | 6 | OOP design & daily-note workflow | Ebrahim Ahmed | 2:30 | Class-diagram inset; controller → service → repository / audit |
-| 7 | PostgreSQL ERD | Mohamed Hemdan | 1:15 | Nine core tables; JPA vs Flyway distinction; hands over to Mahmoud |
+| 7 | PostgreSQL ERD | Mohamed Hemdan | 1:15 | Caregiver / recipient ownership, notes, corrections and medications; hands over to Mahmoud |
 | 8 | Testing approach | Mahmoud Hewidy | 1:15 | Leads directly into unit-test demo |
 | 9 | JUnit logic demo | Mohamed Hemdan | 1:45 | Narrator: Mohamed; screen driver: Alaa |
 | 10 | JUnit integration demo | Ebrahim Ahmed | 1:45 | Narrator: Ebrahim; screen driver: Alaa |
 | 11 | Postman desktop demo | Alaa Shehata | 2:15 | Narrator and screen driver: Alaa |
 | 12 | Java Selenium demo | Mahmoud Hewidy | 2:00 | Narrator: Mahmoud; screen driver: Alaa |
-| 13 | Defect register & report | Mahmoud Hewidy | 2:00 | Fourteen defects; DEF-004 walkthrough |
-| 14 | Connected web app demo | Alaa Shehata | 4:15 | Sign in, select recipient, create, retrieve, correct, review |
+| 13 | Defect register & report | Mahmoud + Mohamed | 2:00 | Mahmoud leads; Mohamed explains DEF-004 |
+| 14 | Connected web app demo | Mahmoud narrates; Alaa drives | 4:15 | Select recipient, create, retrieve, correct, review |
 | 15 | Closing | Alaa Shehata | 0:30 | Thank the team and invite Q&A |
 
-**Total: 25:00** · Q&A not included.
+**Slides: 25:00** · Add about 1:30 for GitHub and the formal test-case report, plus brief window switches. Target about 27:00 before Q&A.
 
 ## What changed from the previous 20-slide version
 
@@ -32,7 +38,7 @@ Companion to rafeek-pitch-deck.pptx, rafeek-pitch-deck.pdf and rafeek-pitch-deck
 - The problem slide remains slide 3; the solution workflow and capability summary are combined as slide 4.
 - The technology stack and application architecture are combined as slide 5.
 - Slide 6 combines the six-step daily-note workflow with the Java class diagram as an inset and concept-level OOP explanation.
-- Slide 7 is the PostgreSQL ERD. The database overview is removed; JPA/Flyway and the distinction between tables and Java classes are explained here.
+- Slide 7 is the PostgreSQL ERD. The database overview is removed; the slide focuses on ownership, corrections and medication relationships.
 - Slide 8 moves the testing strategy to directly precede the demonstrations.
 - Slides 9–12 are JUnit logic, JUnit integration, Postman and Selenium demonstrations.
 - The old aggregate quality-results slide (700 / JaCoCo) remains omitted.
@@ -125,10 +131,10 @@ Narrator: Mahmoud Hewidy. Alaa Shehata operates the shared screen and starts the
 On Windows use .\mvnw.cmd. The saved 216-pass JSON is historical pinned-revision evidence, not a fresh full run of the current branch.
 
 ### Slide 13 — Defect register / DEF-004
-Open the defect register and then the DEF-004 report. Show reproduction, expected 201 vs historical 500, null observation/verification state root cause, fix and regression evidence. Do not stage the old failure.
+Mahmoud introduces the 14 documented findings and how the report tracks reproduction, expected vs actual, root cause, fix and verification. Alaa opens PDF page 3; Mohamed explains DEF-004: expected 201 vs historical 500 for typed corrections with never-recorded fields, fixed by mapping nulls to NOT_RECORDED / NOT_ASSERTED and verified by 18/18 focused controller tests. Do not stage the old failure.
 
 ### Slide 14 — Connected web application demo
-Use only synthetic data. Sign in, select a prepared recipient, create a short note, save and retrieve history, add a correction, and show the original note plus separate correction event. If the live app fails, be transparent and use prepared screenshots as a fallback.
+Mahmoud narrates while Alaa operates the shared screen. Use only synthetic data. Start with a prepared session, select a prepared recipient, create a short note, save and retrieve history, add a correction, and show the original note plus separate correction event. If the live app fails, be transparent and use prepared screenshots as a fallback.
 
 ### Slide 15 — Closing
 Deliver the closing sentence, thank the supervisor, training partner and teammates, then invite questions.
