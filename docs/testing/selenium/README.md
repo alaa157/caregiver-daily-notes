@@ -45,9 +45,17 @@ The Java run on 2 December 2026 passed all 216 executions on the pinned Task 9 r
 
 Maven creates a new folder under `target/selenium-runs/` for each run. The `junit/` subfolder holds Surefire reports with individual assertions and failures. After a successful run, `executions.csv` records each case, language, width and duration, and `run.json` records totals and the runtime versions. [Java report exporter](src/test/java/qa/RunReport.java)
 
+## Current web-app smoke test — TC-AUTH-001
+
+For the current connected Rafeek web app, use the separate Python Selenium smoke test in python-smoke/README.md. It opens the current app, navigates to Sign in, submits the form empty, and verifies the required-field errors for email and password. It is a client-side validation test, not successful authentication.
+
+Run it from the repository root after starting the web app and activating the Python venv:
+
+    SELENIUM_STEP_DELAY=2 python docs/testing/selenium/python-smoke/tc_auth_001_signin_validation.py
+
 ## Present MT-14 live
 
-MT-14 checks that retrying a note after losing its save confirmation creates exactly one record. To present it, run the following in PowerShell with regular Chrome. Click **التالي** in the browser to advance through the Arabic walkthrough.
+MT-14 checks that retrying a note after losing its save confirmation creates exactly one record. It belongs to the pinned historical Task 9 app revision and is separate from the current-app Python smoke test below. To present it, run the following in PowerShell with regular Chrome. Click **التالي** in the browser to advance through the Arabic walkthrough.
 
 ```powershell
 .\mvnw.cmd "-Dtest=NotesTest#mt14LostConfirmationAndRetry" "-Dqa.profiles=ar-320" "-Dqa.demo=true" test

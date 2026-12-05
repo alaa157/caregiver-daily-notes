@@ -49,7 +49,8 @@ External report cues: test-case PDF page 6 (footer Page 5 of 61), showing TC-KEY
 
 - The deck intentionally contains no 700-test total or JaCoCo coverage percentages. Do not reintroduce them in speech.
 - Java stack slide keeps Maven and JUnit 5 but omits JaCoCo.
-- The Selenium saved 216-pass result belongs to a pinned earlier application revision, not a fresh current-branch run. Keep this caveat explicit.
+- Slide 12 now demonstrates current-app Python Selenium case TC-AUTH-001. It passes the empty sign-in form through the UI and verifies both required-field errors; no credentials or app data are submitted.
+- The separate Java/Maven MT-14 suite and its saved 216-pass result remain tied to the pinned earlier Task 9 revision. Do not mix that historical evidence with TC-AUTH-001.
 - Use synthetic caregivers, recipients and records only. Never show real care-recipient data, passwords, JWT tokens or provider keys.
 - DEF-004 is a historical fixed defect. Explain the original failure and verified fix; do not stage the old HTTP 500.
 - Keep safety cues framed as caregiver-review signals, not diagnosis or clinical validation.
@@ -127,10 +128,11 @@ Narrator and screen driver: Alaa Shehata. Use Postman desktop Collection Runner.
 3. Create recipient — blank name rejected (expected 422).
 The 422 is a passing test because invalid input is rejected. Use synthetic data and a disposable database. The broader Newman CI result is separate from the live three-request demo.
 
-### Slide 12 — Selenium MT-14
-Narrator: Mahmoud Hewidy. Alaa Shehata operates the shared screen and starts the scenario. From docs/testing/selenium:
-    ./mvnw "-Dtest=NotesTest#mt14LostConfirmationAndRetry" "-Dqa.profiles=ar-320" "-Dqa.demo=true" test
-On Windows use .\mvnw.cmd. The saved 216-pass JSON is historical pinned-revision evidence, not a fresh full run of the current branch.
+### Slide 12 — Selenium TC-AUTH-001
+Narrator: Mahmoud Hewidy. Alaa Shehata operates the shared screen. Ensure the current Rafeek web app is running at http://127.0.0.1:4174 and activate the Python Selenium virtual environment. From the repository root, run:
+    SELENIUM_STEP_DELAY=2 python docs/testing/selenium/python-smoke/tc_auth_001_signin_validation.py
+The case opens the landing page, selects Sign in, submits with both fields empty, and asserts that both email and password required-field errors appear. The latest recorded run passed with zero severe browser-console errors; Chrome is closed by driver.quit(). This verifies client-side validation only, not successful authentication.
+The older Java MT-14 / 216-execution evidence is from a pinned Task 9 revision and is separate from this current-app smoke test.
 
 ### Slide 13 — Defect register / DEF-004
 Narrator: Mohamed Hemdan alone for the entire slide. Alaa opens PDF page 3; Mohamed introduces the 14 documented findings, then explains DEF-004: expected 201 vs historical 500 for typed corrections with never-recorded fields, fixed by mapping nulls to NOT_RECORDED / NOT_ASSERTED and verified by 18/18 focused controller tests. Do not stage the old failure.
@@ -147,6 +149,7 @@ Deliver the closing sentence, thank the supervisor, training partner and teammat
 - [ ] Open [the full-size class diagram](assets/backend-class-diagram.png) in a separate window before presenting. The inset on slide 6 is intentionally compact; switch to the full-resolution diagram if the panel asks to inspect class names or relationships during Q&A. Also open the PostgreSQL ERD and defect report.
 - [ ] Run both focused JUnit tests once before the event.
 - [ ] Start Spring Boot on a disposable database, import the Postman collection and prepare the three selected requests.
-- [ ] Verify Java Selenium MT-14 environment (JDK 21, Node 20+, npm, Chrome) and open the saved run JSON in advance.
+- [ ] Start the current web app on http://127.0.0.1:4174, activate the Python Selenium venv, and run TC-AUTH-001 once. Keep the current-app video ready as a fallback.
+- [ ] If discussing the legacy Java Selenium suite, identify MT-14 and the 216-execution report as pinned Task 9 historical evidence.
 - [ ] Prepare a synthetic caregiver, recipient and note for the live web demo.
 - [ ] Use synthetic records only and redact all credentials/tokens from any screenshots.

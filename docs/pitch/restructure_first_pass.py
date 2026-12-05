@@ -409,6 +409,69 @@ void saveAndFindRoundtrip() {
              11.5, "DCE5D6", False)
 
 
+
+def edit_selenium_demo_slide(prs):
+    """Replace the legacy MT-14 handoff with the verified current-app smoke case."""
+    slide = prs.slides[11]
+    set_text(slide.shapes[0], "LIVE DEMO 04 · CURRENT WEB APP", 8.8, CLAY, True)
+    set_text(slide.shapes[1], "Selenium: sign-in validation", 25.0, WHITE, True)
+    remove_content(slide, top_min=2.0, top_max=6.8)
+    add_text(
+        slide,
+        "TC-AUTH-001 · Verify that the current app rejects an empty sign-in form.",
+        .82, 2.05, 11.60, .22, 11.0, "DCE5D6", False,
+    )
+
+    # Left: the observable test case and its exact repository command.
+    add_rect(slide, .82, 2.42, 5.92, 4.08, "274F3C", "547564")
+    add_text(slide, "TEST CASE  ·  TC-AUTH-001", 1.10, 2.68, 5.28, .20,
+             8.6, CLAY, True)
+    add_text(slide, "Sign-in required-field validation", 1.10, 3.02,
+             5.30, .40, 15.0, WHITE, True)
+
+    steps = [
+        ("01", "Open Rafeek and select Sign in."),
+        ("02", "Submit with email and password empty."),
+        ("03", "Assert both field-level errors appear."),
+    ]
+    for index, (number, description) in enumerate(steps):
+        y = 3.62 + index * .58
+        add_rect(slide, 1.10, y, .42, .34, "425E4E", "547564")
+        add_text(slide, number, 1.10, y + .02, .42, .25, 8.0,
+                 CLAY, True, PP_ALIGN.CENTER)
+        add_text(slide, description, 1.70, y + .01, 4.70, .29,
+                 9.0, "EAF0E9", False)
+
+    add_rect(slide, 1.10, 5.48, 5.34, .43, "425E4E", "425E4E")
+    add_text(slide, "PASS  ·  Both errors displayed  ·  0 severe console errors",
+             1.22, 5.58, 5.10, .20, 8.0, WHITE, True)
+    add_text(slide, "RUN FROM REPOSITORY ROOT  ·  SELENIUM VENV ACTIVE",
+             1.10, 6.06, 5.35, .16, 6.8, CLAY, True)
+    add_text(
+        slide,
+        "SELENIUM_STEP_DELAY=2 python docs/testing/selenium/python-smoke/tc_auth_001_signin_validation.py",
+        1.10, 6.26, 5.36, .17, 6.5, "FFFFFF", False,
+    )
+
+    # Right: the real app state captured after Selenium submitted the empty form.
+    screenshot = ROOT / "artifacts/caregiver-app-command-test.png"
+    if not screenshot.is_file():
+        raise FileNotFoundError(
+            f"Missing Selenium evidence screenshot: {screenshot}"
+        )
+    add_rect(slide, 6.98, 2.42, 5.60, 4.20, "F4F6F1", "547564")
+    slide.shapes.add_picture(
+        str(screenshot),
+        Inches(7.06), Inches(2.50),
+        width=Inches(5.44), height=Inches(4.08),
+    )
+    add_text(slide, "Captured after empty submit  ·  No credentials or data submitted",
+             7.04, 6.64, 5.50, .15, 7.0, "DCE5D6", False,
+             PP_ALIGN.CENTER)
+
+    add_text(slide, "Narrator: Mahmoud Hewidy  ·  Driver: Alaa Shehata",
+             .86, 6.67, 5.75, .17, 8.3, "EAF0E9", False)
+
 def build():
     with tempfile.NamedTemporaryFile(suffix=".pptx") as original:
         subprocess.run([
@@ -442,6 +505,7 @@ def build():
     reorder_slides(prs, [0, 1, 2, 3, 4, 6, 7, 5] + list(range(8, 15)))
     update_demo_cues(prs)
     edit_junit_demo_slides(prs)
+    edit_selenium_demo_slide(prs)
 
     remove_old_aggregate_count(prs)
     renumber(prs)

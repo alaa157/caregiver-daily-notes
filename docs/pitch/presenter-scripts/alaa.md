@@ -143,12 +143,20 @@ docs/testing/rafeek-test-cases.pdf
 
 خلي baseUrl مضبوط من غير /api، واستخدم disposable database وبيانات synthetic. ما تشغّلش الـ collection كلها. بعد النتيجة ارجع PowerPoint Slide 12.
 
-### Slide 12 — Selenium
-محمود بيتكلم. إنت اللي بتشغّل الاختبار. افتح PowerShell في docs/testing/selenium وشغّل:
+### Slide 12 — Selenium · TC-AUTH-001
+محمود بيتكلم. إنت المسؤول عن الشاشة.
 
-    .\mvnw.cmd "-Dtest=NotesTest#mt14LostConfirmationAndRetry" "-Dqa.profiles=ar-320" "-Dqa.demo=true" test
+1. تأكد إن الـ Web App شغال على http://127.0.0.1:4174.
+2. افتح Terminal من repository root، وفعّل Python Selenium venv.
+3. شغّل:
 
-ورّي Chrome وهو بينفذ السيناريو العربي. لو ظهر زر التالي، اضغطه وقت ما الاختبار يطلب. بعد النتيجة ارجع PowerPoint Slide 13.
+       SELENIUM_STEP_DELAY=2 python docs/testing/selenium/python-smoke/tc_auth_001_signin_validation.py
+
+4. سيب Selenium يفتح Chrome. هيعرض الـ landing page، ويضغط Sign in، وبعدها يضغط زر Sign in والحقول فاضية.
+5. ورّي رسالتي Enter your email address. وEnter your password.، وبعدها RESULT: PASS.
+6. استنى رسالة Browser closed: driver.quit() completed قبل ما ترجع PowerPoint Slide 13.
+
+الاختبار لا يستخدم credentials ولا ينشئ حساباً ولا يغيّر بيانات. فيديو command-to-test محفوظ في artifacts/caregiver-app-command-to-test.mp4 كـ fallback.
 
 ### Slide 13 — Defect Report وDEF-004
 **محمد هو المتحدث الوحيد في السلايد كلها.** افتح:

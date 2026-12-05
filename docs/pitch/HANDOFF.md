@@ -1,7 +1,7 @@
 # Rafeek DEPI Presentation — 15-Slide Revision
 
 **Working deck:** 15 slides · 16:9 · 25:00 slide timings
-**Working branch:** docs/depi-20-slide-revision
+**Working branch:** main
 
 ## Deliverables
 
@@ -33,7 +33,7 @@
 - Slide 9: representative JUnit logic method for pain-threshold boundary values. The terminal command runs the containing JUnit test class.
 - Slide 10: simpler JUnit persistence example, CaregiverRepositoryTest.saveAndFindRoundtrip(). It saves a caregiver, clears the persistence context, retrieves by normalized email and confirms the same ID. The command runs the containing test class.
 - Slide 11: three Postman requests: registration, recipient creation and rejection of a blank recipient name.
-- Slide 12: Selenium MT-14 safe-retry scenario against the pinned Task 9 application revision; its recorded 216-run evidence is historical.
+- Slide 12: current-app Selenium smoke case TC-AUTH-001 — open Rafeek, navigate to Sign in, submit both fields empty, and verify the required-field errors. The screenshot on the slide is from the passing run.
 - Slide 13: 14-item defect register; show DEF-004 on page 3 of the defects PDF. Mohamed is the sole speaker for the entire slide, covering the report, DEF-004 root cause, fix and verification.
 - Slide 14: full web-app walkthrough; Alaa is the sole speaker and operates the screen.
 - Slide 15: closing.
@@ -59,7 +59,7 @@ The exact sequence is: PowerPoint slides 1–2 (Alaa speaks throughout) → GitH
 - Use synthetic caregivers, recipients and records only. Never show real care-recipient data, passwords, JWT tokens or provider keys.
 - Run Postman only against a disposable database; set baseUrl to the backend origin without /api.
 - JUnit slides show one representative method each. Their Maven commands run the containing test classes.
-- Selenium MT-14 and the recorded 216-run report use a pinned earlier Task 9 application revision, not the current connected web app. Keep this distinction explicit.
+- Slide 12 demonstrates the current web app with Python Selenium (TC-AUTH-001). The separate Java/Maven MT-14 suite and its 216-run report remain historical evidence from the pinned Task 9 revision; do not present that number as a current-app result.
 - DEF-004 is a historical fixed defect. Explain the original failure and verified fix; do not stage the old HTTP 500.
 - Keep safety cues framed as caregiver-review signals, not diagnosis or clinical validation.
 - Android remains a standalone local-first Kotlin / Jetpack Compose / Room application, not an online client to Spring Boot.
