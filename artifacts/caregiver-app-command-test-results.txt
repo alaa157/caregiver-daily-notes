@@ -1,0 +1,23 @@
+TEST CASE: TC-AUTH-001
+Title: Sign-in form required-field validation
+Precondition: Caregiver (Rafeek) web app is running at http://127.0.0.1:4174
+Expected: Sign-in page opens; submitting blank form shows required-field errors.
+
+[1/5] Launching Google Chrome through Selenium WebDriver...
+PASS: Chrome launched
+
+[2/5] Opening the Caregiver application landing page...
+PASS: Landing page rendered — Home · Rafeek
+
+[3/5] Clicking the Sign in link in the app header...
+PASS: /login opened; email and password fields are visible
+
+[4/5] Submitting the sign-in form with both fields empty...
+PASS: Email validation displayed — Enter your email address.
+PASS: Password validation displayed — Enter your password.
+
+[5/5] Browser console severe errors: 0
+TEST RESULT: PASS
+Scope: UI navigation and client-side required-field validation only.
+No credentials were entered; no account was created; no application data was changed.
+Browser closed: driver.quit() completed
