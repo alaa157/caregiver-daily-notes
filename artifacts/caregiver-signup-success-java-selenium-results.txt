@@ -1,0 +1,51 @@
+TEST CASE: TC-AUTH-003
+TITLE: Successful caregiver account registration
+TEST TYPE: End-to-end UI / browser automation
+AUTOMATION: Java 21 + Selenium 4.54 + JUnit 5.12.2 + Maven
+BROWSER: Google Chrome 158.0.8127.88
+DRIVER: ChromeDriver 158.0.8127.88
+APPLICATION: Current Rafeek web preview at http://127.0.0.1:4174
+EXECUTION DATE: 2026-12-05
+
+PRECONDITION:
+The current Rafeek frontend and preview backend are running.
+
+TEST STEPS:
+1. Launch Chrome with Java Selenium WebDriver.
+2. Open the Rafeek landing page.
+3. Select Create account.
+4. Verify the email, password and confirm-password fields are visible.
+5. Enter a newly generated synthetic email and a valid generated password in both password fields.
+6. Submit Create account.
+7. Verify the registration API response is HTTP 201 Created.
+8. Verify the browser-tab authentication session is stored.
+9. Verify navigation to /app and the Caregiver workspace heading.
+10. Close Chrome with ChromeDriver.quit().
+
+EXPECTED RESULT:
+The synthetic caregiver account is created successfully, the browser receives and stores an authenticated session, and the user reaches the Caregiver workspace.
+
+ACTUAL RESULT:
+PASS — registration returned HTTP 201 Created.
+PASS — authentication session was stored in the browser tab.
+PASS — browser reached the authenticated Caregiver workspace.
+PASS — ChromeDriver.quit() completed.
+
+MAVEN / JUNIT:
+BUILD SUCCESS
+Tests run: 1
+Failures: 0
+Errors: 0
+Skipped: 0
+Total test time: 15.519 seconds
+Custom Selenium run-report step: PASS
+
+SYNTHETIC ACCOUNT:
+selenium.success.6bfcc52e9a2b@example.test
+Password: generated at runtime and intentionally not persisted or logged.
+
+TEST DATA / ENVIRONMENT NOTE:
+The account is stored in the preview backend's in-memory H2 database (PostgreSQL compatibility mode). It is synthetic and is removed when the preview backend restarts. This is a preview demonstration, not a persistent production account. No real caregiver data was used.
+
+VIDEO:
+caregiver-signup-success-java-selenium.mp4 — command-to-browser-to-workspace and browser shutdown, 39.2 seconds, 1920x1080, H.264.

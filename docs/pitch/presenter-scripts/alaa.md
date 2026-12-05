@@ -143,20 +143,22 @@ docs/testing/rafeek-test-cases.pdf
 
 خلي baseUrl مضبوط من غير /api، واستخدم disposable database وبيانات synthetic. ما تشغّلش الـ collection كلها. بعد النتيجة ارجع PowerPoint Slide 12.
 
-### Slide 12 — Selenium · TC-AUTH-001
+### Slide 12 — Java Selenium · TC-AUTH-003
 محمود بيتكلم. إنت المسؤول عن الشاشة.
 
-1. تأكد إن الـ Web App شغال على http://127.0.0.1:4174.
-2. افتح Terminal من repository root، وفعّل Python Selenium venv.
-3. شغّل:
+1. اتأكد إن الـ Web App شغال على http://127.0.0.1:4174.
+2. افتح Terminal من repository root.
+3. ادخل مجلد Selenium وشغّل سكريبت العرض:
 
-       SELENIUM_STEP_DELAY=2 python docs/testing/selenium/python-smoke/tc_auth_001_signin_validation.py
+       cd docs/testing/selenium
+       ./Run-Signup-Success-Demo.sh
 
-4. سيب Selenium يفتح Chrome. هيعرض الـ landing page، ويضغط Sign in، وبعدها يضغط زر Sign in والحقول فاضية.
-5. ورّي رسالتي Enter your email address. وEnter your password.، وبعدها RESULT: PASS.
-6. استنى رسالة Browser closed: driver.quit() completed قبل ما ترجع PowerPoint Slide 13.
+4. سيب Java Selenium يفتح Chrome، وورّي الصفحة الرئيسية ثم Create account.
+5. وضّح إن Selenium بيكتب بيانات synthetic جديدة، ويضغط Create account.
+6. ورّي النتيجة: HTTP 201 Created، تخزين جلسة الدخول، وفتح Caregiver workspace.
+7. استنى لحد ما Maven يعرض BUILD SUCCESS وTC-AUTH-003 RESULT: PASS، وبعدها Chrome يتقفل تلقائياً.
 
-الاختبار لا يستخدم credentials ولا ينشئ حساباً ولا يغيّر بيانات. فيديو command-to-test محفوظ في artifacts/caregiver-app-command-to-test.mp4 كـ fallback.
+فيديو التشغيل الفعلي محفوظ في artifacts/caregiver-signup-success-java-selenium.mp4 كـ fallback. الحساب مؤقت في in-memory H2، وكلمة المرور لا تُطبع ولا تُحفظ.
 
 ### Slide 13 — Defect Report وDEF-004
 **محمد هو المتحدث الوحيد في السلايد كلها.** افتح:

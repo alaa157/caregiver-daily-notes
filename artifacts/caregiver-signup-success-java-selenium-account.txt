@@ -1,0 +1,6 @@
+TEST CASE: TC-AUTH-003
+RESULT: PASS
+Synthetic email: selenium.success.6bfcc52e9a2b@example.test
+Registration response: HTTP 201 Created
+Authenticated destination: /app (Caregiver workspace)
+Password: generated per run; intentionally not persisted

@@ -411,28 +411,28 @@ void saveAndFindRoundtrip() {
 
 
 def edit_selenium_demo_slide(prs):
-    """Replace the legacy MT-14 handoff with the verified current-app smoke case."""
+    """Present the verified Java Selenium successful-signup live test."""
     slide = prs.slides[11]
-    set_text(slide.shapes[0], "LIVE DEMO 04 · CURRENT WEB APP", 8.8, CLAY, True)
-    set_text(slide.shapes[1], "Selenium: sign-in validation", 25.0, WHITE, True)
+    set_text(slide.shapes[0], "LIVE DEMO 04 · JAVA BROWSER TEST", 8.8, CLAY, True)
+    set_text(slide.shapes[1], "Selenium: successful signup", 25.0, WHITE, True)
     remove_content(slide, top_min=2.0, top_max=6.8)
     add_text(
         slide,
-        "TC-AUTH-001 · Verify that the current app rejects an empty sign-in form.",
-        .82, 2.05, 11.60, .22, 11.0, "DCE5D6", False,
+        "TC-AUTH-003 · Create a synthetic caregiver account and verify authenticated workspace access.",
+        .82, 2.05, 11.60, .22, 10.5, "DCE5D6", False,
     )
 
-    # Left: the observable test case and its exact repository command.
+    # Left: the actual Java Selenium test and presentation command.
     add_rect(slide, .82, 2.42, 5.92, 4.08, "274F3C", "547564")
-    add_text(slide, "TEST CASE  ·  TC-AUTH-001", 1.10, 2.68, 5.28, .20,
+    add_text(slide, "JAVA SELENIUM  ·  TC-AUTH-003", 1.10, 2.68, 5.28, .20,
              8.6, CLAY, True)
-    add_text(slide, "Sign-in required-field validation", 1.10, 3.02,
-             5.30, .40, 15.0, WHITE, True)
+    add_text(slide, "Successful caregiver registration", 1.10, 3.02,
+             5.30, .40, 14.0, WHITE, True)
 
     steps = [
-        ("01", "Open Rafeek and select Sign in."),
-        ("02", "Submit with email and password empty."),
-        ("03", "Assert both field-level errors appear."),
+        ("01", "Open Rafeek and select Create account."),
+        ("02", "Enter a new synthetic email and matching password."),
+        ("03", "Submit; verify HTTP 201 and workspace access."),
     ]
     for index, (number, description) in enumerate(steps):
         y = 3.62 + index * .58
@@ -440,33 +440,31 @@ def edit_selenium_demo_slide(prs):
         add_text(slide, number, 1.10, y + .02, .42, .25, 8.0,
                  CLAY, True, PP_ALIGN.CENTER)
         add_text(slide, description, 1.70, y + .01, 4.70, .29,
-                 9.0, "EAF0E9", False)
+                 8.4, "EAF0E9", False)
 
     add_rect(slide, 1.10, 5.48, 5.34, .43, "425E4E", "425E4E")
-    add_text(slide, "PASS  ·  Both errors displayed  ·  0 severe console errors",
-             1.22, 5.58, 5.10, .20, 8.0, WHITE, True)
-    add_text(slide, "RUN FROM REPOSITORY ROOT  ·  SELENIUM VENV ACTIVE",
-             1.10, 6.06, 5.35, .16, 6.8, CLAY, True)
+    add_text(slide, "PASS  ·  HTTP 201  ·  Session stored  ·  Workspace opened",
+             1.20, 5.58, 5.12, .20, 7.4, WHITE, True)
+    add_text(slide, "RUN FROM docs/testing/selenium  ·  JAVA 21 + MAVEN",
+             1.10, 6.02, 5.35, .16, 6.7, CLAY, True)
     add_text(
         slide,
-        "SELENIUM_STEP_DELAY=2 python docs/testing/selenium/python-smoke/tc_auth_001_signin_validation.py",
-        1.10, 6.26, 5.36, .17, 6.5, "FFFFFF", False,
+        "./Run-Signup-Success-Demo.sh",
+        1.10, 6.22, 5.36, .17, 7.0, "FFFFFF", False,
     )
 
-    # Right: the real app state captured after Selenium submitted the empty form.
-    screenshot = ROOT / "artifacts/caregiver-app-command-test.png"
+    # Right: the real authenticated workspace captured by the Java test.
+    screenshot = ROOT / "artifacts/caregiver-signup-success-java-selenium-slide.png"
     if not screenshot.is_file():
-        raise FileNotFoundError(
-            f"Missing Selenium evidence screenshot: {screenshot}"
-        )
+        raise FileNotFoundError(f"Missing successful-signup evidence screenshot: {screenshot}")
     add_rect(slide, 6.98, 2.42, 5.60, 4.20, "F4F6F1", "547564")
     slide.shapes.add_picture(
         str(screenshot),
         Inches(7.06), Inches(2.50),
         width=Inches(5.44), height=Inches(4.08),
     )
-    add_text(slide, "Captured after empty submit  ·  No credentials or data submitted",
-             7.04, 6.64, 5.50, .15, 7.0, "DCE5D6", False,
+    add_text(slide, "HTTP 201 Created  ·  Signed-in Caregiver workspace  ·  Synthetic account",
+             7.04, 6.64, 5.50, .15, 6.7, "DCE5D6", False,
              PP_ALIGN.CENTER)
 
     add_text(slide, "Narrator: Mahmoud Hewidy  ·  Driver: Alaa Shehata",

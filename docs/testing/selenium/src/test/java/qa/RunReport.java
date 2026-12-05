@@ -45,12 +45,25 @@ public final class RunReport {
                                 .getElementsByTagName("testcase");
                 for (int i = 0; i < cases.getLength(); i++) {
                     var test = (Element) cases.item(i);
-                    var match = TEST.matcher(test.getAttribute("name"));
-                    if (!match.matches())
-                        throw new IllegalStateException(
-                                "Unrecognized JUnit case: " + test.getAttribute("name"));
-                    String key = "MT-" + match.group(2), language = match.group(3);
-                    int width = Integer.parseInt(match.group(4));
+                    String testName = test.getAttribute("name");
+                    var match = TEST.matcher(testName);
+                    String key, method, language;
+                    int width;
+                    if (match.matches()) {
+                        key = "MT-" + match.group(2);
+                        method = match.group(1);
+                        language = match.group(3);
+                        width = Integer.parseInt(match.group(4));
+                    } else if ("tcAuth003SuccessfulSignup".equals(testName)) {
+                        // Current-app live signup is a single viewport, not a
+                        // historical language/viewport profile execution.
+                        key = "TC-AUTH-003";
+                        method = testName;
+                        language = "live";
+                        width = 0;
+                    } else {
+                        throw new IllegalStateException("Unrecognized JUnit case: " + testName);
+                    }
                     if (!seen.add(key + "/" + language + "/" + width))
                         throw new IllegalStateException("Duplicate execution: " + key);
                     String result =
@@ -61,7 +74,7 @@ public final class RunReport {
                     rows.add(
                             new Row(
                                     key,
-                                    match.group(1),
+                                    method,
                                     language,
                                     width,
                                     result,
@@ -93,7 +106,8 @@ public final class RunReport {
                 LocalDateTime.parse(args[1], DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS"))
                         .toInstant(ZoneOffset.UTC);
         info.put("project", "DEPI Caregiver Daily Notes");
-        info.put("revision", AppBuild.REVISION);
+        boolean liveSignup = rows.stream().anyMatch(r -> r.caseId().equals("TC-AUTH-003"));
+        info.put("revision", liveSignup ? "current-live-preview" : AppBuild.REVISION);
         info.put("started_utc", start.toString());
         info.put("finished_utc", Instant.now().toString());
         info.put(
@@ -116,8 +130,12 @@ public final class RunReport {
         if (browsers.size() != 1)
             throw new IllegalStateException("Missing or inconsistent browser/driver versions.");
         info.put("browser", browsers.iterator().next());
-        info.put("backend", "Local Spring Boot / disposable H2 in PostgreSQL mode");
-        info.put("ai", "Loopback Java test provider");
+        info.put(
+                "backend",
+                liveSignup
+                        ? "Current Rafeek preview backend / in-memory H2 (PostgreSQL mode)"
+                        : "Local Spring Boot / disposable H2 in PostgreSQL mode");
+        info.put("ai", liveSignup ? "Not used" : "Loopback Java test provider");
         Files.writeString(
                 dir.resolve("run.json"),
                 JSON.writerWithDefaultPrettyPrinter().writeValueAsString(info) + "\n");

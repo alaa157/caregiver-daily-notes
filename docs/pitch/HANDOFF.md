@@ -33,7 +33,7 @@
 - Slide 9: representative JUnit logic method for pain-threshold boundary values. The terminal command runs the containing JUnit test class.
 - Slide 10: simpler JUnit persistence example, CaregiverRepositoryTest.saveAndFindRoundtrip(). It saves a caregiver, clears the persistence context, retrieves by normalized email and confirms the same ID. The command runs the containing test class.
 - Slide 11: three Postman requests: registration, recipient creation and rejection of a blank recipient name.
-- Slide 12: current-app Selenium smoke case TC-AUTH-001 — open Rafeek, navigate to Sign in, submit both fields empty, and verify the required-field errors. The screenshot on the slide is from the passing run.
+- Slide 12: current-app Java Selenium case TC-AUTH-003 — create a synthetic caregiver account, verify HTTP 201 Created, confirm the browser session, and reach the authenticated Caregiver workspace. The slide screenshot is from the passing run.
 - Slide 13: 14-item defect register; show DEF-004 on page 3 of the defects PDF. Mohamed is the sole speaker for the entire slide, covering the report, DEF-004 root cause, fix and verification.
 - Slide 14: full web-app walkthrough; Alaa is the sole speaker and operates the screen.
 - Slide 15: closing.
@@ -59,7 +59,7 @@ The exact sequence is: PowerPoint slides 1–2 (Alaa speaks throughout) → GitH
 - Use synthetic caregivers, recipients and records only. Never show real care-recipient data, passwords, JWT tokens or provider keys.
 - Run Postman only against a disposable database; set baseUrl to the backend origin without /api.
 - JUnit slides show one representative method each. Their Maven commands run the containing test classes.
-- Slide 12 demonstrates the current web app with Python Selenium (TC-AUTH-001). The separate Java/Maven MT-14 suite and its 216-run report remain historical evidence from the pinned Task 9 revision; do not present that number as a current-app result.
+- Slide 12 demonstrates successful signup in the current web app with Java Selenium + Maven/JUnit (TC-AUTH-003). It creates a synthetic account in the preview's in-memory H2 database. The separate Java/Maven MT-14 suite and its 216-run report remain historical evidence from the pinned Task 9 revision; do not present that number as a current-app result.
 - DEF-004 is a historical fixed defect. Explain the original failure and verified fix; do not stage the old HTTP 500.
 - Keep safety cues framed as caregiver-review signals, not diagnosis or clinical validation.
 - Android remains a standalone local-first Kotlin / Jetpack Compose / Room application, not an online client to Spring Boot.
