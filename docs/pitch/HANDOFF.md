@@ -59,7 +59,7 @@ The exact sequence is: PowerPoint slides 1–2 (Alaa speaks throughout) → GitH
 - Use synthetic caregivers, recipients and records only. Never show real care-recipient data, passwords, JWT tokens or provider keys.
 - Run Postman only against a disposable database; set baseUrl to the backend origin without /api.
 - JUnit slides show one representative method each. Their Maven commands run the containing test classes.
-- Slide 12 demonstrates both successful signup (TC-AUTH-003) and duplicate-email rejection (TC-AUTH-004) in the current web app using Java Selenium + Maven/JUnit. It creates synthetic accounts in the preview's in-memory H2 database. The separate Java/Maven MT-14 suite and its 216-run report remain historical evidence from the pinned Task 9 revision; do not present that number as a current-app result.
+- Slide 12 demonstrates both successful signup (TC-AUTH-003) and duplicate-email rejection (TC-AUTH-004) in the current web app using Java Selenium + Maven/JUnit. It creates synthetic accounts in the preview's in-memory H2 database. Keep spoken claims focused on the two current-app cases.
 - DEF-004 is a historical fixed defect. Explain the original failure and verified fix; do not stage the old HTTP 500.
 - Keep safety cues framed as caregiver-review signals, not diagnosis or clinical validation.
 - Android remains a standalone local-first Kotlin / Jetpack Compose / Room application, not an online client to Spring Boot.

@@ -277,9 +277,14 @@ def edit_design_workflow(slide, diagram_blob):
     slide.shapes.add_picture(BytesIO(diagram_blob), Inches(5.25), Inches(2.18),
                              width=Inches(7.22))
     add_rect(slide, 5.25, 6.30, 7.22, .30, WHITE, BORDER)
-    add_text(slide,
-             "OOP: Encapsulation  ·  Inheritance  ·  Abstraction",
-             5.38, 6.34, 6.96, .21, 8.0, PINE, True, PP_ALIGN.CENTER)
+    oop_labels = [
+        ("ENCAPSULATION · protects data", 5.36, 2.22),
+        ("INHERITANCE · reuses shared fields", 7.65, 2.35),
+        ("ABSTRACTION · hides DB details", 10.08, 2.28),
+    ]
+    for label, x, width in oop_labels:
+        add_text(slide, label, x, 6.345, width, .18, 6.8, PINE, True,
+                 PP_ALIGN.CENTER)
     for footer in slide.shapes:
         if footer.has_text_frame and footer.text.strip() == "SYSTEM WORKFLOW":
             set_text(footer, "OOP & WORKFLOW", 8.5, MUTED, True)

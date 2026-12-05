@@ -18,7 +18,7 @@ External report cues: test-case PDF page 6 (footer Page 5 of 61), showing TC-KEY
 | 2 | Slide 2 — Team & supervision | Alaa Shehata alone | 1:15 | Alaa introduces all four team members and coordination responsibilities in one continuous turn |
 | 3 | GitHub repository | Alaa Shehata | 0:45 | Repository overview |
 | 4 | Slide 3 — The problem | Mahmoud Hewidy | 1:00 | Scattered observations, incomplete handovers, difficult-to-reconstruct history |
-| 5 | Slide 4 — Solution & capabilities | Mohamed Hemdan | 1:30 | Alaa operates the short web-app preview; Mohamed is the only speaker |
+| 5 | Slide 4 — Solution & capabilities | Mahmoud Hewidy | 1:30 | Alaa operates the short web-app preview; Mahmoud is the only speaker |
 | 6 | Slide 5 — Tech stack & architecture | Ebrahim Ahmed | 1:15 | Hands over to Alaa |
 | 7 | Slide 6 — OOP design & daily-note workflow | Alaa Shehata | 2:30 | Class-diagram inset; controller → service → repository / audit |
 | 8 | Slide 7 — PostgreSQL ERD | Alaa Shehata | 1:15 | Caregiver / recipient ownership, notes, corrections and medications |
@@ -51,7 +51,7 @@ External report cues: test-case PDF page 6 (footer Page 5 of 61), showing TC-KEY
 - Java stack slide keeps Maven and JUnit 5 but omits JaCoCo.
 - Slide 12 now demonstrates two current-app Java Selenium cases: TC-AUTH-003 creates a synthetic account and verifies HTTP 201, stored session and Caregiver workspace access; TC-AUTH-004 resubmits that email and verifies HTTP 422 / DUPLICATE_EMAIL, the accessible translated alert, and no authenticated session.
 - The preview backend uses an in-memory H2 database; synthetic accounts are ephemeral and are removed when that preview backend restarts. Passwords are generated per run and never printed or persisted.
-- The two live signup cases pass together with 2 tests, 0 failures and 0 errors. The separate Java/Maven MT-14 suite and its saved 216-pass result remain tied to the pinned earlier Task 9 revision. Do not mix that historical evidence with the current-app signup results.
+- The two live signup cases pass together with 2 tests, 0 failures and 0 errors. Keep the spoken demo focused on these current-app results.
 - Use synthetic caregivers, recipients and records only. Never show real care-recipient data, passwords, JWT tokens or provider keys.
 - DEF-004 is a historical fixed defect. Explain the original failure and verified fix; do not stage the old HTTP 500.
 - Keep safety cues framed as caregiver-review signals, not diagnosis or clinical validation.
@@ -69,7 +69,7 @@ Original team slide retained. Alaa is the only speaker and introduces all four m
 Narrator: Mahmoud Hewidy. Open with scattered observations, incomplete handovers and difficult-to-reconstruct history. Do not make prevalence claims.
 
 ### Slide 4 — Solution & capabilities
-Narrator: Mohamed Hemdan; Alaa operates the short web-app preview. The top row shows the cycle: RECORD → PRESERVE → RETRIEVE → HAND OVER. The lower row groups the original six capabilities:
+Narrator: Mahmoud Hewidy; Alaa operates the short web-app preview. The top row shows the cycle: RECORD → PRESERVE → RETRIEVE → HAND OVER. The lower row groups the original six capabilities:
 - Daily record: mood, appetite, sleep, mobility, pain, falls, medication status and free text.
 - Bilingual care: Arabic / English, RTL / LTR and mixed-language text.
 - History & safety: recipient history, intake events and deterministic caregiver-review cues.
@@ -88,13 +88,13 @@ Narrator: Alaa Shehata. Use the left column to narrate the six steps from reques
 - DailyNoteRepository persists or retrieves the note.
 - AuditService records the successful change.
 - Caregiver → CareRecipient → DailyNote shows ownership and association.
-Explain encapsulation, inheritance through ObservationColumns, and repository abstraction at concept level. Do not read every field or method. Emphasise the transaction, matching safe retry, conflict rejection and append-only correction.
+Name the three concepts explicitly: Encapsulation (protecting data), Inheritance (reusing shared fields), and Abstraction (hiding implementation details). Keep the explanation concept-level; do not read class names or every field/method. Emphasise the transaction, matching safe retry, conflict rejection and append-only correction.
 
 ### Slide 7 — PostgreSQL ERD
 Narrator: Alaa Shehata. Explain caregiver → recipient → notes, addenda/correction events, medication records and intake events. Emphasise the ownership relationships and how the separate correction records preserve the original note. Three supporting tables are omitted from the visual.
 
 ### Slide 8 — Testing approach
-Narrator: Mahmoud Hewidy. Connect each risk with the corresponding layer: JUnit logic, JUnit integration, Postman API contracts, and Java Selenium browser workflows. The key targets are ownership, safe retries, corrections and bilingual responsive use. This slide should lead into the documented test-case report, then the unit-test demos.
+Narrator: Mahmoud Hewidy. Connect each risk with the corresponding layer: JUnit logic, JUnit integration, Postman API contracts, and Java Selenium browser workflows. The key targets are ownership, safe retries, corrections and bilingual responsive use. The Android client also has local unit tests and instrumented UI tests for offline flow, note editing, history and RTL; the live demonstrations in this presentation focus on the web/backend path. This slide should lead into the documented test-case report, then the unit-test demos.
 
 ### Slide 9 — JUnit logic live demo
 Narrator: Mohamed Hemdan. Alaa Shehata operates the shared screen and runs the JUnit test class; Mohamed narrates the representative method shown on the slide.
@@ -134,7 +134,7 @@ Narrator: Mahmoud Hewidy. Alaa Shehata operates the shared screen. Ensure the cu
     cd docs/testing/selenium
     ./Run-Signup-Success-Demo.sh
 The demo runs two real browser cases sequentially. TC-AUTH-003 opens Rafeek, creates a fresh synthetic account, asserts HTTP 201 Created, confirms the browser session and reaches the Caregiver workspace. TC-AUTH-004 creates another synthetic account, clears only that browser tab's session, resubmits the same email with valid password fields, then asserts HTTP 422 / DUPLICATE_EMAIL, the translated alert “An account with this email already exists. Try signing in instead.”, and no authenticated session. Latest combined Maven run: 2 tests, 0 failures, 0 errors. Both browsers close through ChromeDriver.quit().
-The preview uses in-memory H2; synthetic accounts are temporary and passwords are not persisted. The older Java MT-14 / 216-execution evidence is from a pinned Task 9 revision and is separate from these current-app live tests.
+The preview uses in-memory H2; synthetic accounts are temporary and passwords are not persisted.
 
 ### Slide 13 — Defect register / DEF-004
 Narrator: Mohamed Hemdan alone for the entire slide. Alaa opens PDF page 3; Mohamed introduces the 14 documented findings, then explains DEF-004: expected 201 vs historical 500 for typed corrections with never-recorded fields, fixed by mapping nulls to NOT_RECORDED / NOT_ASSERTED and verified by 18/18 focused controller tests. Do not stage the old failure.
@@ -145,13 +145,30 @@ Narrator and screen operator: Alaa Shehata. Use only synthetic data. Start with 
 ### Slide 15 — Closing
 Deliver the closing sentence, thank the supervisor, training partner and teammates, then invite questions.
 
+## Prepared Q&A
+
+**Why H2 for the preview but PostgreSQL elsewhere?**
+
+The preview and isolated tests use an in-memory H2 database so sample data is disposable and setup is quick. The normal application configuration connects to PostgreSQL through environment variables. Flyway manages schema migrations; Hibernate validates entity mappings rather than creating the production schema.
+
+**Was the Android app tested?**
+
+Yes. The repository contains Android local unit tests and instrumented UI tests, including offline-flow, note-editor, history and RTL scenarios. The presentation demonstrates the web/backend test path; it does not include a live Android emulator test run.
+
+**What about security?**
+
+Passwords are hashed with BCrypt. Backend authentication uses signed JWTs, and data ownership is derived from the verified token rather than a client-supplied caregiver ID. Signing secrets are environment-configured, and authentication / AI routes have rate limits. Describe these as implemented controls, not as a claim that the system is risk-free.
+
+**How is AI used?**
+
+AI actions are explicitly requested by the caregiver and use a Bring Your Own Key model. The selected provider receives the context needed for that request; the backend does not rely on a shared server-side provider key. AI summaries and suggestions are support for human review, not diagnosis or autonomous care decisions.
+
 ## Before presenting
 
-- [ ] Verify the assigned speakers: Alaa (1–2, GitHub, 6–7, 11, 14–15); Mahmoud (3, 8, 12); Ebrahim (5, Key Test Cases, 10); Mohamed (4, 9, 13). Confirm Slide 2 and Slide 13 each have one speaker only, and all slide counters end in /15.
+- [ ] Verify the assigned speakers: Alaa (1–2, GitHub, 6–7, 11, 14–15); Mahmoud (3–4, 8, 12); Ebrahim (5, Key Test Cases, 10); Mohamed (9, 13). Confirm Slide 2 and Slide 13 each have one speaker only, and all slide counters end in /15.
 - [ ] Open [the full-size class diagram](assets/backend-class-diagram.png) in a separate window before presenting. The inset on slide 6 is intentionally compact; switch to the full-resolution diagram if the panel asks to inspect class names or relationships during Q&A. Also open the PostgreSQL ERD and defect report.
 - [ ] Run both focused JUnit tests once before the event.
 - [ ] Start Spring Boot on a disposable database, import the Postman collection and prepare the three selected requests.
 - [ ] Start the current web app on http://127.0.0.1:4174 and run docs/testing/selenium/Run-Signup-Success-Demo.sh once before presenting. Keep artifacts/caregiver-signup-registration-java-selenium.mp4 ready as a fallback.
-- [ ] If discussing the legacy Java Selenium suite, identify MT-14 and the 216-execution report as pinned Task 9 historical evidence.
 - [ ] Prepare a synthetic caregiver, recipient and note for the live web demo.
 - [ ] Use synthetic records only and redact all credentials/tokens from any screenshots.
