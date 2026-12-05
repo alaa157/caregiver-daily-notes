@@ -97,7 +97,7 @@ Captured from the running apps with synthetic data: the web client against a loc
 
 The web client talks to the backend for everything. The Android release build is **local-first and standalone**: accounts, notes, and plans live in on-device Room databases, and no backend is required. Its AI features call the caregiver's chosen provider directly with a key held in the Android Keystore.
 
-The full UML set — [system context](docs/diagrams/context/01-context.svg), [sequence](docs/diagrams/sequence/03-sequence.svg), [activity](docs/diagrams/activity/04-activity.svg), and [entity–relationship](docs/diagrams/erd/05-erd.svg) diagrams — is in [`docs/diagrams/`](docs/diagrams/), each as SVG, PNG, PDF, and PlantUML source.
+The UML set includes the [system context](docs/diagrams/context/01-context.svg), [sequence](docs/diagrams/sequence/03-sequence.svg), [activity](docs/diagrams/activity/04-activity.svg), [Java backend class diagram](docs/diagrams/class/06-backend-classes.svg), and [PostgreSQL backend ERD](docs/diagrams/erd/06-backend-postgresql-erd.svg). The two backend diagrams are simplified for the project presentation: the class view follows the daily-note request and highlights OOP, while the ERD focuses on the core care-record tables and their relationships. PNG exports and editable PlantUML sources are provided alongside the SVGs. The older [account-centric ERD](docs/diagrams/erd/05-erd.svg) is retained separately and is not the current Spring Boot / PostgreSQL schema.
 
 ## Technology stack
 
@@ -285,7 +285,9 @@ setup.sh          One-command local setup
 | Architecture | [`docs/diagrams/architecture/`](docs/diagrams/architecture/) | [PNG](docs/diagrams/architecture/02-architecture.png) · [SVG](docs/diagrams/architecture/02-architecture.svg) · [PDF](docs/diagrams/architecture/02-architecture.pdf) · [source](docs/diagrams/architecture/02-architecture.puml) |
 | Sequence (AI summary flow) | [`docs/diagrams/sequence/`](docs/diagrams/sequence/) | [PNG](docs/diagrams/sequence/03-sequence.png) · [SVG](docs/diagrams/sequence/03-sequence.svg) · [PDF](docs/diagrams/sequence/03-sequence.pdf) · [source](docs/diagrams/sequence/03-sequence.puml) |
 | Activity (daily note flow) | [`docs/diagrams/activity/`](docs/diagrams/activity/) | [PNG](docs/diagrams/activity/04-activity.png) · [SVG](docs/diagrams/activity/04-activity.svg) · [PDF](docs/diagrams/activity/04-activity.pdf) · [source](docs/diagrams/activity/04-activity.puml) |
-| Entity relationships | [`docs/diagrams/erd/`](docs/diagrams/erd/) | [PNG](docs/diagrams/erd/05-erd.png) · [SVG](docs/diagrams/erd/05-erd.svg) · [PDF](docs/diagrams/erd/05-erd.pdf) · [source](docs/diagrams/erd/05-erd.puml) |
+| Java backend class diagram (presentation) | [`docs/diagrams/class/`](docs/diagrams/class/) | [PNG](docs/diagrams/class/06-backend-classes.png) · [SVG](docs/diagrams/class/06-backend-classes.svg) · [PlantUML](docs/diagrams/class/06-backend-classes.puml) |
+| PostgreSQL backend ERD (presentation) | [`docs/diagrams/erd/`](docs/diagrams/erd/) | [PNG](docs/diagrams/erd/06-backend-postgresql-erd.png) · [SVG](docs/diagrams/erd/06-backend-postgresql-erd.svg) · [PlantUML](docs/diagrams/erd/06-backend-postgresql-erd.puml) |
+| Earlier account-centric ERD | [`docs/diagrams/erd/`](docs/diagrams/erd/) | [PNG](docs/diagrams/erd/05-erd.png) · [SVG](docs/diagrams/erd/05-erd.svg) · [PDF](docs/diagrams/erd/05-erd.pdf) · [source](docs/diagrams/erd/05-erd.puml) |
 
 ### Screenshots
 

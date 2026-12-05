@@ -1,0 +1,136 @@
+@startuml
+!theme plain
+skinparam backgroundColor #F7F6F3
+skinparam defaultTextColor #1F2A2E
+skinparam fontName "IBM Plex Sans"
+skinparam fontSize 12
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 26
+skinparam ranksep 34
+skinparam entity {
+  BackgroundColor #FAF9F5
+  BorderColor #00897B
+  FontColor #1F2A2E
+}
+skinparam note {
+  BackgroundColor #E8F0F9
+  BorderColor #24507E
+  FontColor #1F2A2E
+}
+title Rafeek | PostgreSQL — presentation ERD
+top to bottom direction
+
+entity "caregivers" as caregiver {
+  * id : UUID <<PK>>
+  --
+  * email
+}
+
+entity "care_recipients" as recipient {
+  * id : UUID <<PK>>
+  --
+  * caregiver_id : UUID <<FK>>
+  * name
+  lifecycle_status
+}
+
+entity "daily_notes" as note {
+  * id : UUID <<PK>>
+  --
+  * caregiver_id : UUID
+  * recipient_id : UUID <<FK>>
+  * note_date
+  idempotency_key
+  observation state/value fields
+}
+
+entity "note_addenda" as addendum {
+  * id : UUID <<PK>>
+  --
+  * note_id : UUID <<FK>>
+  caregiver_id : UUID
+  created_at
+}
+
+entity "note_correction_batches" as correction_batch {
+  * id : UUID <<PK>>
+  --
+  * note_id : UUID <<FK>>
+  caregiver_id : UUID
+  request_hash
+}
+
+entity "note_correction_events" as correction_event {
+  * id : UUID <<PK>>
+  --
+  * batch_id : UUID <<FK>>
+  * note_id : UUID <<FK>>
+  caregiver_id : UUID
+  sequence_no
+  field / operation / value
+}
+
+entity "care_plan_versions" as plan {
+  * id : UUID <<PK>>
+  --
+  * recipient_id : UUID <<FK>>
+  version_number
+  status / source_type
+  content
+}
+
+entity "recipient_medications" as medication {
+  * id : UUID <<PK>>
+  --
+  * caregiver_id : UUID
+  * recipient_id : UUID <<FK>>
+  display_name / dose / schedule
+  active
+}
+
+entity "medication_intake_events" as intake {
+  * id : UUID <<PK>>
+  --
+  * medication_id : UUID <<FK>>
+  * recipient_id : UUID
+  * caregiver_id : UUID
+  intake_state / occurred_at
+  voided_at / voided_by
+}
+
+caregiver ||--o{ recipient : owns
+recipient ||--o{ note : has
+note ||--o{ addendum : append-only
+note ||--o{ correction_batch : corrections
+correction_batch ||--o{ correction_event : contains
+note ||--o{ correction_event : history
+recipient ||--o{ plan : versions
+recipient ||--o{ medication : has
+medication ||--o{ intake : logged as
+
+note right of note
+  **Daily note**
+  One note per recipient per date.
+  Original observations are not overwritten.
+end note
+
+note bottom of correction_event
+  **Correction history**
+  Immutable events replayed in sequence.
+end note
+
+note bottom of medication
+  Medication and intake rows retain caregiver_id.
+  Composite foreign keys enforce matching caregiver
+  and recipient ownership.
+end note
+
+note bottom of intake
+  Presentation view: 9 core tables.
+  Supporting tables not shown: audit_events,
+  safety_acknowledgements, recipient_create_requests.
+  The full Flyway schema contains 12 tables.
+end note
+
+@enduml
