@@ -1,0 +1,38 @@
+TEST CASE: TC-AUTH-002
+TITLE: Signup required fields and password validation
+APPLICATION: Current Rafeek web app at http://127.0.0.1:4174
+PRECONDITION: Application frontend is running and reachable.
+
+[1/6] Launch Chrome through Selenium WebDriver.
+PASS: Chrome launched.
+
+[2/6] Open the landing page.
+PASS: Landing page loaded and Create account CTA is available.
+
+[3/6] Select Create account and check the signup form.
+PASS: Signup page opened; email, password and confirmation fields are visible.
+
+[4/6] Submit with all fields empty.
+PASS: Email required-field validation displayed.
+PASS: Password required-field validation displayed.
+PASS: Confirm-password required-field validation displayed.
+PASS: Invalid submission remained on /signup.
+
+[5/6] Submit with a valid email and a password shorter than 8 characters.
+PASS: Password must be at least 8 characters.
+PASS: Invalid submission remained on /signup.
+
+[6/6] Submit with a password of at least 8 characters and a mismatched confirmation.
+PASS: The passwords do not match.
+PASS: Invalid submission remained on /signup.
+
+NETWORK ASSERTION:
+PASS: Browser fetch instrumentation observed no POST /api/auth/register request.
+
+BROWSER CONSOLE:
+PASS: 0 severe errors.
+
+RESULT: PASS
+BROWSER CLEANUP: driver.quit() completed.
+SCOPE: Client-side signup validation only. No successful registration was submitted and no caregiver account or application data was created.
+EXECUTION MODE: Headless Chrome, Google Chrome 158.0.8127.107, ChromeDriver 158.0.8127.107.
