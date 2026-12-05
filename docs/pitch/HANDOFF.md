@@ -22,9 +22,9 @@
 
 ## Current structure
 
-- Slides 1–2: original cover and team slides retained; team members introduce their responsibilities briefly on slide 2.
+- Slides 1–2: original cover and team slides retained; Alaa is the only speaker on slide 2 and introduces all four team members and their responsibilities.
 - Slide 3: problem.
-- Slide 4: solution workflow and capability summary; Alaa gives a short web-app preview here.
+- Slide 4: solution workflow and capability summary; Mohamed narrates while Alaa operates a short web-app preview.
 - Slide 5: technology stack and application architecture.
 - Slide 6: combined OOP design and six-step daily-note workflow, with the Java class diagram inset. Full-size diagram remains ready for Q&A.
 - Slide 7: PostgreSQL ERD.
@@ -34,23 +34,24 @@
 - Slide 10: simpler JUnit persistence example, CaregiverRepositoryTest.saveAndFindRoundtrip(). It saves a caregiver, clears the persistence context, retrieves by normalized email and confirms the same ID. The command runs the containing test class.
 - Slide 11: three Postman requests: registration, recipient creation and rejection of a blank recipient name.
 - Slide 12: Selenium MT-14 safe-retry scenario against the pinned Task 9 application revision; its recorded 216-run evidence is historical.
-- Slide 13: 14-item defect register; show DEF-004 on page 3 of the defects PDF. Mahmoud introduces the report and Mohamed explains the backend fix.
-- Slide 14: full web-app walkthrough; Alaa operates the screen and Mahmoud narrates.
+- Slide 13: 14-item defect register; show DEF-004 on page 3 of the defects PDF. Mohamed is the sole speaker for the entire slide, covering the report, DEF-004 root cause, fix and verification.
+- Slide 14: full web-app walkthrough; Alaa is the sole speaker and operates the screen.
 - Slide 15: closing.
 
 ## Roles and screen control
 
-- Alaa: presentation lead and **only screen operator**; slides 1–4, Postman (11), closing (15), opens every external window and drives the final web-app demo.
-- Mahmoud: technology (5), testing approach (8), Selenium (12), defect-report walkthrough (13), web-app demo narration (14).
-- Ebrahim: OOP/workflow (6), simple database integration test (10).
-- Mohamed: ERD (7), JUnit logic test (9), technical explanation of DEF-004 (13).
-- All four introduce their role briefly on slide 2. No teammate switches windows or shares a separate screen.
+- Alaa: presentation lead and **only screen operator**; Slides 1–2, GitHub tour, OOP/workflow (6), ERD (7), Postman (11), full web-app narration and operation (14), and closing (15).
+- Mahmoud: problem (3), testing approach (8), Selenium (12).
+- Ebrahim: technology and architecture (5), Key Test Cases PDF narration, JUnit database integration (10).
+- Mohamed: solution and short preview narration (4), JUnit logic (9), entire defect-report slide including DEF-004 (13).
+- Slide 2 has Alaa as its only speaker; he introduces the whole team in one continuous turn. Slide 13 has Mohamed as its only speaker. No slide is shared by multiple narrators.
+- No teammate switches windows or shares a separate screen.
 
 ## Runtime and screen sequence
 
 The PowerPoint slide timings total 25:00. The GitHub tour and formal test-case PDF add about 1:30; short window switches bring the expected presentation to about 27:00, before Q&A. The product preview is included in slide 4; the defects PDF walkthrough is included in slide 13.
 
-The exact sequence is: PowerPoint slides 1–2 → GitHub repository → slides 3–4 → short web-app preview → slides 5–8 → test-case PDF → slides 9–10 with Terminal runs → slide 11 Postman → slide 12 Selenium → slide 13 with defects PDF → slide 14 full web-app demo → slide 15.
+The exact sequence is: PowerPoint slides 1–2 (Alaa speaks throughout) → GitHub repository → Slide 3 (Mahmoud) → Slide 4 and short web-app preview (Mohamed narrates, Alaa operates) → Slide 5 (Ebrahim) → Slides 6–7 (Alaa) → Slide 8 (Mahmoud) → test-case PDF (Ebrahim) → Slide 9 (Mohamed) → Slide 10 (Ebrahim) → Slide 11 Postman (Alaa) → Slide 12 Selenium (Mahmoud) → Slide 13 with defects PDF (Mohamed alone) → Slide 14 full web-app demo (Alaa narrates and operates) → Slide 15 (Alaa).
 
 ## Evidence and demo safety
 
