@@ -1,13 +1,13 @@
 {
   "project" : "DEPI Caregiver Daily Notes",
   "revision" : "current-live-preview",
-  "started_utc" : "2026-12-05T08:15:40.220Z",
-  "finished_utc" : "2026-12-05T08:16:02.087192660Z",
+  "started_utc" : "2026-12-05T09:38:38.341Z",
+  "finished_utc" : "2026-12-05T09:39:13.958160576Z",
   "profiles" : [ "live-0" ],
-  "cases" : 1,
-  "executions" : 1,
+  "cases" : 2,
+  "executions" : 2,
   "outcomes" : {
-    "passed" : 1,
+    "passed" : 2,
     "failure" : 0,
     "error" : 0,
     "skipped" : 0
@@ -17,8 +17,8 @@
   "java" : "21.0.13.1",
   "os" : "Linux",
   "browser" : {
-    "name" : "chrome",
     "driver_version" : "158.0.8127.88",
+    "name" : "chrome",
     "version" : "158.0.8127.88"
   },
   "backend" : "Current Rafeek preview backend / in-memory H2 (PostgreSQL mode)",

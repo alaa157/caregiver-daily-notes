@@ -1,0 +1,8 @@
+TEST CASE: TC-AUTH-004
+RESULT: PASS
+Synthetic email: selenium.duplicate.89d55e293437@example.test
+Initial registration: HTTP 201 Created
+Duplicate registration: HTTP 422 / DUPLICATE_EMAIL
+UI: An account with this email already exists. Try signing in instead.
+Authenticated session created by duplicate attempt: no
+Passwords: generated per run; intentionally not persisted

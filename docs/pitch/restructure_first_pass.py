@@ -411,28 +411,28 @@ void saveAndFindRoundtrip() {
 
 
 def edit_selenium_demo_slide(prs):
-    """Present the verified Java Selenium successful-signup live test."""
+    """Present the two verified Java Selenium signup outcomes."""
     slide = prs.slides[11]
     set_text(slide.shapes[0], "LIVE DEMO 04 · JAVA BROWSER TEST", 8.8, CLAY, True)
-    set_text(slide.shapes[1], "Selenium: successful signup", 25.0, WHITE, True)
+    set_text(slide.shapes[1], "Selenium: signup + duplicate protection", 23.0, WHITE, True)
     remove_content(slide, top_min=2.0, top_max=6.8)
     add_text(
         slide,
-        "TC-AUTH-003 · Create a synthetic caregiver account and verify authenticated workspace access.",
+        "TC-AUTH-003 + TC-AUTH-004 · Verify account creation and reject reused email addresses.",
         .82, 2.05, 11.60, .22, 10.5, "DCE5D6", False,
     )
 
-    # Left: the actual Java Selenium test and presentation command.
+    # Left: both Java Selenium journeys and the deterministic demo command.
     add_rect(slide, .82, 2.42, 5.92, 4.08, "274F3C", "547564")
-    add_text(slide, "JAVA SELENIUM  ·  TC-AUTH-003", 1.10, 2.68, 5.28, .20,
+    add_text(slide, "JAVA SELENIUM  ·  TWO LIVE CASES", 1.10, 2.68, 5.28, .20,
              8.6, CLAY, True)
-    add_text(slide, "Successful caregiver registration", 1.10, 3.02,
-             5.30, .40, 14.0, WHITE, True)
+    add_text(slide, "Create once. Reject duplicates.", 1.10, 3.02,
+             5.30, .40, 14.5, WHITE, True)
 
     steps = [
-        ("01", "Open Rafeek and select Create account."),
-        ("02", "Enter a new synthetic email and matching password."),
-        ("03", "Submit; verify HTTP 201 and workspace access."),
+        ("01", "Create a synthetic account; verify HTTP 201 + workspace."),
+        ("02", "Return to signup in a clean browser session."),
+        ("03", "Reuse the email; verify HTTP 422 / DUPLICATE_EMAIL."),
     ]
     for index, (number, description) in enumerate(steps):
         y = 3.62 + index * .58
@@ -440,11 +440,11 @@ def edit_selenium_demo_slide(prs):
         add_text(slide, number, 1.10, y + .02, .42, .25, 8.0,
                  CLAY, True, PP_ALIGN.CENTER)
         add_text(slide, description, 1.70, y + .01, 4.70, .29,
-                 8.4, "EAF0E9", False)
+                 8.0, "EAF0E9", False)
 
     add_rect(slide, 1.10, 5.48, 5.34, .43, "425E4E", "425E4E")
-    add_text(slide, "PASS  ·  HTTP 201  ·  Session stored  ·  Workspace opened",
-             1.20, 5.58, 5.12, .20, 7.4, WHITE, True)
+    add_text(slide, "PASS  ·  201 created  ·  422 rejected  ·  No duplicate session",
+             1.18, 5.58, 5.18, .20, 7.1, WHITE, True)
     add_text(slide, "RUN FROM docs/testing/selenium  ·  JAVA 21 + MAVEN",
              1.10, 6.02, 5.35, .16, 6.7, CLAY, True)
     add_text(
@@ -453,17 +453,17 @@ def edit_selenium_demo_slide(prs):
         1.10, 6.22, 5.36, .17, 7.0, "FFFFFF", False,
     )
 
-    # Right: the real authenticated workspace captured by the Java test.
-    screenshot = ROOT / "artifacts/caregiver-signup-success-java-selenium-slide.png"
+    # Right: actual duplicate-email validation shown by the browser.
+    screenshot = ROOT / "artifacts/caregiver-signup-duplicate-java-selenium-slide.png"
     if not screenshot.is_file():
-        raise FileNotFoundError(f"Missing successful-signup evidence screenshot: {screenshot}")
+        raise FileNotFoundError(f"Missing duplicate-email evidence screenshot: {screenshot}")
     add_rect(slide, 6.98, 2.42, 5.60, 4.20, "F4F6F1", "547564")
     slide.shapes.add_picture(
         str(screenshot),
         Inches(7.06), Inches(2.50),
         width=Inches(5.44), height=Inches(4.08),
     )
-    add_text(slide, "HTTP 201 Created  ·  Signed-in Caregiver workspace  ·  Synthetic account",
+    add_text(slide, "HTTP 422  ·  DUPLICATE_EMAIL  ·  User sees clear sign-in guidance",
              7.04, 6.64, 5.50, .15, 6.7, "DCE5D6", False,
              PP_ALIGN.CENTER)
 

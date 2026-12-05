@@ -11,6 +11,7 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <selenium.version>4.54.0</selenium.version>
     <junit.version>5.12.2</junit.version>
+    <qa.junit.parallel>true</qa.junit.parallel>
     <maven.build.timestamp.format>yyyyMMdd-HHmmss-SSS</maven.build.timestamp.format>
     <qa.resultsDir>${project.build.directory}/selenium-runs/${maven.build.timestamp}</qa.resultsDir>
   </properties>
@@ -50,6 +51,7 @@
           <systemPropertyVariables>
             <qa.mavenHome>${maven.home}</qa.mavenHome>
             <qa.resultsDir>${qa.resultsDir}</qa.resultsDir>
+            <junit.jupiter.execution.parallel.enabled>${qa.junit.parallel}</junit.jupiter.execution.parallel.enabled>
           </systemPropertyVariables>
           <statelessTestsetReporter implementation="org.apache.maven.plugin.surefire.extensions.junit5.JUnit5Xml30StatelessReporter">
             <usePhrasedTestCaseMethodName>true</usePhrasedTestCaseMethodName>

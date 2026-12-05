@@ -54,10 +54,13 @@ public final class RunReport {
                         method = match.group(1);
                         language = match.group(3);
                         width = Integer.parseInt(match.group(4));
-                    } else if ("tcAuth003SuccessfulSignup".equals(testName)) {
-                        // Current-app live signup is a single viewport, not a
-                        // historical language/viewport profile execution.
-                        key = "TC-AUTH-003";
+                    } else if ("tcAuth003SuccessfulSignup".equals(testName)
+                            || "tcAuth004DuplicateEmailRejected".equals(testName)) {
+                        // Current-app live signup tests use one viewport, not
+                        // historical language/viewport profile executions.
+                        key = testName.startsWith("tcAuth003")
+                                ? "TC-AUTH-003"
+                                : "TC-AUTH-004";
                         method = testName;
                         language = "live";
                         width = 0;
@@ -106,8 +109,9 @@ public final class RunReport {
                 LocalDateTime.parse(args[1], DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS"))
                         .toInstant(ZoneOffset.UTC);
         info.put("project", "DEPI Caregiver Daily Notes");
-        boolean liveSignup = rows.stream().anyMatch(r -> r.caseId().equals("TC-AUTH-003"));
-        info.put("revision", liveSignup ? "current-live-preview" : AppBuild.REVISION);
+        boolean liveApp = rows.stream().anyMatch(
+                r -> r.caseId().equals("TC-AUTH-003") || r.caseId().equals("TC-AUTH-004"));
+        info.put("revision", liveApp ? "current-live-preview" : AppBuild.REVISION);
         info.put("started_utc", start.toString());
         info.put("finished_utc", Instant.now().toString());
         info.put(
@@ -132,10 +136,10 @@ public final class RunReport {
         info.put("browser", browsers.iterator().next());
         info.put(
                 "backend",
-                liveSignup
+                liveApp
                         ? "Current Rafeek preview backend / in-memory H2 (PostgreSQL mode)"
                         : "Local Spring Boot / disposable H2 in PostgreSQL mode");
-        info.put("ai", liveSignup ? "Not used" : "Loopback Java test provider");
+        info.put("ai", liveApp ? "Not used" : "Loopback Java test provider");
         Files.writeString(
                 dir.resolve("run.json"),
                 JSON.writerWithDefaultPrettyPrinter().writeValueAsString(info) + "\n");

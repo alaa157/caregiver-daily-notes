@@ -49,9 +49,9 @@ External report cues: test-case PDF page 6 (footer Page 5 of 61), showing TC-KEY
 
 - The deck intentionally contains no 700-test total or JaCoCo coverage percentages. Do not reintroduce them in speech.
 - Java stack slide keeps Maven and JUnit 5 but omits JaCoCo.
-- Slide 12 now demonstrates current-app Java Selenium case TC-AUTH-003. It creates a synthetic account, verifies the registration endpoint returns HTTP 201 Created, confirms the browser session is stored, and verifies arrival in the authenticated Caregiver workspace.
-- The preview backend uses an in-memory H2 database; the synthetic account is ephemeral and is removed when that preview backend restarts. The generated password is not printed or persisted.
-- The separate Java/Maven MT-14 suite and its saved 216-pass result remain tied to the pinned earlier Task 9 revision. Do not mix that historical evidence with TC-AUTH-003.
+- Slide 12 now demonstrates two current-app Java Selenium cases: TC-AUTH-003 creates a synthetic account and verifies HTTP 201, stored session and Caregiver workspace access; TC-AUTH-004 resubmits that email and verifies HTTP 422 / DUPLICATE_EMAIL, the accessible translated alert, and no authenticated session.
+- The preview backend uses an in-memory H2 database; synthetic accounts are ephemeral and are removed when that preview backend restarts. Passwords are generated per run and never printed or persisted.
+- The two live signup cases pass together with 2 tests, 0 failures and 0 errors. The separate Java/Maven MT-14 suite and its saved 216-pass result remain tied to the pinned earlier Task 9 revision. Do not mix that historical evidence with the current-app signup results.
 - Use synthetic caregivers, recipients and records only. Never show real care-recipient data, passwords, JWT tokens or provider keys.
 - DEF-004 is a historical fixed defect. Explain the original failure and verified fix; do not stage the old HTTP 500.
 - Keep safety cues framed as caregiver-review signals, not diagnosis or clinical validation.
@@ -129,12 +129,12 @@ Narrator and screen driver: Alaa Shehata. Use Postman desktop Collection Runner.
 3. Create recipient — blank name rejected (expected 422).
 The 422 is a passing test because invalid input is rejected. Use synthetic data and a disposable database. The broader Newman CI result is separate from the live three-request demo.
 
-### Slide 12 — Java Selenium TC-AUTH-003
+### Slide 12 — Java Selenium: signup and duplicate protection
 Narrator: Mahmoud Hewidy. Alaa Shehata operates the shared screen. Ensure the current Rafeek web app is running at http://127.0.0.1:4174 and that Java 21, Chrome, ChromeDriver and Maven dependencies are ready. From the repository root, run:
     cd docs/testing/selenium
     ./Run-Signup-Success-Demo.sh
-The Java Selenium test opens Rafeek, selects Create account, enters a fresh synthetic email and matching password, and submits the form. It asserts HTTP 201 Created, a stored browser auth session, and the authenticated Caregiver workspace. The latest Maven run passed 1/1 tests with zero failures or errors, and ChromeDriver.quit() closed the browser. The preview uses in-memory H2; its synthetic account is temporary and its generated password is not persisted.
-The older Java MT-14 / 216-execution evidence is from a pinned Task 9 revision and is separate from this current-app live test.
+The demo runs two real browser cases sequentially. TC-AUTH-003 opens Rafeek, creates a fresh synthetic account, asserts HTTP 201 Created, confirms the browser session and reaches the Caregiver workspace. TC-AUTH-004 creates another synthetic account, clears only that browser tab's session, resubmits the same email with valid password fields, then asserts HTTP 422 / DUPLICATE_EMAIL, the translated alert “An account with this email already exists. Try signing in instead.”, and no authenticated session. Latest combined Maven run: 2 tests, 0 failures, 0 errors. Both browsers close through ChromeDriver.quit().
+The preview uses in-memory H2; synthetic accounts are temporary and passwords are not persisted. The older Java MT-14 / 216-execution evidence is from a pinned Task 9 revision and is separate from these current-app live tests.
 
 ### Slide 13 — Defect register / DEF-004
 Narrator: Mohamed Hemdan alone for the entire slide. Alaa opens PDF page 3; Mohamed introduces the 14 documented findings, then explains DEF-004: expected 201 vs historical 500 for typed corrections with never-recorded fields, fixed by mapping nulls to NOT_RECORDED / NOT_ASSERTED and verified by 18/18 focused controller tests. Do not stage the old failure.
@@ -151,7 +151,7 @@ Deliver the closing sentence, thank the supervisor, training partner and teammat
 - [ ] Open [the full-size class diagram](assets/backend-class-diagram.png) in a separate window before presenting. The inset on slide 6 is intentionally compact; switch to the full-resolution diagram if the panel asks to inspect class names or relationships during Q&A. Also open the PostgreSQL ERD and defect report.
 - [ ] Run both focused JUnit tests once before the event.
 - [ ] Start Spring Boot on a disposable database, import the Postman collection and prepare the three selected requests.
-- [ ] Start the current web app on http://127.0.0.1:4174 and run docs/testing/selenium/Run-Signup-Success-Demo.sh once before presenting. Keep artifacts/caregiver-signup-success-java-selenium.mp4 ready as a fallback.
+- [ ] Start the current web app on http://127.0.0.1:4174 and run docs/testing/selenium/Run-Signup-Success-Demo.sh once before presenting. Keep artifacts/caregiver-signup-registration-java-selenium.mp4 ready as a fallback.
 - [ ] If discussing the legacy Java Selenium suite, identify MT-14 and the 216-execution report as pinned Task 9 historical evidence.
 - [ ] Prepare a synthetic caregiver, recipient and note for the live web demo.
 - [ ] Use synthetic records only and redact all credentials/tokens from any screenshots.

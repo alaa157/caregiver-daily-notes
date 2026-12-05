@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="qa.SignupSuccessLiveTest" time="15.519" tests="1" errors="0" skipped="0" failures="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="qa.SignupValidationLiveCheck" time="13.556" tests="1" errors="0" skipped="0" failures="0">
   <properties>
     <property name="java.specification.version" value="21"/>
     <property name="webdriver.chrome.driver" value="/usr/bin/chromedriver"/>
@@ -14,9 +14,9 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="US"/>
     <property name="sun.boot.library.path" value="/usr/lib/jvm/java-21-openjdk-amd64/lib"/>
-    <property name="sun.java.command" value="/qa/target/surefire/surefirebooter-20261205081543549_3.jar /qa/target/surefire 2026-12-05T08-15-43_174-jvmRun1 surefire-20261205081543549_1tmp surefire_0-20261205081543549_2tmp"/>
+    <property name="sun.java.command" value="/qa/target/surefire/surefirebooter-20261205093842070_3.jar /qa/target/surefire 2026-12-05T09-38-41_809-jvmRun1 surefire-20261205093842070_1tmp surefire_0-20261205093842070_2tmp"/>
     <property name="jdk.debug" value="release"/>
-    <property name="test" value="SignupSuccessLiveTest"/>
+    <property name="test" value="SignupSuccessLiveCheck,SignupValidationLiveCheck"/>
     <property name="surefire.test.class.path" value="/qa/target/test-classes:/qa/target/classes:/home/seluser/.m2/repository/org/seleniumhq/selenium/selenium-chrome-driver/4.54.0/selenium-chrome-driver-4.54.0.jar:/home/seluser/.m2/repository/com/google/auto/service/auto-service-annotations/1.1.1/auto-service-annotations-1.1.1.jar:/home/seluser/.m2/repository/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/home/seluser/.m2/repository/org/seleniumhq/selenium/selenium-api/4.54.0/selenium-api-4.54.0.jar:/home/seluser/.m2/repository/org/seleniumhq/selenium/selenium-chromium-driver/4.54.0/selenium-chromium-driver-4.54.0.jar:/home/seluser/.m2/repository/org/seleniumhq/selenium/selenium-json/4.54.0/selenium-json-4.54.0.jar:/home/seluser/.m2/repository/org/seleniumhq/selenium/selenium-manager/4.54.0/selenium-manager-4.54.0.jar:/home/seluser/.m2/repository/org/seleniumhq/selenium/selenium-os/4.54.0/selenium-os-4.54.0.jar:/home/seluser/.m2/repository/org/seleniumhq/selenium/selenium-remote-driver/4.54.0/selenium-remote-driver-4.54.0.jar:/home/seluser/.m2/repository/com/google/guava/guava/33.8.0-jre/guava-33.8.0-jre.jar:/home/seluser/.m2/repository/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/seluser/.m2/repository/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/seluser/.m2/repository/com/google/errorprone/error_prone_annotations/2.52.0/error_prone_annotations-2.52.0.jar:/home/seluser/.m2/repository/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar:/home/seluser/.m2/repository/io/opentelemetry/opentelemetry-api/1.68.0/opentelemetry-api-1.68.0.jar:/home/seluser/.m2/repository/io/opentelemetry/opentelemetry-context/1.68.0/opentelemetry-context-1.68.0.jar:/home/seluser/.m2/repository/io/opentelemetry/opentelemetry-common/1.68.0/opentelemetry-common-1.68.0.jar:/home/seluser/.m2/repository/io/opentelemetry/opentelemetry-exporter-logging/1.68.0/opentelemetry-exporter-logging-1.68.0.jar:/home/seluser/.m2/repository/io/opentelemetry/opentelemetry-sdk-common/1.68.0/opentelemetry-sdk-common-1.68.0.jar:/home/seluser/.m2/repository/io/opentelemetry/opentelemetry-sdk-extension-autoconfigure-spi/1.68.0/opentelemetry-sdk-extension-autoconfigure-spi-1.68.0.jar:/home/seluser/.m2/repository/io/opentelemetry/opentelemetry-sdk-extension-autoconfigure/1.68.0/opentelemetry-sdk-extension-autoconfigure-1.68.0.jar:/home/seluser/.m2/repository/io/opentelemetry/opentelemetry-sdk-trace/1.68.0/opentelemetry-sdk-trace-1.68.0.jar:/home/seluser/.m2/repository/io/opentelemetry/opentelemetry-sdk/1.68.0/opentelemetry-sdk-1.68.0.jar:/home/seluser/.m2/repository/io/opentelemetry/opentelemetry-sdk-metrics/1.68.0/opentelemetry-sdk-metrics-1.68.0.jar:/home/seluser/.m2/repository/io/opentelemetry/opentelemetry-sdk-logs/1.68.0/opentelemetry-sdk-logs-1.68.0.jar:/home/seluser/.m2/repository/org/jetbrains/annotations/26.1.0/annotations-26.1.0.jar:/home/seluser/.m2/repository/org/seleniumhq/selenium/selenium-http/4.54.0/selenium-http-4.54.0.jar:/home/seluser/.m2/repository/org/seleniumhq/selenium/selenium-support/4.54.0/selenium-support-4.54.0.jar:/home/seluser/.m2/repository/net/bytebuddy/byte-buddy/1.18.17/byte-buddy-1.18.17.jar:/home/seluser/.m2/repository/org/junit/jupiter/junit-jupiter/5.12.2/junit-jupiter-5.12.2.jar:/home/seluser/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.12.2/junit-jupiter-api-5.12.2.jar:/home/seluser/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/home/seluser/.m2/repository/org/junit/platform/junit-platform-commons/1.12.2/junit-platform-commons-1.12.2.jar:/home/seluser/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/home/seluser/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.12.2/junit-jupiter-params-5.12.2.jar:/home/seluser/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.12.2/junit-jupiter-engine-5.12.2.jar:/home/seluser/.m2/repository/org/junit/platform/junit-platform-engine/1.12.2/junit-platform-engine-1.12.2.jar:/home/seluser/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.19.2/jackson-databind-2.19.2.jar:/home/seluser/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.19.2/jackson-annotations-2.19.2.jar:/home/seluser/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.19.2/jackson-core-2.19.2.jar:/home/seluser/.m2/repository/org/mindrot/jbcrypt/0.4/jbcrypt-0.4.jar:"/>
     <property name="sun.cpu.endian" value="little"/>
     <property name="user.home" value="/home/seluser"/>
@@ -30,10 +30,11 @@
     <property name="line.separator" value="&#10;"/>
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
-    <property name="surefire.real.class.path" value="/qa/target/surefire/surefirebooter-20261205081543549_3.jar"/>
+    <property name="surefire.real.class.path" value="/qa/target/surefire/surefirebooter-20261205093842070_3.jar"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="java.runtime.version" value="21.0.13.1+2-1-26.04.1-Ubuntu"/>
     <property name="user.name" value="seluser"/>
+    <property name="qa.junit.parallel" value="false"/>
     <property name="stdout.encoding" value="UTF-8"/>
     <property name="path.separator" value=":"/>
     <property name="qa.mavenHome" value="/home/seluser/.m2/wrapper/dists/apache-maven-3.9.11/a2d47e15"/>
@@ -42,9 +43,10 @@
     <property name="java.runtime.name" value="OpenJDK Runtime Environment"/>
     <property name="file.encoding" value="UTF-8"/>
     <property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/>
+    <property name="junit.jupiter.execution.parallel.enabled" value="false"/>
     <property name="qa.demo" value="true"/>
     <property name="localRepository" value="/home/seluser/.m2/repository"/>
-    <property name="qa.resultsDir" value="/qa/target/selenium-runs/20261205-081540-220"/>
+    <property name="qa.resultsDir" value="/qa/target/selenium-runs/20261205-093838-341"/>
     <property name="java.vendor.url.bug" value="https://bugs.launchpad.net/ubuntu/+source/openjdk-21"/>
     <property name="java.io.tmpdir" value="/tmp"/>
     <property name="java.version" value="21.0.13.1"/>
@@ -61,26 +63,27 @@
     <property name="qa.baseUrl" value="http://127.0.0.1:4174"/>
     <property name="java.class.version" value="65.0"/>
   </properties>
-  <testcase name="tcAuth003SuccessfulSignup" classname="qa.SignupSuccessLiveTest" time="15.394">
-    <system-out><![CDATA[TEST CASE: TC-AUTH-003
-TITLE: Successful caregiver account registration
+  <testcase name="tcAuth004DuplicateEmailRejected" classname="qa.SignupValidationLiveCheck" time="13.536">
+    <system-out><![CDATA[TEST CASE: TC-AUTH-004
+TITLE: Duplicate caregiver email is rejected
 TARGET: http://127.0.0.1:4174
-SYNTHETIC EMAIL: selenium.success.6bfcc52e9a2b@example.test
-[1/6] Launching Chrome with Java Selenium WebDriver...
-[2/6] Opening the Rafeek landing page...
-PASS: Landing page loaded.
-[3/6] Selecting Create account...
-PASS: Signup page and all three fields are visible.
-[4/6] Entering valid synthetic registration details...
-[5/6] Submitting the Create account form...
-PASS: Backend returned HTTP 201 Created.
-PASS: Authentication session was stored in this browser tab.
-PASS: Redirected into the authenticated Caregiver workspace.
-[6/6] Verifying successful workspace access.
+SYNTHETIC EMAIL: selenium.duplicate.89d55e293437@example.test
+[1/7] Launching Chrome with Java Selenium WebDriver...
+[2/7] Opening Rafeek and navigating to Create account...
+[3/7] Creating the initial account through the real signup form...
+PASS: First registration returned HTTP 201 Created.
+PASS: The account now exists in the preview backend.
+[4/7] Clearing only this tab's session and reopening signup...
+[5/7] Resubmitting the exact same email with valid password fields...
+[6/7] Verifying backend duplicate response and UI message...
+PASS: Backend returned HTTP 422 / DUPLICATE_EMAIL.
+PASS: Signup page displayed the duplicate-email guidance.
+PASS: Duplicate attempt did not create an authenticated session.
+[7/7] Duplicate email is safely rejected.
 RESULT: PASS
 Browser closed: ChromeDriver.quit() completed.
 ]]></system-out>
-    <system-err><![CDATA[Dec 05, 2026 8:15:49 AM org.openqa.selenium.devtools.CdpVersionFinder findNearestMatch
+    <system-err><![CDATA[Dec 05, 2026 9:39:01 AM org.openqa.selenium.devtools.CdpVersionFinder findNearestMatch
 WARNING: Unable to find CDP implementation matching 158
 ]]></system-err>
   </testcase>

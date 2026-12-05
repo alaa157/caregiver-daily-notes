@@ -1,0 +1,42 @@
+TEST RUN: Current Rafeek web preview — signup registration and duplicate protection
+EXECUTION DATE: 2026-12-05
+AUTOMATION: Java 21 + Selenium 4.54 + JUnit 5.12.2 + Maven
+BROWSER: Google Chrome 158.0.8127.88 / matching ChromeDriver
+APPLICATION: http://127.0.0.1:4174
+DATABASE: Preview backend in-memory H2 (PostgreSQL compatibility mode)
+
+TC-AUTH-003 — Successful caregiver signup
+PASS — Rafeek landing page opened.
+PASS — Create account page and three fields were visible.
+PASS — Fresh synthetic registration details were entered through Chrome.
+PASS — Registration endpoint returned HTTP 201 Created.
+PASS — Browser authentication session was stored.
+PASS — Browser navigated to the authenticated Caregiver workspace.
+PASS — ChromeDriver.quit() closed the browser.
+
+TC-AUTH-004 — Duplicate caregiver email rejected
+PASS — A first synthetic account was created through the real signup form (HTTP 201).
+PASS — The browser tab session was cleared and the signup page reopened.
+PASS — The exact same email was submitted again with valid password fields.
+PASS — Registration endpoint returned HTTP 422 / DUPLICATE_EMAIL.
+PASS — UI displayed: “An account with this email already exists. Try signing in instead.”
+PASS — Duplicate attempt did not create an authenticated session.
+PASS — ChromeDriver.quit() closed the browser.
+
+MAVEN / JUNIT SUMMARY
+BUILD SUCCESS
+Tests run: 2
+Failures: 0
+Errors: 0
+Skipped: 0
+JUnit and custom RunReport steps: PASS
+JUnit execution classes were run sequentially for the presentation.
+
+TEST DATA SAFETY
+All email addresses are synthetic and generated per run. Passwords are randomly generated and never printed or persisted. Synthetic accounts live only in the preview's in-memory H2 database and are removed when the preview backend restarts. Do not use a production database for this demo.
+
+VIDEO
+caregiver-signup-registration-java-selenium.mp4
+Duration: 47.20 seconds
+Format: H.264, 1920x1080, 15 fps
+Contains terminal command, both real Chrome flows, duplicate-email alert, JUnit result and Maven BUILD SUCCESS.

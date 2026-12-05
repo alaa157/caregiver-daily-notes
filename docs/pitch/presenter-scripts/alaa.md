@@ -143,7 +143,7 @@ docs/testing/rafeek-test-cases.pdf
 
 خلي baseUrl مضبوط من غير /api، واستخدم disposable database وبيانات synthetic. ما تشغّلش الـ collection كلها. بعد النتيجة ارجع PowerPoint Slide 12.
 
-### Slide 12 — Java Selenium · TC-AUTH-003
+### Slide 12 — Java Selenium · TC-AUTH-003 + TC-AUTH-004
 محمود بيتكلم. إنت المسؤول عن الشاشة.
 
 1. اتأكد إن الـ Web App شغال على http://127.0.0.1:4174.
@@ -153,12 +153,14 @@ docs/testing/rafeek-test-cases.pdf
        cd docs/testing/selenium
        ./Run-Signup-Success-Demo.sh
 
-4. سيب Java Selenium يفتح Chrome، وورّي الصفحة الرئيسية ثم Create account.
-5. وضّح إن Selenium بيكتب بيانات synthetic جديدة، ويضغط Create account.
-6. ورّي النتيجة: HTTP 201 Created، تخزين جلسة الدخول، وفتح Caregiver workspace.
-7. استنى لحد ما Maven يعرض BUILD SUCCESS وTC-AUTH-003 RESULT: PASS، وبعدها Chrome يتقفل تلقائياً.
+4. سيب Java Selenium يفتح Chrome وينفذ التسجيل الأول ببيانات synthetic جديدة.
+5. ورّي انتقال المتصفح إلى Caregiver workspace، ونتيجة HTTP 201 Created.
+6. بعد ما Chrome يتقفل، Selenium هيفتح المتصفح تاني لحالة duplicate email.
+7. ورّي البريد نفسه في شاشة التسجيل ورسالة “An account with this email already exists. Try signing in instead.”
+8. وضّح إن الـ backend رجّع HTTP 422 / DUPLICATE_EMAIL، وإن المحاولة المكررة ما أنشأتش جلسة دخول.
+9. استنى لحد ما Maven يعرض BUILD SUCCESS ونتيجتي TC-AUTH-003 وTC-AUTH-004 PASS، وبعدها Chrome يتقفل.
 
-فيديو التشغيل الفعلي محفوظ في artifacts/caregiver-signup-success-java-selenium.mp4 كـ fallback. الحساب مؤقت في in-memory H2، وكلمة المرور لا تُطبع ولا تُحفظ.
+الفيديو الفعلي محفوظ في artifacts/caregiver-signup-registration-java-selenium.mp4 كـ fallback. كل البيانات synthetic ومؤقتة في in-memory H2، وكلمات المرور لا تُطبع ولا تُحفظ.
 
 ### Slide 13 — Defect Report وDEF-004
 **محمد هو المتحدث الوحيد في السلايد كلها.** افتح:
