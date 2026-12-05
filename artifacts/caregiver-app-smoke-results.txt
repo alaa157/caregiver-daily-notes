@@ -1,0 +1,4 @@
+PASS: Caregiver landing page opened and rendered
+PASS: clicked Sign in; login form displayed
+PASS: empty-submit validation displayed
+Browser console severe errors: 0
