@@ -1,187 +1,152 @@
 # Rafeek — DEPI Presentation Presenter Notes
 
-**DEPI Software Testing Track · Capstone · 20 slides · 30-minute run**
+**15 slides · 25:00 planned runtime · DEPI Software Testing Track · Capstone**
+
+Companion to rafeek-pitch-deck.pptx, rafeek-pitch-deck.pdf and rafeek-pitch-deck.html.
+
+## Spoken script and screen operation
+
+The spoken presentation is in natural Egyptian Arabic. Use [the master Arabic script](speaking-script-egyptian-arabic-final.md) as the source of truth, and share the four individual files in [presenter-scripts/](presenter-scripts/). Alaa is the only screen operator throughout. The master script marks every switch between PowerPoint, GitHub, the web app, the test-case PDF, Terminal, Postman, Selenium and the defects PDF.
+
+External report cues: test-case PDF page 6 (footer Page 5 of 61), showing TC-KEY-006; defects PDF page 3 of 6, showing DEF-004.
+
+## Run of show
+
+| # | Slide / segment | Narrator / speaker | Time | Live / report cue |
+|---:|---|---|---:|---|
+| 1 | Slide 1 — Cover | Alaa Shehata | 0:30 | Welcome |
+| 2 | Slide 2 — Team & supervision | Alaa Shehata alone | 1:15 | Alaa introduces all four team members and coordination responsibilities in one continuous turn |
+| 3 | GitHub repository | Alaa Shehata | 0:45 | Repository overview |
+| 4 | Slide 3 — The problem | Mahmoud Hewidy | 1:00 | Scattered observations, incomplete handovers, difficult-to-reconstruct history |
+| 5 | Slide 4 — Solution & capabilities | Mohamed Hemdan | 1:30 | Alaa operates the short web-app preview; Mohamed is the only speaker |
+| 6 | Slide 5 — Tech stack & architecture | Ebrahim Ahmed | 1:15 | Hands over to Alaa |
+| 7 | Slide 6 — OOP design & daily-note workflow | Alaa Shehata | 2:30 | Class-diagram inset; controller → service → repository / audit |
+| 8 | Slide 7 — PostgreSQL ERD | Alaa Shehata | 1:15 | Caregiver / recipient ownership, notes, corrections and medications |
+| 9 | Slide 8 — Testing approach | Mahmoud Hewidy | 1:15 | Leads into the documented test cases |
+| 10 | Key Test Cases PDF | Ebrahim Ahmed | 0:45 | PDF page 6 (footer Page 5 of 61), TC-KEY-006 |
+| 11 | Slide 9 — JUnit logic demo | Mohamed Hemdan | 1:45 | Narrator: Mohamed; screen driver: Alaa |
+| 12 | Slide 10 — JUnit integration demo | Ebrahim Ahmed | 1:45 | Narrator: Ebrahim; screen driver: Alaa |
+| 13 | Slide 11 — Postman desktop demo | Alaa Shehata | 2:15 | Narrator and screen driver: Alaa |
+| 14 | Slide 12 — Java Selenium demo | Mahmoud Hewidy | 2:00 | Narrator: Mahmoud; screen driver: Alaa |
+| 15 | Slide 13 — Defect register & report | Mohamed Hemdan alone | 2:00 | Mohamed covers all 14 findings and DEF-004; no second speaker |
+| 16 | Slide 14 — Connected web app demo | Alaa Shehata | 4:15 | Narrator and screen driver: Alaa |
+| 17 | Slide 15 — Closing | Alaa Shehata | 0:30 | Thank the team and invite Q&A |
+
+**Slides: 25:00** · Add about 1:30 for GitHub and the formal test-case report, plus brief window switches. Target about 27:00 before Q&A.
+
+## What changed from the previous 20-slide version
+
+- Slides 1–2 are retained from the original 20-slide deck; only their footer counter denominator changes to /15.
+- The problem slide remains slide 3; the solution workflow and capability summary are combined as slide 4.
+- The technology stack and application architecture are combined as slide 5.
+- Slide 6 combines the six-step daily-note workflow with the Java class diagram as an inset and concept-level OOP explanation.
+- Slide 7 is the PostgreSQL ERD. The database overview is removed; the slide focuses on ownership, corrections and medication relationships.
+- Slide 8 moves the testing strategy to directly precede the demonstrations.
+- Slides 9–12 are JUnit logic, JUnit integration, Postman and Selenium demonstrations.
+- The old aggregate quality-results slide (700 / JaCoCo) remains omitted.
 
-Companion to rafeek-pitch-deck.html and rafeek-pitch-deck.pptx. Press **N** in the browser deck for speaker notes.
+## Evidence integrity and demo safety
+
+- The deck intentionally contains no 700-test total or JaCoCo coverage percentages. Do not reintroduce them in speech.
+- Java stack slide keeps Maven and JUnit 5 but omits JaCoCo.
+- The Selenium saved 216-pass result belongs to a pinned earlier application revision, not a fresh current-branch run. Keep this caveat explicit.
+- Use synthetic caregivers, recipients and records only. Never show real care-recipient data, passwords, JWT tokens or provider keys.
+- DEF-004 is a historical fixed defect. Explain the original failure and verified fix; do not stage the old HTTP 500.
+- Keep safety cues framed as caregiver-review signals, not diagnosis or clinical validation.
+- The Android application is standalone and local-first with Room; do not imply it is another online client connected to the Spring Boot backend.
+
+## Slide-specific presenter cues
+
+### Slide 1 — Cover
+Original cover retained. Introduce Rafeek as a bilingual daily-care documentation and continuity platform.
+
+### Slide 2 — Team & supervision
+Original team slide retained. Alaa is the only speaker and introduces all four members, their responsibilities, the supervisor, training partner and official group code ONL5_SWD6_S2. Other team members do not speak on this slide.
+
+### Slide 3 — The problem
+Narrator: Mahmoud Hewidy. Open with scattered observations, incomplete handovers and difficult-to-reconstruct history. Do not make prevalence claims.
+
+### Slide 4 — Solution & capabilities
+Narrator: Mohamed Hemdan; Alaa operates the short web-app preview. The top row shows the cycle: RECORD → PRESERVE → RETRIEVE → HAND OVER. The lower row groups the original six capabilities:
+- Daily record: mood, appetite, sleep, mobility, pain, falls, medication status and free text.
+- Bilingual care: Arabic / English, RTL / LTR and mixed-language text.
+- History & safety: recipient history, intake events and deterministic caregiver-review cues.
+Keep the care-support / non-diagnostic disclaimer.
+
+### Slide 5 — Tech stack & application architecture
+Narrator: Ebrahim Ahmed. Explain the connected web architecture:
+React 18 / TypeScript → HTTPS REST API / JWT → Java 21 / Spring Boot 3.3.4 → PostgreSQL / Flyway.
+The backend stack also uses Spring Security, Spring Data JPA and Hibernate. Maven builds the application and JUnit 5 runs tests.
+Android is separate: Kotlin / Jetpack Compose and local-first Room storage.
+
+### Slide 6 — OOP design & daily-note workflow
+Narrator: Alaa Shehata. Use the left column to narrate the six steps from request to traceable correction. Use the right inset to connect the path to the Java class model:
+- NoteController receives the REST request.
+- DailyNoteService applies identity, validation and ownership rules.
+- DailyNoteRepository persists or retrieves the note.
+- AuditService records the successful change.
+- Caregiver → CareRecipient → DailyNote shows ownership and association.
+Explain encapsulation, inheritance through ObservationColumns, and repository abstraction at concept level. Do not read every field or method. Emphasise the transaction, matching safe retry, conflict rejection and append-only correction.
+
+### Slide 7 — PostgreSQL ERD
+Narrator: Alaa Shehata. Explain caregiver → recipient → notes, addenda/correction events, medication records and intake events. Emphasise the ownership relationships and how the separate correction records preserve the original note. Three supporting tables are omitted from the visual.
+
+### Slide 8 — Testing approach
+Narrator: Mahmoud Hewidy. Connect each risk with the corresponding layer: JUnit logic, JUnit integration, Postman API contracts, and Java Selenium browser workflows. The key targets are ownership, safe retries, corrections and bilingual responsive use. This slide should lead into the documented test-case report, then the unit-test demos.
+
+### Slide 9 — JUnit logic live demo
+Narrator: Mohamed Hemdan. Alaa Shehata operates the shared screen and runs the JUnit test class; Mohamed narrates the representative method shown on the slide.
+
+Selected test: SafetySignalEvaluatorTest.highPainBelowAtAndAboveThresholdPreservesSeverityAndBanner()
+
+Command (runs the containing JUnit 5 test class):
+    mvn -f backend/pom.xml -Dtest=SafetySignalEvaluatorTest test
 
-## Run of show — 30 minutes
+The test tries pain values 6, 7 and 8 against a threshold of 7. It asserts no HIGH_PAIN signal below the threshold and a HIGH signal plus banner at / above the threshold. This is a configured caregiver-review rule, not medical diagnosis.
 
-| # | Slide | Speaker | Time |
-|---:|---|---|---:|
-| 01 | Cover & introduction | Alaa Shehata | 0:30 |
-| 02 | Team, responsibilities & GitHub collaboration | Alaa Shehata | 1:15 |
-| 03 | The problem | Alaa Shehata | 1:00 |
-| 04 | The solution | Alaa Shehata | 1:00 |
-| 05 | Core capabilities | Alaa Shehata | 1:00 |
-| 06 | Technology stack | Alaa Shehata | 1:00 |
-| 07 | Application architecture | Alaa Shehata | 1:00 |
-| 08 | Testing strategy | Alaa Shehata | 1:15 |
-| 09 | Java class diagram | Ebrahim Ahmed | 1:30 |
-| 10 | DailyNoteService live walkthrough | Ebrahim Ahmed | 2:30 |
-| 11 | Database overview | Mohamed Hemdan | 0:45 |
-| 12 | PostgreSQL ERD | Mohamed Hemdan | 1:15 |
-| 13 | Quality results & TDD approach | Alaa Shehata | 1:30 |
-| 14 | JUnit logic live demo | Mohamed Hemdan | 1:45 |
-| 15 | JUnit database integration live demo | Ebrahim Ahmed | 1:45 |
-| 16 | API live demo — Postman desktop | Alaa Shehata | 2:15 |
-| 17 | Selenium live demo | Mahmoud Hewidy | 2:00 |
-| 18 | Defect register & formal PDF report | Mahmoud Hewidy | 2:00 |
-| 19 | Connected web application demo | Alaa Shehata | 4:15 |
-| 20 | Closing | Alaa Shehata | 0:30 |
-|  | **Total planned presentation time** |  | **30:00** |
+### Slide 10 — JUnit database integration live demo
+Narrator: Ebrahim Ahmed. Alaa Shehata operates the shared screen and runs the CaregiverRepositoryTest class; Ebrahim explains the simple save-and-find example.
 
-The 30-minute allocation includes speaker handoffs and live tool interaction. Keep audience Q&A after the timed presentation unless the event organiser has included it in the same slot.
+Selected test: CaregiverRepositoryTest.saveAndFindRoundtrip()
 
-**Speaker allocation:** Alaa 16:30 · Ebrahim 5:45 · Mohamed 3:45 · Mahmoud 4:00.
+Command:
+    mvn -f backend/pom.xml -Dtest=CaregiverRepositoryTest test
 
-**Narrative order:** Alaa opens, explains the architecture and testing strategy; Ebrahim explains the Java design and service implementation; Mohamed explains the database and ERD; Alaa frames the quality evidence and TDD approach; the team demonstrates logic tests, database integration, API testing, browser testing and defect reporting; Alaa finishes with the live web workflow and close.
+Simple sequence:
+1. Save one caregiver using saveAndFlush().
+2. Clear the JPA persistence context so the test cannot rely on the in-memory entity.
+3. Find the caregiver again using the normalized email.
+4. Confirm the record exists and its ID matches the saved record.
 
----
+The class runs with @DataJpaTest against an isolated H2 database in PostgreSQL mode, with Flyway enabled. Keep the explanation simple: save → clear → find → match.
 
-## Slide 01 — Cover & introduction
+### Slide 11 — Postman
+Narrator and screen driver: Alaa Shehata. Use Postman desktop Collection Runner. Run only:
+1. Register caregiver A (expected 201 + token).
+2. Create recipient (expected 201 + ACTIVE recipient).
+3. Create recipient — blank name rejected (expected 422).
+The 422 is a passing test because invalid input is rejected. Use synthetic data and a disposable database. The broader Newman CI result is separate from the live three-request demo.
 
-**Speaker:** Alaa Shehata · **Time:** 0:30
+### Slide 12 — Selenium MT-14
+Narrator: Mahmoud Hewidy. Alaa Shehata operates the shared screen and starts the scenario. From docs/testing/selenium:
+    ./mvnw "-Dtest=NotesTest#mt14LostConfirmationAndRetry" "-Dqa.profiles=ar-320" "-Dqa.demo=true" test
+On Windows use .\mvnw.cmd. The saved 216-pass JSON is historical pinned-revision evidence, not a fresh full run of the current branch.
 
-“Good morning. We are presenting Rafeek — رفيق — a bilingual daily-care documentation and continuity platform built as our DEPI Software Testing capstone. Rafeek means companion: the goal is to help caregivers keep everyday observations together, so important context is easier to review and hand over.”
+### Slide 13 — Defect register / DEF-004
+Narrator: Mohamed Hemdan alone for the entire slide. Alaa opens PDF page 3; Mohamed introduces the 14 documented findings, then explains DEF-004: expected 201 vs historical 500 for typed corrections with never-recorded fields, fixed by mapping nulls to NOT_RECORDED / NOT_ASSERTED and verified by 18/18 focused controller tests. Do not stage the old failure.
 
-**Takeaway:** Rafeek keeps daily care observations in one consistent record.
+### Slide 14 — Connected web application demo
+Narrator and screen operator: Alaa Shehata. Use only synthetic data. Start with a prepared session, select a prepared recipient, create a short note, save and retrieve history, add a correction, and show the original note plus separate correction event. If the live app fails, be transparent and use prepared screenshots as a fallback.
 
-## Slide 02 — Team & supervision
+### Slide 15 — Closing
+Deliver the closing sentence, thank the supervisor, training partner and teammates, then invite questions.
 
-**Speaker:** Alaa Shehata · **Time:** 1:15
+## Before presenting
 
-“I’m Alaa Shehata, project lead. Ebrahim focused on the daily-notes backend and its validation and history contracts. Mahmoud built the React and TypeScript caregiver experience, including accessibility and RTL. Mohamed worked on authentication, security, care plans and audit logging. Our supervisor is Mina Yonan, and our training partner is GlobalKnowledge. Our official DEPI group code is ONL5_SWD6_S2. We also used GitHub as our shared development workspace: branches, pull requests, issues and reviews let us coordinate work, track changes and stay on the same page.”
-
-**Team contributions:** Alaa Shehata — project lead and maintainer; Ebrahim Ahmed — backend engineering; Mahmoud Hewidy — frontend engineering; Mohamed Hemdan — backend and security.
-
-## Slide 03 — The problem
-
-**Speaker:** Alaa Shehata · **Time:** 1:00
-
-“Everyday care creates a continuous stream of small observations. But those details can be scattered across notes, messages and memory. When a caregiver hands over to someone else, context may be incomplete. And when entries are inconsistent or silently overwritten, it becomes difficult to reconstruct the history. We are not claiming a measured prevalence rate here; we are describing the documentation problem our system is designed to address.”
-
-**Takeaway:** Fragmented records make continuity harder.
-
-## Slide 04 — The solution
-
-**Speaker:** Alaa Shehata · **Time:** 1:00
-
-“Rafeek is built around one repeatable cycle. A caregiver records observations in structured fields and their own words. The original record is preserved, while corrections are appended and remain traceable. The caregiver can then retrieve a recipient’s history by date and review the changes. The goal is a clearer record for the next handover, while keeping the caregiver in control.”
-
-**Takeaway:** One record, with a history that can be reviewed.
-
-## Slide 05 — Core capabilities
-
-**Speaker:** Alaa Shehata · **Time:** 1:00
-
-“The core workflow is supported by six capabilities. Caregivers can capture the main daily observations, record in Arabic or English, and search a recipient-specific timeline. The original record is retained when corrections are added. Medication tracking is recorded as medication and intake events. Deterministic backend rules can surface safety cues for caregiver review; they are not a diagnosis or a substitute for clinical judgement.”
-
-**Takeaway:** Rafeek connects capture, history and review.
-
-## Slide 06 — Technology stack
-
-**Speaker:** Alaa Shehata · **Time:** 1:00
-
-“The main backend is built with Java 21 and Spring Boot 3.3.4. Spring Security and JWT handle authentication; Spring Data JPA and Hibernate handle persistence; PostgreSQL stores the backend records, with Flyway managing schema changes. Maven builds the project, JUnit 5 runs the tests, and JaCoCo measures coverage. The web client is React and TypeScript and talks to the backend through the REST API. The Android application is Kotlin and Jetpack Compose, with a standalone local-first Room database. We’ll focus on Java in the next section because it connects the application logic, database layer and backend testing.”
-
-**Takeaway:** Java / Spring Boot is the connected backend core.
-
-**Transition:** “Next, we move into the main Java classes and how they work together.”
-
----
-
-## Slide 07 — Application architecture
-
-**Speaker:** Alaa Shehata · **Time:** 1:00
-
-Explain the connected React / TypeScript → REST API → Java 21 / Spring Boot → PostgreSQL path, including authentication, validation, ownership, business rules and persistence. Explicitly distinguish the standalone Kotlin / Jetpack Compose / Room Android app.
-
-## Slide 08 — Testing strategy
-
-**Speaker:** Alaa Shehata · **Time:** 1:15
-
-Present risk-led testing: cross-caregiver access, duplicate writes, original-note integrity, persistence, deterministic signals and bilingual/responsive browser workflows. Map them to JUnit logic, JUnit integration, Postman API and Selenium browser testing. Hand over to Ebrahim.
-
-## Slide 09 — Java class diagram
-
-**Speaker:** Ebrahim Ahmed · **Time:** 1:30
-
-Use docs/pitch/assets/backend-class-diagram.png. Follow NoteController → DailyNoteService → DailyNoteRepository → DailyNote. Explain Caregiver/CareRecipient ownership, ObservationColumns inheritance and AuditService/AuditEvent. Cover encapsulation, inheritance and repository abstraction.
-
-## Slide 10 — DailyNoteService live IDE walkthrough
-
-**Speaker:** Ebrahim Ahmed · **Time:** 2:30
-
-Open backend/src/main/java/com/caregiver/notes/DailyNoteService.java. Walk through create(), recoverCreate() and append(): authenticated identity, date/idempotency validation, owner-scoped active recipient, transactional note plus audit write, fresh-read recovery after a unique-key race, and separate addendum without overwriting the original.
-
-## Slide 11 — Database overview
-
-**Speaker:** Mohamed Hemdan · **Time:** 0:45
-
-Explain PostgreSQL, JPA/Hibernate, Flyway, foreign keys, uniqueness and transactions. The full schema contains twelve tables. Frame the explanation around ownership and data integrity.
-
-## Slide 12 — PostgreSQL ERD
-
-**Speaker:** Mohamed Hemdan · **Time:** 1:15
-
-Use docs/pitch/assets/backend-postgresql-erd.png. Explain caregiver → recipient → notes, care-plan versions, medication records and intake events. Corrections are append-only batches/events. The diagram shows nine core tables; audit_events, safety_acknowledgements and recipient_create_requests are omitted.
-
-## Slide 13 — Quality results and TDD
-
-**Speaker:** Alaa Shehata · **Time:** 1:30
-
-Report 700/700 backend JUnit tests passed with zero failures/errors. Explain JaCoCo values: 93.2% line, 92.5% instruction, 76.5% branch, 93.8% method and 99.5% class coverage. Postman CI: 95 requests, 95 scripts, 129 assertions and zero failures. Selenium 216 is a historical result from pinned revision 30b01f08…, not current-branch evidence.
-
-Connect the 700 backend tests to the test-first mindset introduced in the DEPI initiative classes. Explain the cycle as expected behaviour → test → implementation/change → regression run. Be precise: 700 is the accumulated backend regression suite, and the live JUnit examples are included in it. Do not claim every historical test was written before implementation.
-
-## Slide 14 — JUnit logic live demo
-
-**Speaker:** Mohamed Hemdan · **Time:** 1:45
-
-Run mvn -f backend/pom.xml -Dtest=SafetySignalEvaluatorTest test. Show a below/at/above pain threshold test and the repeated-missed-medication test. Distinct dates count; duplicates on one date do not. Do not describe thresholds as clinically validated.
-
-## Slide 15 — JUnit database integration live demo
-
-**Speaker:** Ebrahim Ahmed · **Time:** 1:45
-
-Run mvn -f backend/pom.xml -Dtest=MedicationIntakeEventRepositoryTest test. Explain DataJpaTest, Flyway and isolated H2 in PostgreSQL mode. Save an intake event, flush, clear and reload. Show caregiver, recipient, medication, intake state, verification state and timestamps.
-
-## Slide 16 — API testing with Postman
-
-**Speaker:** Alaa Shehata · **Time:** 2:15
-
-Use Postman desktop Collection Runner, not Newman, for the live demonstration. Import docs/testing/postman/rafeek-api.postman_collection.json, set baseUrl to the backend origin, do not add /api, and run the eight folders in order. Use a disposable database and synthetic accounts. Explain expected 401/404/409/422 responses and caregiver isolation. The 3 December CI run passed 95 requests, 95 scripts and 129 assertions; do not confuse CI with the live result.
-
-## Slide 17 — Selenium browser demo
-
-**Speaker:** Mahmoud Hewidy · **Time:** 2:00
-
-The suite contains 27 scenarios across English/Arabic and four viewport widths (1280, 768, 390, 320). Run the documented MT-14 retry scenario in demo mode. The recorded 216 executions were against pinned earlier revision 30b01f08…, not the current branch.
-
-## Slide 18 — Defect register and formal PDF
-
-**Speaker:** Mahmoud Hewidy · **Time:** 2:00
-
-Open docs/testing/rafeek-defects-report.pdf. It contains fourteen findings: twelve fixed and verified, two closed with limitations recorded. Show DEF-004 as a historical HTTP 500 on a typed correction when an observation was Not recorded. The fix canonicalised null states and was verified by 18/18 focused controller tests and the 700/700 backend suite. Explain the report structure. Do not stage the old failure or claim the manual checklist has been run.
-
-## Slide 19 — Connected web application demo
-
-**Speaker:** Alaa Shehata · **Time:** 4:15
-
-Use the connected web app and synthetic records only. Sign in, select the prepared recipient, create a short note, save and retrieve it from history, add a correction, then show that the original remains intact while the correction appears separately and traceably. Avoid external AI-provider calls. Keep a prepared fallback screenshot set and be transparent if the live demo fails.
-
-## Slide 20 — Closing
-
-**Speaker:** Alaa Shehata · **Time:** 0:30
-
-Deliver the closing line, thank the supervisor, training partner and teammates, then invite questions.
-
-## Rehearsal checklist
-
-- Rehearse to 30:00, including live tool interaction and handoffs; reserve Q&A separately unless scheduled otherwise.
-- Open the IDE, Postman desktop, Selenium environment, defects PDF and prepared web session before presenting.
-- Use synthetic data only; never expose credentials, tokens or provider keys.
-- Do not count logic/integration demos on top of the 700 backend JUnit total.
-- Do not describe coverage as correctness or deterministic cues as clinical validation.
-- Keep the Selenium pinned-revision caveat and the difference between Newman CI and Postman desktop clear.
-
+- [ ] Verify the assigned speakers: Alaa (1–2, GitHub, 6–7, 11, 14–15); Mahmoud (3, 8, 12); Ebrahim (5, Key Test Cases, 10); Mohamed (4, 9, 13). Confirm Slide 2 and Slide 13 each have one speaker only, and all slide counters end in /15.
+- [ ] Open [the full-size class diagram](assets/backend-class-diagram.png) in a separate window before presenting. The inset on slide 6 is intentionally compact; switch to the full-resolution diagram if the panel asks to inspect class names or relationships during Q&A. Also open the PostgreSQL ERD and defect report.
+- [ ] Run both focused JUnit tests once before the event.
+- [ ] Start Spring Boot on a disposable database, import the Postman collection and prepare the three selected requests.
+- [ ] Verify Java Selenium MT-14 environment (JDK 21, Node 20+, npm, Chrome) and open the saved run JSON in advance.
+- [ ] Prepare a synthetic caregiver, recipient and note for the live web demo.
+- [ ] Use synthetic records only and redact all credentials/tokens from any screenshots.

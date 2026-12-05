@@ -162,42 +162,56 @@ def add_slides(prs):
         2.62,5.29,9.50,.42,10.3,WHITE,True,PP_ALIGN.CENTER)
     footer(s,8,"Testing approach")
 
-    # 09 — CLASS DIAGRAM
+    # 09 — JAVA CLASS DIAGRAM AND OOP OVERVIEW (no IDE/source-code walkthrough)
     s=prs.slides.add_slide(blank); bg(s)
-    header(s,"Java class relationships","The classes behind one daily note.",
-           "A simplified view of the backend — explain the relationships, not every method.")
-    image_fit(s,ASSETS/"backend-class-diagram.png",.55,1.95,8.55,4.70)
-    rect(s,9.35,2.08,3.22,4.42,SOFT,SOFT,True)
-    txt(s,"THREE OOP IDEAS",9.62,2.36,2.65,.22,9,PINE,True)
-    rows=[
+    header(s,"Java class diagram","The classes behind one daily note.",
+           "A high-level map of responsibilities, relationships and object-oriented design.")
+    image_fit(s,ASSETS/"backend-class-diagram.png",.42,1.92,8.15,4.83)
+    rect(s,8.78,2.02,3.84,4.68,SOFT,SOFT,True)
+    txt(s,"FOLLOW ONE REQUEST",9.02,2.26,3.30,.22,8.8,PINE,True)
+    roles=[
+      ("CONTROLLER","Receives the REST request."),
+      ("SERVICE","Applies identity, validation and ownership rules."),
+      ("REPOSITORY","Reads and saves the note."),
+      ("AUDIT SERVICE","Records the event with the successful change.")
+    ]
+    for i,(h,b) in enumerate(roles):
+        yy=2.65+i*.56
+        txt(s,h,9.02,yy,3.25,.18,7.5,CLAY,True)
+        txt(s,b,9.02,yy+.19,3.28,.30,8.0,INK,False,valign=MSO_ANCHOR.TOP)
+    rule(s,9.02,4.98,12.36,4.98,BORDER,.8)
+    txt(s,"THREE OOP IDEAS",9.02,5.10,3.25,.22,8.8,PINE,True)
+    oop=[
       ("ENCAPSULATION","Entity state stays controlled."),
-      ("INHERITANCE","DailyNote reuses observation fields."),
-      ("ABSTRACTION","The repository hides persistence details.")]
-    for i,(a,b) in enumerate(rows):
-        yy=2.94+i*1.05
-        txt(s,f"0{i+1}",9.62,yy,.38,.22,9,CLAY,True)
-        txt(s,a,10.08,yy,2.22,.22,8.3,INK,True)
-        txt(s,b,10.08,yy+.30,2.20,.48,8.7,MUTED,False,valign=MSO_ANCHOR.TOP)
-    txt(s,"High level: controller → service → repository → entity.",9.62,6.02,2.62,.36,8.8,PINE,True)
-    footer(s,9,"Java / OOP")
+      ("INHERITANCE","DailyNote reuses shared observation fields."),
+      ("ABSTRACTION","The repository interface hides database details.")
+    ]
+    for i,(h,b) in enumerate(oop):
+        yy=5.39+i*.38
+        txt(s,h,9.02,yy,1.23,.18,7.1,CLAY,True)
+        txt(s,b,10.28,yy,2.08,.27,7.35,INK,False,valign=MSO_ANCHOR.TOP)
+    footer(s,9,"Java class diagram")
 
-    # 10 — DAILYNOTE SERVICE OVERVIEW (no source code on slide)
+    # 10 — END-TO-END DAILY NOTE FLOW (conceptual overview; no code display)
     s=prs.slides.add_slide(blank); bg(s,SOFT)
-    header(s,"One important backend class","DailyNoteService protects the save.",
-           "We will leave the deck and inspect the real class in the IDE — this slide is the map.")
-    steps=[
-      ("01","IDENTITY","Uses the authenticated caregiver."),
-      ("02","VALIDATION","Checks the date and request."),
-      ("03","SAFE RETRY","Normalises the idempotency key and detects conflicts."),
-      ("04","OWNERSHIP","Confirms the recipient belongs to the caregiver and is active."),
-      ("05","PERSISTENCE","Saves the note and audit event in one transaction."),
-      ("06","RECOVERY","A concurrent duplicate safely replays the committed result.")]
-    for i,(n,h,b) in enumerate(steps):
-        col=i%3; row=i//3; x=.72+col*4.14; y=2.26+row*1.76
-        card(s,x,y,3.78,1.48,n,h,b,WHITE)
-    rect(s,.82,6.05,11.70,.43,DARK,DARK,True)
-    txt(s,"IDE WALKTHROUGH: create()  ·  recoverCreate()  ·  append()",1.02,6.14,11.28,.22,9.7,WHITE,True,PP_ALIGN.CENTER)
-    footer(s,10,"Backend service")
+    header(s,"How the system protects a daily note","From caregiver action to a reliable record.",
+           "The full path connects the web client, backend responsibilities, database and audit history.")
+    stages=[
+      ("01","WEB REQUEST","React sends the caregiver's note through the REST API."),
+      ("02","IDENTITY","The signed-in caregiver is established by authentication."),
+      ("03","VALIDATION & OWNERSHIP","The request and recipient relationship are checked."),
+      ("04","SAVE & AUDIT","The note and its audit event are committed together."),
+      ("05","SAFE RETRY","A matching retry returns the saved result, not a duplicate."),
+      ("06","TRACEABLE CORRECTION","A later correction is separate; the original remains intact.")
+    ]
+    for i,(n,h,b) in enumerate(stages):
+        col=i%3; row=i//3
+        x=.72+col*4.14; y=2.26+row*1.60
+        card(s,x,y,3.78,1.34,n,h,b,WHITE if i in (0,3,5) else PALE)
+    rect(s,.82,5.76,11.70,.58,DARK,DARK,True)
+    txt(s,"WEB: React → REST API → Java / Spring Boot → PostgreSQL  ·  ANDROID: standalone Kotlin / Room app",
+        1.02,5.91,11.28,.24,9.0,WHITE,True,PP_ALIGN.CENTER)
+    footer(s,10,"System workflow")
 
     # 11 — DATABASE OVERVIEW
     s=prs.slides.add_slide(blank); bg(s)
@@ -287,26 +301,26 @@ def add_slides(prs):
     # 14 — JUNIT LOGIC LIVE
     s=prs.slides.add_slide(blank)
     demo_slide(s,14,"JUnit logic testing","LIVE DEMO 01 · UNIT TESTS",
-      "A focused test of deterministic backend rules.",
-      "Open the test class in the IDE, run the selected JUnit test, and inspect the assertions.",
-      "Threshold boundaries, repeated events on distinct dates, explicit versus missing values, and the pass/fail result.",
+      "A focused check of configured rules and boundary cases.",
+      "Run the prepared JUnit scenario and show the execution summary; keep source files closed.",
+      "Below / at / above the configured threshold, distinct missed-medication dates, explicit versus missing values, and the passing result.",
       "Mohamed Hemdan","JUnit logic")
 
     # 15 — JUNIT INTEGRATION LIVE
     s=prs.slides.add_slide(blank)
     demo_slide(s,15,"JUnit database integration","LIVE DEMO 02 · INTEGRATION",
-      "Show that the entity and repository persist the right data and relationships.",
-      "Run the repository integration test and inspect the Spring test context, Flyway setup and JUnit result.",
-      "A saved intake event can be reloaded with its caregiver, recipient, medication, state and timestamps.",
+      "Show that saved medication details remain correct when retrieved.",
+      "Run the prepared integration scenario and show only the execution summary and result.",
+      "The saved event retains the correct caregiver, recipient, medication, intake status, verification status and time.",
       "Ebrahim Ahmed","JUnit integration")
 
     # 16 — POSTMAN LIVE
     s=prs.slides.add_slide(blank)
     demo_slide(s,16,"API testing with Postman","LIVE DEMO 03 · API",
-      "Run the collection in Postman's Collection Runner — in the desktop UI.",
-      "Open Postman, select the Rafeek API collection, set the local base URL, then run the folders in order.",
-      "Requests, HTTP status codes, test-script checks and assertions; include authentication and caregiver-isolation cases.",
-      "Mohamed Hemdan","Postman API")
+      "Run three selected requests in Postman's desktop Collection Runner.",
+      "Register caregiver A → Create recipient → reject blank name.",
+      "Expected: 201 + token, 201 + ACTIVE recipient, then 422 for the blank name.",
+      "Alaa Shehata","Postman API")
 
     # 17 — SELENIUM LIVE
     s=prs.slides.add_slide(blank)
@@ -342,6 +356,7 @@ def add_slides(prs):
         txt(s,b,x+.20,5.42,3.40,.40,8.5,MUTED,False,valign=MSO_ANCHOR.TOP)
     txt(s,"Formal PDF: docs/testing/rafeek-defects-report.pdf  ·  Register: docs/pitch/assets/defect-register.csv",
         .70,6.16,11.95,.22,8.0,PINE,True,PP_ALIGN.CENTER)
+    txt(s,"Presenter: Mahmoud Hewidy",9.0,6.66,3.4,.20,8.5,MUTED,True,PP_ALIGN.RIGHT)
     footer(s,18,"Defect report")
 
     # 19 — LIVE WEB DEMO

@@ -58,7 +58,7 @@ r'''<!-- ================= SLIDE 03 · PROBLEM ================= -->
     <div class="strip" style="margin-top:42px;text-align:center"><b>The gap is not a lack of care — it is the lack of one consistent, reviewable record.</b></div>
   </div>
   <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Alaa Shehata</span><span>The problem</span><span class="num">03 / 20</span></div></div>
-  <div class="notes">PROBLEM — 0:40. “Everyday care creates a continuous stream of small observations. But those details can be scattered across notes, messages and memory. When a caregiver hands over to someone else, context may be incomplete. And when entries are inconsistent or silently overwritten, it becomes difficult to reconstruct the history. We are not claiming a measured prevalence rate here; we are describing the documentation problem our system is designed to address.” TAKEAWAY: Fragmented records make continuity harder. TRANSITION: “Rafeek brings those observations into one place.”</div>
+  <div class="notes">PROBLEM — 1:00. “Everyday care creates a continuous stream of small observations. But those details can be scattered across notes, messages and memory. When a caregiver hands over to someone else, context may be incomplete. And when entries are inconsistent or silently overwritten, it becomes difficult to reconstruct the history. We are not claiming a measured prevalence rate here; we are describing the documentation problem our system is designed to address.” TAKEAWAY: Fragmented records make continuity harder. TRANSITION: “Rafeek brings those observations into one place.”</div>
 </section></div>''',
 r'''<!-- ================= SLIDE 04 · SOLUTION ================= -->
 <div class="frame" id="f4"><section class="slide" data-speaker="Alaa Shehata" data-time="1:00">
@@ -78,7 +78,7 @@ r'''<!-- ================= SLIDE 04 · SOLUTION ================= -->
     </div>
   </div>
   <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Alaa Shehata</span><span>The solution</span><span class="num">04 / 20</span></div></div>
-  <div class="notes">SOLUTION — 0:45. “Rafeek is built around one repeatable cycle. A caregiver records observations in structured fields and their own words. The original record is preserved, while corrections are appended and remain traceable. The caregiver can then retrieve a recipient’s history by date and review the changes. The goal is a clearer record for the next handover, while keeping the caregiver in control.” TAKEAWAY: One record, with a history that can be reviewed. TRANSITION: “Here are the main capabilities that make that possible.”</div>
+  <div class="notes">SOLUTION — 1:00. “Rafeek is built around one repeatable cycle. A caregiver records observations in structured fields and their own words. The original record is preserved, while corrections are appended and remain traceable. The caregiver can then retrieve a recipient’s history by date and review the changes. The goal is a clearer record for the next handover, while keeping the caregiver in control.” TAKEAWAY: One record, with a history that can be reviewed. TRANSITION: “Here are the main capabilities that make that possible.”</div>
 </section></div>''',
 r'''<!-- ================= SLIDE 05 · CAPABILITIES ================= -->
 <div class="frame" id="f5"><section class="slide soft" data-speaker="Alaa Shehata" data-time="1:00">
@@ -100,7 +100,7 @@ r'''<!-- ================= SLIDE 05 · CAPABILITIES ================= -->
   <div class="notes">CAPABILITIES — 1:00. “The core workflow is supported by six capabilities. Caregivers can capture the main daily observations, record in Arabic or English, and search a recipient-specific timeline. The original record is retained when corrections are added. Medication tracking is recorded as medication and intake events. Deterministic backend rules can surface safety cues for caregiver review; they are not a diagnosis or a substitute for clinical judgement.” TAKEAWAY: Rafeek connects capture, history and review. TRANSITION: “Now let’s look at the technology behind the connected backend.”</div>
 </section></div>''',
 r'''<!-- ================= SLIDE 06 · TECHNOLOGY STACK ================= -->
-<div class="frame" id="f6"><section class="slide" data-speaker="Alaa Shehata" data-time="1:00">
+<div class="frame" id="f6"><section class="slide" data-speaker="Mahmoud Hewidy" data-time="1:00">
   <div class="pad">
     <div class="kicker">Technology stack</div>
     <h1 class="head" style="font-size:72px">Java is the foundation of the <em>connected backend.</em></h1>
@@ -126,8 +126,8 @@ r'''<!-- ================= SLIDE 06 · TECHNOLOGY STACK ================= -->
     </div>
     <div style="display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px 28px;margin-top:28px;font-size:20px"><b style="color:var(--pine)">WEB</b><b>→ REST API → JAVA BACKEND → POSTGRESQL</b><span style="color:var(--muted)">Android runs independently with Room.</span></div>
   </div>
-  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Alaa Shehata</span><span>Technology</span><span class="num">06 / 20</span></div></div>
-  <div class="notes">TECHNOLOGY — 0:45. “The main backend is built with Java 21 and Spring Boot 3.3.4. Spring Security and JWT handle authentication; Spring Data JPA and Hibernate handle persistence; PostgreSQL stores the backend records, with Flyway managing schema changes. Maven builds the project, JUnit 5 runs the tests, and JaCoCo measures coverage. The web client is React and TypeScript and talks to the backend through the REST API. The Android application is Kotlin and Jetpack Compose, with a standalone local-first Room database. We’ll focus on Java in the next section because it connects the application logic, database layer and backend testing.” TAKEAWAY: Java / Spring Boot is the connected backend core. TRANSITION: “Next, we move into the main Java classes and how they work together.”</div>
+  <div class="foot"><div class="brand"><img src="../brand/the-gather/logo-horizontal-en.svg" alt="Rafeek"></div><div class="meta"><span class="spk">Mahmoud Hewidy</span><span>Technology</span><span class="num">06 / 20</span></div></div>
+  <div class="notes">TECHNOLOGY — 1:00. “The main backend is built with Java 21 and Spring Boot 3.3.4. Spring Security and JWT handle authentication; Spring Data JPA and Hibernate handle persistence; PostgreSQL stores the backend records, with Flyway managing schema changes. Maven builds the project, JUnit 5 runs the tests, and JaCoCo measures coverage. The web client is React and TypeScript and talks to the backend through the REST API. The Android application is Kotlin and Jetpack Compose, with a standalone local-first Room database. Next, we’ll follow the application architecture and testing strategy.” TAKEAWAY: Java / Spring Boot is the connected backend core. TRANSITION: “Next, we follow the application architecture and testing strategy.”</div>
 </section></div>'''
 ]
 
@@ -161,13 +161,13 @@ Companion to rafeek-pitch-deck.html and rafeek-pitch-deck.pptx. Press **N** in t
 | # | Slide | Speaker | Time |
 |---|---|---|---|
 | 01 | Cover & introduction | Alaa Shehata | 0:30 |
-| 02 | Team & supervision | Alaa Shehata | 0:35 |
-| 03 | The problem | Alaa Shehata | 0:40 |
-| 04 | The solution | Alaa Shehata | 0:45 |
-| 05 | Core capabilities | Alaa Shehata | 0:45 |
-| 06 | Technology stack | Alaa Shehata | 0:45 |
+| 02 | Team & supervision | Alaa Shehata | 1:15 |
+| 03 | The problem | Alaa Shehata | 1:00 |
+| 04 | The solution | Alaa Shehata | 1:00 |
+| 05 | Core capabilities | Alaa Shehata | 1:00 |
+| 06 | Technology stack | Mahmoud Hewidy | 1:00 |
 
-Opening section runtime: **4:00**. Slides 07–19 form the technical continuation; slide 20 is the dedicated closing and Q&A slide.
+Alaa opens on slides 1–5. Mahmoud takes slides 6–8; Ebrahim presents slides 9–10 and returns on slide 15; Mohamed presents slides 11–12 and slide 14; Mahmoud presents slides 17–18. Alaa returns on slides 13, 16, 19 and 20.
 
 ---
 
@@ -181,7 +181,7 @@ Opening section runtime: **4:00**. Slides 07–19 form the technical continuatio
 
 ## Slide 02 — Team & supervision
 
-**Speaker:** Alaa Shehata · **Time:** 0:35
+**Speaker:** Alaa Shehata · **Time:** 1:15
 
 “I’m Alaa Shehata, project lead. Ebrahim focused on the daily-notes backend and its validation and history contracts. Mahmoud built the React and TypeScript caregiver experience, including accessibility and RTL. Mohamed worked on authentication, security, care plans and audit logging. Our supervisor is Mina Yonan, and our training partner is GlobalKnowledge. Our official DEPI group code is ONL5_SWD6_S2.”
 
@@ -189,7 +189,7 @@ Opening section runtime: **4:00**. Slides 07–19 form the technical continuatio
 
 ## Slide 03 — The problem
 
-**Speaker:** Alaa Shehata · **Time:** 0:40
+**Speaker:** Alaa Shehata · **Time:** 1:00
 
 “Everyday care creates a continuous stream of small observations. But those details can be scattered across notes, messages and memory. When a caregiver hands over to someone else, context may be incomplete. And when entries are inconsistent or silently overwritten, it becomes difficult to reconstruct the history. We are not claiming a measured prevalence rate here; we are describing the documentation problem our system is designed to address.”
 
@@ -197,7 +197,7 @@ Opening section runtime: **4:00**. Slides 07–19 form the technical continuatio
 
 ## Slide 04 — The solution
 
-**Speaker:** Alaa Shehata · **Time:** 0:45
+**Speaker:** Alaa Shehata · **Time:** 1:00
 
 “Rafeek is built around one repeatable cycle. A caregiver records observations in structured fields and their own words. The original record is preserved, while corrections are appended and remain traceable. The caregiver can then retrieve a recipient’s history by date and review the changes. The goal is a clearer record for the next handover, while keeping the caregiver in control.”
 
@@ -205,7 +205,7 @@ Opening section runtime: **4:00**. Slides 07–19 form the technical continuatio
 
 ## Slide 05 — Core capabilities
 
-**Speaker:** Alaa Shehata · **Time:** 0:45
+**Speaker:** Alaa Shehata · **Time:** 1:00
 
 “The core workflow is supported by six capabilities. Caregivers can capture the main daily observations, record in Arabic or English, and search a recipient-specific timeline. The original record is retained when corrections are added. Medication tracking is recorded as medication and intake events. Deterministic backend rules can surface safety cues for caregiver review; they are not a diagnosis or a substitute for clinical judgement.”
 
@@ -213,13 +213,13 @@ Opening section runtime: **4:00**. Slides 07–19 form the technical continuatio
 
 ## Slide 06 — Technology stack
 
-**Speaker:** Alaa Shehata · **Time:** 0:45
+**Speaker:** Mahmoud Hewidy · **Time:** 1:00
 
-“The main backend is built with Java 21 and Spring Boot 3.3.4. Spring Security and JWT handle authentication; Spring Data JPA and Hibernate handle persistence; PostgreSQL stores the backend records, with Flyway managing schema changes. Maven builds the project, JUnit 5 runs the tests, and JaCoCo measures coverage. The web client is React and TypeScript and talks to the backend through the REST API. The Android application is Kotlin and Jetpack Compose, with a standalone local-first Room database. We’ll focus on Java in the next section because it connects the application logic, database layer and backend testing.”
+“The main backend is built with Java 21 and Spring Boot 3.3.4. Spring Security and JWT handle authentication; Spring Data JPA and Hibernate handle persistence; PostgreSQL stores the backend records, with Flyway managing schema changes. Maven builds the project, JUnit 5 runs the tests, and JaCoCo measures coverage. The web client is React and TypeScript and talks to the backend through the REST API. The Android application is Kotlin and Jetpack Compose, with a standalone local-first Room database. Next, we’ll follow the application architecture and testing strategy.”
 
 **Takeaway:** Java / Spring Boot is the connected backend core.
 
-**Transition:** “Next, we move into the main Java classes and how they work together.”
+**Transition:** “Next, we follow the daily-note experience and the guarantees that keep its history reliable.”
 
 ---
 
@@ -234,7 +234,7 @@ script_head="""# Rafeek — DEPI Four-Speaker Presentation Script
 
 **Software Testing Track · Capstone**
 
-## Opening section — Alaa Shehata (slides 1–6)
+## Opening section — Alaa Shehata (slides 1–5)
 
 ### [SLIDE 1 — cover · 0:30]
 
@@ -242,37 +242,39 @@ Good morning. We are presenting Rafeek — رفيق — a bilingual daily-care d
 
 Rafeek means companion: the goal is to help caregivers keep everyday observations together, so important context is easier to review and hand over.
 
-### [SLIDE 2 — team & supervision · 0:35]
+### [SLIDE 2 — team & supervision · 1:15]
 
 I’m Alaa Shehata, project lead. Ebrahim focused on the daily-notes backend and its validation and history contracts. Mahmoud built the React and TypeScript caregiver experience, including accessibility and RTL. Mohamed worked on authentication, security, care plans and audit logging.
 
 Our supervisor is Mina Yonan, and our training partner is GlobalKnowledge. Our official DEPI group code is ONL5_SWD6_S2.
 
-### [SLIDE 3 — the problem · 0:40]
+### [SLIDE 3 — the problem · 1:00]
 
 Everyday care creates a continuous stream of small observations. But those details can be scattered across notes, messages and memory. When a caregiver hands over to someone else, context may be incomplete. And when entries are inconsistent or silently overwritten, it becomes difficult to reconstruct the history.
 
 We are not claiming a measured prevalence rate here; we are describing the documentation problem our system is designed to address.
 
-### [SLIDE 4 — the solution · 0:45]
+### [SLIDE 4 — the solution · 1:00]
 
 Rafeek is built around one repeatable cycle. A caregiver records observations in structured fields and their own words. The original record is preserved, while corrections are appended and remain traceable. The caregiver can then retrieve a recipient’s history by date and review the changes.
 
 The goal is a clearer record for the next handover, while keeping the caregiver in control.
 
-### [SLIDE 5 — core capabilities · 0:45]
+### [SLIDE 5 — core capabilities · 1:00]
 
 The core workflow is supported by six capabilities. Caregivers can capture the main daily observations, record in Arabic or English, and search a recipient-specific timeline. The original record is retained when corrections are added. Medication tracking is recorded as medication and intake events.
 
 Deterministic backend rules can surface safety cues for caregiver review; they are not a diagnosis or a substitute for clinical judgement.
 
-### [SLIDE 6 — technology stack · 0:45]
+## ACT II — MAHMOUD HEWIDY: TECHNOLOGY, ARCHITECTURE AND TESTING (slides 6–8)
 
-The main backend is built with Java 21 and Spring Boot 3.3.4. Spring Security and JWT handle authentication; Spring Data JPA and Hibernate handle persistence; PostgreSQL stores the backend records, with Flyway managing schema changes. Maven builds the project, JUnit 5 runs the tests, and JaCoCo measures coverage.
+### [SLIDE 6 — technology stack · 1:00]
+
+**MAHMOUD:** “The main backend is built with Java 21 and Spring Boot 3.3.4. Spring Security and JWT handle authentication; Spring Data JPA and Hibernate handle persistence; PostgreSQL stores the backend records, with Flyway managing schema changes. Maven builds the project, JUnit 5 runs the tests, and JaCoCo measures coverage.
 
 The web client is React and TypeScript and talks to the backend through the REST API. The Android application is Kotlin and Jetpack Compose, with a standalone local-first Room database.
 
-We’ll focus on Java in the next section because it connects the application logic, database layer and backend testing.
+Next, we’ll follow the application architecture and testing strategy.
 
 ---
 
