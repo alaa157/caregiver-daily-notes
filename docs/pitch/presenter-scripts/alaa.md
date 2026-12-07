@@ -1,6 +1,6 @@
 # سكريبت علاء — مقدم العرض ومسؤول الشاشة
 
-**دورك:** إنت مقدم العرض والمسؤول الوحيد عن الشاشة. إنت المتحدث الوحيد في Slides 1 و2 و6 و7 و11 و14 و15، وكمان جولة GitHub. في باقي الأجزاء افتح الشاشة المناسبة وسيب زميلك المكلّف بالسلايد يتكلم. مفيش أي سلايد فيها أكتر من متحدث واحد.
+**دورك:** إنت مقدم العرض والمسؤول الوحيد عن الشاشة. إنت المتحدث الوحيد في Slides 1 و2 و6 و7 و10 و13 و14، وكمان جولة GitHub. في باقي الأجزاء افتح الشاشة المناسبة وسيب زميلك المكلّف بالسلايد يتكلم. مفيش أي سلايد فيها أكتر من متحدث واحد.
 
 ## قبل Teams
 
@@ -114,14 +114,7 @@ docs/testing/rafeek-test-cases.pdf
 
 استنى لحد ما النتيجة تظهر وورّي نتيجة JUnit. الكود اللي على السلايد method واحدة، لكن الأمر بيشغّل test class بالكامل. بعد ما محمد يخلص، ارجع PowerPoint Slide 10.
 
-### Slide 10 — شغّل JUnit Integration
-إبراهيم بيتكلم. شغّل:
-
-    mvn -f backend/pom.xml -Dtest=CaregiverRepositoryTest test
-
-ورّي نتيجة الاختبار. الأمر بيشغّل test class، والسلايد مركز على saveAndFindRoundtrip. بعد ما إبراهيم يخلص، ارجع PowerPoint Slide 11.
-
-### Slide 11 — Postman
+### Slide 10 — Postman
 **إنت المتحدث وإنت اللي بتشغّل.**
 
 "دلوقتي هنفتح Postman ونجرب 3 خطوات بسيطة زي اللي المستخدم ممكن يعملها.
@@ -139,9 +132,9 @@ docs/testing/rafeek-test-cases.pdf
 2. Create recipient — اتأكد إن الشخص اتضاف.
 3. Create recipient - blank name rejected — اتأكد إن النظام رفض الاسم الفاضي.
 
-خلي baseUrl مضبوط من غير /api، واستخدم disposable database وبيانات synthetic. ما تشغّلش الـ collection كلها. بعد النتيجة ارجع PowerPoint Slide 12.
+خلي baseUrl مضبوط من غير /api، واستخدم disposable database وبيانات synthetic. ما تشغّلش الـ collection كلها. بعد النتيجة ارجع PowerPoint Slide 11.
 
-### Slide 12 — Java Selenium · TC-AUTH-003 + TC-AUTH-004
+### Slide 11 — Java Selenium · TC-AUTH-003 + TC-AUTH-004
 محمود بيتكلم. إنت المسؤول عن الشاشة.
 
 1. اتأكد إن الـ Web App شغال على http://127.0.0.1:4174.
@@ -160,13 +153,13 @@ docs/testing/rafeek-test-cases.pdf
 
 الفيديو الفعلي محفوظ في artifacts/caregiver-signup-registration-java-selenium.mp4 كـ fallback. كل البيانات synthetic ومؤقتة في in-memory H2، وكلمات المرور لا تُطبع ولا تُحفظ.
 
-### Slide 13 — Defect Report وDEF-004
+### Slide 12 — Defect Report وDEF-004
 **محمد هو المتحدث الوحيد في السلايد كلها.** افتح:
 docs/testing/rafeek-defects-report.pdf
 
-روح PDF page 3، وفيها DEF-004. سيب محمد يشرح التقرير والمشكلة والسبب والإصلاح ونتيجة الاختبارات. ما تضيفش تعليق صوتي من عندك في السلايد دي. بعد ما يخلص، ارجع PowerPoint Slide 14.
+روح PDF page 3، وفيها DEF-004. سيب محمد يشرح التقرير والمشكلة والسبب والإصلاح ونتيجة الاختبارات. ما تضيفش تعليق صوتي من عندك في السلايد دي. بعد ما يخلص، ارجع PowerPoint Slide 13.
 
-### Slide 14 — Full Product Walkthrough
+### Slide 13 — Full Product Walkthrough
 **إنت المتحدث الوحيد وإنت اللي بتشغّل. استخدم بيانات synthetic فقط.**
 
 ابدأ بقول:
@@ -182,9 +175,9 @@ docs/testing/rafeek-defects-report.pdf
 8. قول: "لاحظوا إن التصحيح ظهر لوحده، لكن الملاحظة الأصلية لسه موجودة زي ما هي. كده نقدر نعرف إيه اللي اتغير، ونرجع للتاريخ في أي وقت.
 
 دي الفكرة الأساسية في رفيق: نسجل المعلومة ونحافظ عليها، وأي تعديل يفضل واضح."
-9. ورّي الأصل والتصحيح في الـ History، وبعدها ارجع PowerPoint إلى Slide 15.
+9. ورّي الأصل والتصحيح في الـ History، وبعدها ارجع PowerPoint إلى Slide 14.
 
-### Slide 15 — Closing
+### Slide 14 — Closing
 "في النهاية، رفيق بيساعد إن ملاحظات الرعاية تبقى في مكان واحد، ونقدر نرجعلها ونعرف أي تعديل حصل فيها.
 
 وريناكم فكرة المشروع، وطريقة تنظيم البيانات، والاختبارات اللي عملناها، وجربنا التطبيق قدامكم.
