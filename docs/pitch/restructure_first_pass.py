@@ -298,22 +298,19 @@ def reorder_slides(prs, order):
 
 
 def update_demo_cues(prs):
-    # Slides 9-12 after the new order: JUnit logic, JUnit integration, Postman, Selenium.
+    # Final slides 9-11: JUnit logic, Postman, and Selenium.
     cues = {
         8: ("Narrator: Mohamed Hemdan  ·  Driver: Alaa Shehata",
-            "Alaa runs the prepared JUnit scenario and shows the execution summary and result."),
-        9: ("Narrator: Ebrahim Ahmed  ·  Driver: Alaa Shehata",
-            "Alaa runs the prepared integration scenario and shows the execution summary and result."),
-        10: ("Narrator / driver: Alaa Shehata",
-             "Alaa runs Register caregiver A → Create recipient → reject blank name."),
-        11: ("Narrator: Mahmoud Hewidy  ·  Driver: Alaa Shehata",
-             "Alaa runs the selected Java Selenium scenario and shares the browser and JUnit/Surefire result."),
+            "Alaa runs the selected JUnit logic test class and shows the execution summary."),
+        9: ("Narrator / driver: Alaa Shehata",
+            "Alaa runs only the three prepared Postman requests and shows their responses."),
+        10: ("Narrator: Mahmoud Hewidy  ·  Driver: Alaa Shehata",
+             "Alaa runs the two signup cases and shows account creation plus duplicate rejection."),
     }
     for slide_index, (role_line, driver_line) in cues.items():
         slide = prs.slides[slide_index]
         set_text(slide.shapes[9], role_line, 9.2, "EAF0E9", False)
         set_text(slide.shapes[5], driver_line, 10.0, "EAF0E9", False)
-
 
 
 def add_code_text(slide, code, x, y, w, h, font_size):
@@ -374,19 +371,6 @@ void highPainBelowAtAndAboveThresholdPreservesSeverityAndBanner() {
         }
     }
 }"""
-    integration_code = """@Test
-void saveAndFindRoundtrip() {
-    Caregiver saved = repository.saveAndFlush(
-        caregiver("  Fatma@Example.COM "));
-    entityManager.clear();
-
-    assertThat(saved.getId()).isNotNull();
-    assertThat(saved.getCreatedAt()).isNotNull();
-    var found = repository.findByEmail("fatma@example.com");
-    assertThat(found).isPresent();
-    assertThat(found.get().getId()).isEqualTo(saved.getId());
-}"""
-
 
     edit_junit_demo_slide(
         prs.slides[8],
@@ -396,23 +380,11 @@ void saveAndFindRoundtrip() {
         "BOUNDARY CHECK  ·  Pain 6 → no HIGH signal  ·  Pain 7 / 8 → HIGH signal + banner",
         "Narrator: Mohamed Hemdan  ·  Driver: Alaa Shehata",
     )
-    edit_junit_demo_slide(
-        prs.slides[9],
-        "KEY TEST UNIT  ·  CaregiverRepositoryTest.java  ·  saveAndFindRoundtrip()",
-        integration_code,
-        11.2,
-        "SAVE → CLEAR → FIND  ·  Confirm the same caregiver record comes back",
-        "Narrator: Ebrahim Ahmed  ·  Driver: Alaa Shehata",
-    )
-    set_text(prs.slides[9].shapes[2],
-             "Save a caregiver record, reload it, and find it by normalized email.",
-             11.5, "DCE5D6", False)
-
 
 
 def edit_selenium_demo_slide(prs):
     """Present the two verified Java Selenium signup outcomes."""
-    slide = prs.slides[11]
+    slide = prs.slides[10]
     set_text(slide.shapes[0], "LIVE DEMO 04 · JAVA BROWSER TEST", 8.8, CLAY, True)
     set_text(slide.shapes[1], "Selenium: signup + duplicate protection", 23.0, WHITE, True)
     remove_content(slide, top_min=2.0, top_max=6.8)
@@ -501,13 +473,18 @@ def build():
 
     # Keep the OOP and ERD material together, then put testing immediately before demos.
     reorder_slides(prs, [0, 1, 2, 3, 4, 6, 7, 5] + list(range(8, 15)))
+
+    # The current 14-slide deck intentionally omits the former JUnit
+    # database-integration demo (the old slide 10).
+    delete_slide(prs, 9)
+
     update_demo_cues(prs)
     edit_junit_demo_slides(prs)
     edit_selenium_demo_slide(prs)
 
     remove_old_aggregate_count(prs)
     renumber(prs)
-    assert len(prs.slides) == 15
+    assert len(prs.slides) == 14
     prs.save(DECK)
     print(f"Saved {DECK} with {len(prs.slides)} slides")
 
