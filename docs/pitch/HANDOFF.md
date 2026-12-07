@@ -24,7 +24,7 @@
 
 - Slides 1–2: original cover and team slides retained; Alaa is the only speaker on slide 2 and introduces all four team members and their responsibilities.
 - Slide 3: problem.
-- Slide 4: solution workflow and capability summary; Mohamed narrates while Alaa operates a short web-app preview.
+- Slide 4: solution workflow and capability summary; Mahmoud narrates while Alaa operates a short web-app preview.
 - Slide 5: technology stack and application architecture.
 - Slide 6: combined OOP design and six-step daily-note workflow, with the Java class diagram inset. Full-size diagram remains ready for Q&A.
 - Slide 7: PostgreSQL ERD.
@@ -40,9 +40,9 @@
 ## Roles and screen control
 
 - Alaa: presentation lead and **only screen operator**; Slides 1–2, GitHub tour, OOP/workflow (6), ERD (7), Postman (10), full web-app narration and operation (13), and closing (14).
-- Mahmoud: problem (3), testing approach (8), Selenium (12).
+- Mahmoud: problem (3), solution / preview (4), testing approach (8), Selenium (11).
 - Ebrahim: technology and architecture (5) and Key Test Cases PDF narration.
-- Mohamed: solution and short preview narration (4), JUnit logic (9), entire defect-report slide including DEF-004 (12).
+- Mohamed: JUnit logic (9), entire defect-report slide including DEF-004 (12).
 - Slide 2 has Alaa as its only speaker; he introduces the whole team in one continuous turn. Slide 12 has Mohamed as its only speaker. No slide is shared by multiple narrators.
 - No teammate switches windows or shares a separate screen.
 
@@ -57,7 +57,7 @@ The exact sequence is: PowerPoint slides 1–2 (Alaa speaks throughout) → GitH
 - The deck intentionally contains no aggregate 700-test total or JaCoCo coverage percentages. Do not reintroduce those claims in speech.
 - Use synthetic caregivers, recipients and records only. Never show real care-recipient data, passwords, JWT tokens or provider keys.
 - Run Postman only against a disposable database; set baseUrl to the backend origin without /api.
-- JUnit slides show one representative method each. Their Maven commands run the containing test classes.
+- The JUnit slide shows one representative method. Its Maven command runs the containing test class.
 - Slide 12 demonstrates both successful signup (TC-AUTH-003) and duplicate-email rejection (TC-AUTH-004) in the current web app using Java Selenium + Maven/JUnit. It creates synthetic accounts in the preview's in-memory H2 database. The separate Java/Maven MT-14 suite and its 216-run report remain historical evidence from the pinned Task 9 revision; do not present that number as a current-app result.
 - DEF-004 is a historical fixed defect. Explain the original failure and verified fix; do not stage the old HTTP 500.
 - Keep safety cues framed as caregiver-review signals, not diagnosis or clinical validation.
@@ -65,7 +65,7 @@ The exact sequence is: PowerPoint slides 1–2 (Alaa speaks throughout) → GitH
 
 ## Rebuild
 
-The committed PowerPoint is authoritative. The export pipeline validates 14 slides, regenerates both PDF variants, then generates the 14-slide HTML slideshow and JPGs under `docs/pitch/assets/slideshow-14/`.
+The committed PowerPoint is authoritative. The `Rebuild pitch exports` GitHub Actions workflow runs whenever the PPTX or HTML export builder changes. It validates 14 slides, regenerates both PDF variants, then generates the 14-slide HTML slideshow and JPGs under `docs/pitch/assets/slideshow-14/`.
 
 Run from the repository root on this branch:
 
