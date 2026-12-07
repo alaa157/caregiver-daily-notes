@@ -1,6 +1,6 @@
 # Rafeek — DEPI Presentation Presenter Notes
 
-**15 slides · 25:00 planned runtime · DEPI Software Testing Track · Capstone**
+**14 slides · 23:15 planned runtime · DEPI Software Testing Track · Capstone**
 
 Companion to rafeek-pitch-deck.pptx, rafeek-pitch-deck.pdf and rafeek-pitch-deck.html.
 
@@ -25,24 +25,23 @@ External report cues: test-case PDF page 6 (footer Page 5 of 61), showing TC-KEY
 | 9 | Slide 8 — Testing approach | Mahmoud Hewidy | 1:15 | Leads into the documented test cases |
 | 10 | Key Test Cases PDF | Ebrahim Ahmed | 0:45 | PDF page 6 (footer Page 5 of 61), TC-KEY-006 |
 | 11 | Slide 9 — JUnit logic demo | Mohamed Hemdan | 1:45 | Narrator: Mohamed; screen driver: Alaa |
-| 12 | Slide 10 — JUnit integration demo | Ebrahim Ahmed | 1:45 | Narrator: Ebrahim; screen driver: Alaa |
-| 13 | Slide 11 — Postman desktop demo | Alaa Shehata | 2:15 | Narrator and screen driver: Alaa |
-| 14 | Slide 12 — Java Selenium demo | Mahmoud Hewidy | 2:00 | Narrator: Mahmoud; screen driver: Alaa |
-| 15 | Slide 13 — Defect register & report | Mohamed Hemdan alone | 2:00 | Mohamed covers all 14 findings and DEF-004; no second speaker |
-| 16 | Slide 14 — Connected web app demo | Alaa Shehata | 4:15 | Narrator and screen driver: Alaa |
-| 17 | Slide 15 — Closing | Alaa Shehata | 0:30 | Thank the team and invite Q&A |
+| 12 | Slide 10 — Postman desktop demo | Alaa Shehata | 2:15 | Narrator and screen driver: Alaa |
+| 13 | Slide 11 — Java Selenium demo | Mahmoud Hewidy | 2:00 | Narrator: Mahmoud; screen driver: Alaa |
+| 14 | Slide 12 — Defect register & report | Mohamed Hemdan alone | 2:00 | Mohamed covers all 14 findings and DEF-004; no second speaker |
+| 15 | Slide 13 — Connected web app demo | Alaa Shehata | 4:15 | Narrator and screen driver: Alaa |
+| 16 | Slide 14 — Closing | Alaa Shehata | 0:30 | Thank the team and invite Q&A |
 
-**Slides: 25:00** · Add about 1:30 for GitHub and the formal test-case report, plus brief window switches. Target about 27:00 before Q&A.
+**Slides: 23:15** · Add about 1:30 for GitHub and the formal test-case report, plus brief window switches. Target about 25:15 before Q&A.
 
 ## What changed from the previous 20-slide version
 
-- Slides 1–2 are retained from the original 20-slide deck; only their footer counter denominator changes to /15.
+- Slides 1–2 are retained from the original 20-slide deck; final slide counters use the /14 denominator.
 - The problem slide remains slide 3; the solution workflow and capability summary are combined as slide 4.
 - The technology stack and application architecture are combined as slide 5.
 - Slide 6 combines the six-step daily-note workflow with the Java class diagram as an inset and concept-level OOP explanation.
 - Slide 7 is the PostgreSQL ERD. The database overview is removed; the slide focuses on ownership, corrections and medication relationships.
 - Slide 8 moves the testing strategy to directly precede the demonstrations.
-- Slides 9–12 are JUnit logic, JUnit integration, Postman and Selenium demonstrations.
+- Slides 9–11 are JUnit logic, Postman and Selenium demonstrations.
 - The old aggregate quality-results slide (700 / JaCoCo) remains omitted.
 
 ## Evidence integrity and demo safety
@@ -94,7 +93,7 @@ Name the three concepts explicitly: Encapsulation (protecting data), Inheritance
 Narrator: Alaa Shehata. Explain caregiver → recipient → notes, addenda/correction events, medication records and intake events. Emphasise the ownership relationships and how the separate correction records preserve the original note. Three supporting tables are omitted from the visual.
 
 ### Slide 8 — Testing approach
-Narrator: Mahmoud Hewidy. Connect each risk with the corresponding layer: JUnit logic, JUnit integration, Postman API contracts, and Java Selenium browser workflows. The key targets are ownership, safe retries, corrections and bilingual responsive use. The Android client also has local unit tests and instrumented UI tests for offline flow, note editing, history and RTL; the live demonstrations in this presentation focus on the web/backend path. This slide should lead into the documented test-case report, then the unit-test demos.
+Narrator: Mahmoud Hewidy. Connect each risk with the corresponding layer: JUnit unit tests, Postman API contracts, and Java Selenium browser workflows. The key targets are ownership, safe retries, corrections and bilingual responsive use. The Android client also has local unit tests and instrumented UI tests for offline flow, note editing, history and RTL; the live demonstrations in this presentation focus on the web/backend path. This slide should lead into the documented test-case report, then the unit-test demos.
 
 ### Slide 9 — JUnit logic live demo
 Narrator: Mohamed Hemdan. Alaa Shehata operates the shared screen and runs the JUnit test class; Mohamed narrates the representative method shown on the slide.
@@ -106,43 +105,27 @@ Command (runs the containing JUnit 5 test class):
 
 The test tries pain values 6, 7 and 8 against a threshold of 7. It asserts no HIGH_PAIN signal below the threshold and a HIGH signal plus banner at / above the threshold. This is a configured caregiver-review rule, not medical diagnosis.
 
-### Slide 10 — JUnit database integration live demo
-Narrator: Ebrahim Ahmed. Alaa Shehata operates the shared screen and runs the CaregiverRepositoryTest class; Ebrahim explains the simple save-and-find example.
-
-Selected test: CaregiverRepositoryTest.saveAndFindRoundtrip()
-
-Command:
-    mvn -f backend/pom.xml -Dtest=CaregiverRepositoryTest test
-
-Simple sequence:
-1. Save one caregiver using saveAndFlush().
-2. Clear the JPA persistence context so the test cannot rely on the in-memory entity.
-3. Find the caregiver again using the normalized email.
-4. Confirm the record exists and its ID matches the saved record.
-
-The class runs with @DataJpaTest against an isolated H2 database in PostgreSQL mode, with Flyway enabled. Keep the explanation simple: save → clear → find → match.
-
-### Slide 11 — Postman
+### Slide 10 — Postman
 Narrator and screen driver: Alaa Shehata. Use Postman desktop Collection Runner. Run only:
 1. Register caregiver A (expected 201 + token).
 2. Create recipient (expected 201 + ACTIVE recipient).
 3. Create recipient — blank name rejected (expected 422).
 The 422 is a passing test because invalid input is rejected. Use synthetic data and a disposable database. The broader Newman CI result is separate from the live three-request demo.
 
-### Slide 12 — Java Selenium: signup and duplicate protection
+### Slide 11 — Java Selenium: signup and duplicate protection
 Narrator: Mahmoud Hewidy. Alaa Shehata operates the shared screen. Ensure the current Rafeek web app is running at http://127.0.0.1:4174 and that Java 21, Chrome, ChromeDriver and Maven dependencies are ready. From the repository root, run:
     cd docs/testing/selenium
     ./Run-Signup-Success-Demo.sh
 The demo runs two real browser cases sequentially. TC-AUTH-003 opens Rafeek, creates a fresh synthetic account, asserts HTTP 201 Created, confirms the browser session and reaches the Caregiver workspace. TC-AUTH-004 creates another synthetic account, clears only that browser tab's session, resubmits the same email with valid password fields, then asserts HTTP 422 / DUPLICATE_EMAIL, the translated alert “An account with this email already exists. Try signing in instead.”, and no authenticated session. Latest combined Maven run: 2 tests, 0 failures, 0 errors. Both browsers close through ChromeDriver.quit().
 The preview uses in-memory H2; synthetic accounts are temporary and passwords are not persisted.
 
-### Slide 13 — Defect register / DEF-004
+### Slide 12 — Defect register / DEF-004
 Narrator: Mohamed Hemdan alone for the entire slide. Alaa opens PDF page 3; Mohamed introduces the 14 documented findings, then explains DEF-004: expected 201 vs historical 500 for typed corrections with never-recorded fields, fixed by mapping nulls to NOT_RECORDED / NOT_ASSERTED and verified by 18/18 focused controller tests. Do not stage the old failure.
 
-### Slide 14 — Connected web application demo
+### Slide 13 — Connected web application demo
 Narrator and screen operator: Alaa Shehata. Use only synthetic data. Start with a prepared session, select a prepared recipient, create a short note, save and retrieve history, add a correction, and show the original note plus separate correction event. If the live app fails, be transparent and use prepared screenshots as a fallback.
 
-### Slide 15 — Closing
+### Slide 14 — Closing
 Deliver the closing sentence, thank the supervisor, training partner and teammates, then invite questions.
 
 ## Prepared Q&A
@@ -165,7 +148,7 @@ AI actions are explicitly requested by the caregiver and use a Bring Your Own Ke
 
 ## Before presenting
 
-- [ ] Verify the assigned speakers: Alaa (1–2, GitHub, 6–7, 11, 14–15); Mahmoud (3–4, 8, 12); Ebrahim (5, Key Test Cases, 10); Mohamed (9, 13). Confirm Slide 2 and Slide 13 each have one speaker only, and all slide counters end in /15.
+- [ ] Verify the assigned speakers: Alaa (1–2, GitHub, 6–7, 10, 13–14); Mahmoud (3–4, 8, 11); Ebrahim (5, Key Test Cases); Mohamed (9, 12). Confirm Slide 2 and Slide 12 each have one speaker only, and all slide counters end in /14.
 - [ ] Open [the full-size class diagram](assets/backend-class-diagram.png) in a separate window before presenting. The inset on slide 6 is intentionally compact; switch to the full-resolution diagram if the panel asks to inspect class names or relationships during Q&A. Also open the PostgreSQL ERD and defect report.
 - [ ] Run both focused JUnit tests once before the event.
 - [ ] Start Spring Boot on a disposable database, import the Postman collection and prepare the three selected requests.
