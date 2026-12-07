@@ -20,6 +20,8 @@
 | docs/pitch/restructure_first_pass.py | Rebuilds the 14-slide deck from the historical 20-slide source and omits the JUnit database-integration demo |
 | docs/pitch/build_revised_html.py | Generates 14 HTML slides and JPG assets from the current 14-page PDF |
 
+**Legacy files:** `build_chapter.py`, `build_opening.py`, `update_chapter_docs.py`, `update_chapter_html.py`, `update_opening_html.py`, and the older speaking-script variants are retained for historical reference only. Do not run them or treat them as the current presentation source.
+
 ## Current structure
 
 - Slides 1–2: original cover and team slides retained; Alaa is the only speaker on slide 2 and introduces all four team members and their responsibilities.
