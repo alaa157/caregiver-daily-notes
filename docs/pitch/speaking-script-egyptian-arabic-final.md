@@ -1,6 +1,6 @@
 # رفيق — سكريبت العرض بالمصري (النسخة الرئيسية)
 
-**DEPI · Software Testing · 15 سلايد · حوالي 27 دقيقة بالانتقالات والعروض الخارجية**
+**DEPI · Software Testing · 14 سلايد · حوالي 25 دقيقة بالانتقالات والعروض الخارجية**
 
 السكريبت ده هو النسخة الرئيسية للأربعة. الكلام اللي بين علامتي اقتباس هو اللي هيتقال. السطور اللي بتبدأ بـ **علاء — الشاشة** دي تعليمات تنفيذ، مش كلام يتقال.
 
@@ -15,10 +15,10 @@
 
 | الشخص | مسؤوليته في العرض |
 |---|---|
-| **علاء** | مقدم العرض ومسؤول الشاشة الوحيد؛ Slides 1–2، جولة GitHub، Slides 6–7، Postman في Slide 11، الـ Full Demo في Slide 14، والختام |
-| **محمود** | Slide 3 — المشكلة، Slide 4 — الحل والـ Preview، Slide 8 — Testing Approach، وSlide 12 — Selenium |
-| **إبراهيم** | Slide 5 — Tech Stack، تقرير Key Test Cases، وSlide 10 — JUnit Database Integration |
-| **محمد** | Slide 9 — JUnit Logic، وSlide 13 بالكامل — Defect Report وDEF-004 |
+| **علاء** | مقدم العرض ومسؤول الشاشة الوحيد؛ Slides 1–2، جولة GitHub، Slides 6–7، Postman في Slide 10، الـ Full Demo في Slide 13، والختام Slide 14 |
+| **محمود** | Slide 3 — المشكلة، Slide 4 — الحل والـ Preview، Slide 8 — Testing Approach، وSlide 11 — Selenium |
+| **إبراهيم** | Slide 5 — Tech Stack، وتقرير Key Test Cases PDF |
+| **محمد** | Slide 9 — JUnit Logic، وSlide 12 بالكامل — Defect Report وDEF-004 |
 
 **مهم جداً:** علاء هو الوحيد اللي بيمسك الشاشة طول العرض. محدش من التلاتة يفتح نافذة أو يغيّر السلايد أو يشارك شاشة. المتحدث يشرح، وعلاء ينفّذ.
 
@@ -34,7 +34,7 @@
    docs/testing/rafeek-test-cases.pdf
    وخليه جاهز على PDF page 6، اللي ظاهر في الفوتر بتاعها Page 5 of 61. دي حالة TC-KEY-006.
 5. Terminal — افتحه من repository root، وجاهز لأوامر JUnit.
-6. Postman Desktop — افتح Collection Runner، واختار الـ 3 requests المذكورين في Slide 11. راجع baseUrl قبل العرض.
+6. Postman Desktop — افتح Collection Runner، واختار الـ 3 requests المذكورين في Slide 10. راجع baseUrl قبل العرض.
 7. Selenium — افتح Terminal من repository root، واتأكد إن تطبيق Rafeek شغال على:
    http://127.0.0.1:4174
    استخدم Java 21 وChrome/ChromeDriver، وشغّل Java Maven demo من مجلد docs/testing/selenium.
@@ -70,14 +70,13 @@
 | 9 | Slide 8 — Testing Approach | محمود | 1:15 |
 | 10 | Key Test Cases PDF | إبراهيم، وعلاء يحرّك الشاشة | 0:45 |
 | 11 | Slide 9 — JUnit Logic | محمد، وعلاء يشغّل | 1:45 |
-| 12 | Slide 10 — JUnit Integration | إبراهيم، وعلاء يشغّل | 1:45 |
-| 13 | Slide 11 — Postman | علاء | 2:15 |
-| 14 | Slide 12 — Selenium | محمود، وعلاء يشغّل | 2:00 |
-| 15 | Slide 13 — Defects PDF وDEF-004 | محمد وحده | 2:00 |
-| 16 | Slide 14 — Full Web App Demo | علاء يشرح ويشغّل | 4:15 |
-| 17 | Slide 15 — Closing | علاء | 0:30 |
+| 12 | Slide 10 — Postman | علاء | 2:15 |
+| 13 | Slide 11 — Selenium | محمود، وعلاء يشغّل | 2:00 |
+| 14 | Slide 12 — Defects PDF وDEF-004 | محمد وحده | 2:00 |
+| 15 | Slide 13 — Full Web App Demo | علاء يشرح ويشغّل | 4:15 |
+| 16 | Slide 14 — Closing | علاء | 0:30 |
 
-الوقت المتوقع حوالي 27 دقيقة مع فتح الملفات والتنقل. الأسئلة بعد العرض.
+الوقت المتوقع حوالي 25 دقيقة مع فتح الملفات والتنقل. الأسئلة بعد العرض.
 
 ---
 
@@ -311,34 +310,7 @@
 
 **علاء — الشاشة:** ارجع PowerPoint واعرض Slide 10.
 
-## 12) Slide 10 — JUnit Database Integration
-**المتحدث: إبراهيم · علاء يشغّل · 1:45**
-
-**إبراهيم يقول:**
-
-"المثال ده بيختبر إننا نقدر نحفظ بيانات شخص ونرجع نجيبها تاني.
-
-في الأول بنحفظ الشخص. بعد كده بنفضّي الذاكرة المؤقتة اللي كانت محتفظة بالبيانات.
-
-بعدها بندوّر عليه بالإيميل، ونتأكد إننا لقيناه وإنه نفس الشخص اللي حفظناه.
-
-يعني ببساطة: حفظنا البيانات، طلبناها من قاعدة البيانات من جديد، واتأكدنا إنها رجعت صح.
-
-والاختبار ده بيشتغل على قاعدة بيانات مؤقتة مخصصة للاختبارات."
-
-**علاء — الشاشة:**
-- من repository root شغّل:
-
-    mvn -f backend/pom.xml -Dtest=CaregiverRepositoryTest test
-
-- اعرض نتيجة الاختبار بعد انتهاء الأمر.
-- الكود اللي على السلايد هو مثال saveAndFindRoundtrip فقط، لكن الأمر بيشغّل test class بالكامل.
-
-**إبراهيم يسلّم لعلاء:** "كده شفنا اختبار القواعد واختبار حفظ البيانات. دلوقتي علاء هيجرب معاكم طلبات النظام من خلال Postman."
-
-**علاء — الشاشة:** ارجع PowerPoint واعرض Slide 11.
-
-## 13) Slide 11 — Postman API Testing
+## 12) Slide 10 — Postman API Testing
 **المتحدث: علاء · 2:15**
 
 **علاء يقول:**
@@ -364,9 +336,9 @@
 
 **علاء يسلّم لمحمود:** "بعد ما جرّبنا الخطوات دي، محمود هيورينا اختبار بينفذ خطوات المستخدم على المتصفح تلقائي."
 
-**علاء — الشاشة:** ارجع PowerPoint واعرض Slide 12.
+**علاء — الشاشة:** ارجع PowerPoint واعرض Slide 11.
 
-## 14) Slide 12 — Java Selenium: Signup + Duplicate Protection
+## 13) Slide 11 — Java Selenium: Signup + Duplicate Protection
 **المتحدث: محمود · علاء يشغّل · 2:00**
 
 **محمود يقول:**
@@ -403,9 +375,9 @@
 
 **محمود يسلّم لمحمد:** "بعد ما اختبرنا إنشاء الحساب ومنع تكراره، محمد هيعرض مثال لمشكلة اكتشفناها وسجلناها واتصلحت."
 
-**الرجوع للعرض:** ارجع PowerPoint واعرض Slide 13.
+**الرجوع للعرض:** ارجع PowerPoint واعرض Slide 12.
 
-## 15) Slide 13 — Defect Register & Report
+## 14) Slide 12 — Defect Register & Report
 **المتحدث: محمد وحده · 2:00**
 
 **علاء — الشاشة:** افتح docs/testing/rafeek-defects-report.pdf على PDF page 3، اللي فيها DEF-004.
@@ -428,9 +400,9 @@
 
 **محمد يسلّم لعلاء:** "دلوقتي علاء هيرجع للتطبيق ويوريكم رحلة كاملة من تسجيل الملاحظة لحد مراجعة التصحيح."
 
-**علاء — الشاشة:** ارجع PowerPoint واعرض Slide 14.
+**علاء — الشاشة:** ارجع PowerPoint واعرض Slide 13.
 
-## 16) Slide 14 — Full Web Application Demo
+## 15) Slide 13 — Full Web Application Demo
 **المتحدث: علاء وحده، وهو كمان مسؤول عن الشاشة · 4:15**
 
 **علاء يقول في البداية:**
@@ -463,9 +435,9 @@
 
 دي الفكرة الأساسية في رفيق: نسجل المعلومة ونحافظ عليها، وأي تعديل يفضل واضح."
 
-**علاء — الشاشة:** ورّي الأصل والتصحيح في الـ History، وبعدها ارجع PowerPoint إلى Slide 15.
+**علاء — الشاشة:** ورّي الأصل والتصحيح في الـ History، وبعدها ارجع PowerPoint إلى Slide 14.
 
-## 17) Slide 15 — Closing
+## 16) Slide 14 — Closing
 **المتحدث: علاء · 0:30**
 
 "في النهاية، رفيق بيساعد إن ملاحظات الرعاية تبقى في مكان واحد، ونقدر نرجعلها ونعرف أي تعديل حصل فيها.
