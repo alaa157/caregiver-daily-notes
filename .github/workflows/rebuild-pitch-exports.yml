@@ -87,4 +87,6 @@ jobs:
             exit 0
           fi
           git commit -m "docs(pitch): regenerate 14-slide PDF and HTML exports [skip pitch export]"
+          git fetch origin main
+          git rebase origin/main
           git push origin HEAD:main
