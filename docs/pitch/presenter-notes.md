@@ -48,7 +48,7 @@ External report cues: test-case PDF page 6 (footer Page 5 of 61), showing TC-KEY
 
 - The deck intentionally contains no 700-test total or JaCoCo coverage percentages. Do not reintroduce them in speech.
 - Java stack slide keeps Maven and JUnit 5 but omits JaCoCo.
-- Slide 12 now demonstrates two current-app Java Selenium cases: TC-AUTH-003 creates a synthetic account and verifies HTTP 201, stored session and Caregiver workspace access; TC-AUTH-004 resubmits that email and verifies HTTP 422 / DUPLICATE_EMAIL, the accessible translated alert, and no authenticated session.
+- Slide 11 demonstrates two current-app Java Selenium cases: TC-AUTH-003 creates a synthetic account and verifies HTTP 201, stored session and Caregiver workspace access; TC-AUTH-004 resubmits that email and verifies HTTP 422 / DUPLICATE_EMAIL, the accessible translated alert, and no authenticated session.
 - The preview backend uses an in-memory H2 database; synthetic accounts are ephemeral and are removed when that preview backend restarts. Passwords are generated per run and never printed or persisted.
 - The two live signup cases pass together with 2 tests, 0 failures and 0 errors. Keep the spoken demo focused on these current-app results.
 - Use synthetic caregivers, recipients and records only. Never show real care-recipient data, passwords, JWT tokens or provider keys.
@@ -150,7 +150,7 @@ AI actions are explicitly requested by the caregiver and use a Bring Your Own Ke
 
 - [ ] Verify the assigned speakers: Alaa (1–2, GitHub, 6–7, 10, 13–14); Mahmoud (3–4, 8, 11); Ebrahim (5, Key Test Cases); Mohamed (9, 12). Confirm Slide 2 and Slide 12 each have one speaker only, and all slide counters end in /14.
 - [ ] Open [the full-size class diagram](assets/backend-class-diagram.png) in a separate window before presenting. The inset on slide 6 is intentionally compact; switch to the full-resolution diagram if the panel asks to inspect class names or relationships during Q&A. Also open the PostgreSQL ERD and defect report.
-- [ ] Run both focused JUnit tests once before the event.
+- [ ] Run the focused JUnit logic test class once before the event.
 - [ ] Start Spring Boot on a disposable database, import the Postman collection and prepare the three selected requests.
 - [ ] Start the current web app on http://127.0.0.1:4174 and run docs/testing/selenium/Run-Signup-Success-Demo.sh once before presenting. Keep artifacts/caregiver-signup-registration-java-selenium.mp4 ready as a fallback.
 - [ ] Prepare a synthetic caregiver, recipient and note for the live web demo.
