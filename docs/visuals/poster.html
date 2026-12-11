@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rafeek — DEPI Capstone Exhibition Poster (A1)</title>
+<style>
+  @page { size: 600mm 847mm; margin: 0; }
+
+  :root {
+    --paper:  #F7F6F3;
+    --white:  #FFFFFF;
+    --pine:   #285B45;
+    --dark:   #16382B;
+    --clay:   #C77F68;
+    --muted:  #59695F;
+    --border: #DFDCD3;
+    --tint:   #EDF1EB;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 600mm;
+    height: 847mm;
+    overflow: hidden;
+    background: var(--paper);
+  }
+
+  body {
+    font-family: "DM Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+    color: var(--dark);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    position: relative;
+    width: 600mm;
+    height: 847mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  /* ============ HERO ============ */
+  .hero {
+    flex: none;
+    height: 262mm;
+    padding: 30mm 20mm 0;
+    position: relative;
+    background:
+      radial-gradient(300mm 250mm at 74% 44%, rgba(130,190,160,0.20) 0%, rgba(130,190,160,0) 62%),
+      radial-gradient(430mm 300mm at 4% -12%, rgba(95,155,125,0.28) 0%, rgba(95,155,125,0) 60%),
+      linear-gradient(152deg, #2E6549 0%, #1B4434 50%, #112E1F 100%);
+    overflow: hidden;
+  }
+
+  .halo {
+    position: absolute;
+    width: 440mm;
+    height: 440mm;
+    left: 262mm;
+    top: 58mm;
+    opacity: 0.085;
+  }
+
+  .lock { display: flex; align-items: center; gap: 13mm; }
+  .lock svg.mark { width: 52mm; height: 52mm; flex: none; }
+  .wm {
+    font-size: 112pt;
+    font-weight: 700;
+    letter-spacing: -0.032em;
+    line-height: 0.86;
+    color: #fff;
+  }
+  .ar {
+    font-family: "IBM Plex Sans Arabic", sans-serif;
+    font-size: 38pt;
+    font-weight: 500;
+    color: var(--clay);
+    margin-top: 5mm;
+    line-height: 1;
+  }
+
+  .rule { width: 40mm; height: 1.3mm; background: var(--clay); margin-top: 21mm; }
+
+  .tagline {
+    margin-top: 15mm;
+    font-size: 47pt;
+    font-weight: 500;
+    line-height: 1.16;
+    letter-spacing: -0.02em;
+    color: #fff;
+    width: 350mm;
+  }
+
+  .idea {
+    margin-top: 15mm;
+    font-size: 21.5pt;
+    line-height: 1.42;
+    color: rgba(255,255,255,0.76);
+    width: 330mm;
+  }
+
+  .who {
+    margin-top: 9mm;
+    display: flex;
+    align-items: center;
+    gap: 4mm;
+    font-size: 18pt;
+    letter-spacing: 0.01em;
+    color: rgba(255,255,255,0.60);
+  }
+  .who::before {
+    content: "";
+    width: 3mm; height: 3mm;
+    border-radius: 50%;
+    background: var(--clay);
+    flex: none;
+  }
+
+  .tech {
+    position: absolute;
+    left: 20mm;
+    bottom: 14mm;
+    width: 372mm;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4mm 8mm;
+    font-size: 11.5pt;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.55);
+  }
+  .tech b { color: rgba(255,255,255,0.92); font-weight: 700; }
+
+  /* ============ PHONE ============ */
+  .phone {
+    position: absolute;
+    left: 405mm;
+    top: 84mm;
+    width: 148mm;
+    z-index: 6;
+  }
+  .screen {
+    border-radius: 13mm;
+    overflow: hidden;
+    border: 3.2mm solid #0E2118;
+    background: #000;
+    box-shadow:
+      0 16mm 34mm -12mm rgba(6,24,16,0.62),
+      0 3mm 9mm -3mm rgba(6,24,16,0.35),
+      0 0 0 0.5mm rgba(255,255,255,0.14);
+  }
+  .screen img { display: block; width: 100%; height: auto; }
+  .pcap {
+    margin-top: 6mm;
+    font-size: 12.5pt;
+    line-height: 1.35;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  /* ============ SHARED ============ */
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 5mm;
+    font-size: 11.5pt;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--clay);
+  }
+  .kicker::after { content: ""; flex: 1; height: 0.5mm; background: #D8D3C7; }
+
+  h2 {
+    font-size: 33pt;
+    font-weight: 700;
+    letter-spacing: -0.022em;
+    line-height: 1.06;
+    margin-top: 4mm;
+  }
+
+  /* ============ TOP ============ */
+  .top {
+    flex: none;
+    padding: 0 20mm;
+    display: grid;
+    grid-template-columns: 165mm 165mm;
+    column-gap: 15mm;
+  }
+
+  .prob { margin-top: 9mm; display: flex; flex-direction: column; gap: 7.5mm; }
+  .prob li {
+    list-style: none;
+    position: relative;
+    padding-left: 8mm;
+    font-size: 19.5pt;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+  .prob li::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 3.2mm;
+    width: 3.4mm; height: 3.4mm;
+    border-radius: 50%;
+    background: var(--clay);
+  }
+  .prob li b { color: var(--dark); font-weight: 700; }
+
+  .flead {
+    margin-top: 8mm;
+    font-size: 18pt;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+
+  .fgrid {
+    margin-top: 8mm;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4mm;
+  }
+  .fgrid span {
+    border: 0.5mm solid #D5DACE;
+    background: var(--white);
+    border-radius: 2.5mm;
+    padding: 5.4mm 5mm;
+    font-size: 16.5pt;
+    font-weight: 500;
+    color: var(--dark);
+    display: flex;
+    align-items: center;
+    gap: 3mm;
+  }
+  .fgrid span::before {
+    content: "";
+    width: 3mm; height: 3mm;
+    border-radius: 50%;
+    background: var(--clay);
+    flex: none;
+  }
+
+  /* ============ STEPS ============ */
+  .steps { flex: none; padding: 0 20mm; }
+  .sgrid {
+    margin-top: 10mm;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6mm;
+    position: relative;
+  }
+  .sgrid::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0;
+    top: 8mm;
+    height: 0.5mm;
+    background: #D8D3C7;
+  }
+  .step { position: relative; }
+  .step .n {
+    position: relative;
+    z-index: 1;
+    width: 16mm; height: 16mm;
+    border-radius: 50%;
+    background: var(--pine);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 14pt;
+    font-weight: 700;
+    box-shadow: 0 0 0 3.4mm var(--paper);
+  }
+  .step h3 {
+    margin-top: 6mm;
+    font-size: 21pt;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.1;
+  }
+  .step p {
+    margin-top: 3mm;
+    font-size: 15.5pt;
+    line-height: 1.36;
+    color: var(--muted);
+  }
+
+  /* ============ SAFETY ============ */
+  .safety {
+    flex: none;
+    padding: 15mm 20mm 17mm;
+    background:
+      radial-gradient(320mm 190mm at 94% 0%, rgba(199,127,104,0.16) 0%, rgba(199,127,104,0) 70%),
+      linear-gradient(120deg, #1B4434 0%, #14352A 55%, #112E1F 100%);
+    color: #fff;
+  }
+  .safety .kicker { color: var(--clay); }
+  .safety .kicker::after { background: rgba(255,255,255,0.22); }
+  .safety h2 { color: #fff; font-size: 34pt; }
+
+  .srules {
+    margin-top: 10mm;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10mm;
+  }
+  .srule { border-left: 0.8mm solid rgba(199,127,104,0.55); padding-left: 5mm; }
+  .srule b { display: block; font-size: 18.5pt; font-weight: 700; line-height: 1.16; }
+  .srule span {
+    display: block;
+    margin-top: 3mm;
+    font-size: 14.5pt;
+    line-height: 1.34;
+    color: rgba(255,255,255,0.68);
+  }
+
+  /* ============ BRAND ============ */
+  .brand {
+    flex: none;
+    position: relative;
+    overflow: hidden;
+    padding: 18mm 20mm;
+    background:
+      radial-gradient(300mm 210mm at 92% 8%, rgba(199,127,104,0.11) 0%, rgba(199,127,104,0) 70%),
+      radial-gradient(260mm 200mm at 4% 96%, rgba(40,91,69,0.07) 0%, rgba(40,91,69,0) 68%),
+      var(--tint);
+  }
+  .bghost {
+    position: absolute;
+    right: 16mm;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: "IBM Plex Sans Arabic", sans-serif;
+    font-size: 148pt;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--pine);
+    opacity: 0.075;
+    pointer-events: none;
+  }
+  .bwrap {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 84mm 1fr;
+    gap: 26mm;
+    align-items: center;
+  }
+  .bmark svg { width: 84mm; height: 84mm; display: block; }
+  .brand h2 { font-size: 35pt; margin-top: 4mm; }
+  .brand p {
+    margin-top: 7mm;
+    font-size: 16.5pt;
+    line-height: 1.46;
+    color: var(--muted);
+    max-width: 335mm;
+  }
+  .bname {
+    margin-top: 8mm;
+    font-size: 16pt;
+    color: var(--muted);
+  }
+  .bname b {
+    font-family: "IBM Plex Sans Arabic", sans-serif;
+    font-size: 23pt;
+    font-weight: 600;
+    color: var(--clay);
+    line-height: 1;
+    margin-right: 2mm;
+  }
+  .bname i { font-style: italic; color: var(--dark); }
+
+  /* ============ FOOTER ============ */
+  .ftr {
+    flex: none;
+    height: 54mm;
+    background: #EFEEE8;
+    border-top: 1.2mm solid var(--clay);
+    padding: 0 20mm;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 14mm;
+  }
+  .fleft { display: flex; align-items: center; gap: 6mm; }
+  .fleft img { height: 24mm; width: auto; display: block; }
+  .fleft .ft { font-size: 11.5pt; line-height: 1.38; color: var(--muted); }
+  .fleft .ft b { display: block; font-size: 12pt; color: var(--dark); letter-spacing: 0.04em; }
+
+  .fmid { text-align: center; }
+  .fmid .names { font-size: 15pt; font-weight: 500; color: var(--dark); }
+  .fmid .names i { font-style: normal; color: var(--clay); padding: 0 3.5mm; }
+  .fmid .meta { margin-top: 2.5mm; font-size: 11.5pt; color: var(--muted); }
+
+  .fright { display: flex; align-items: center; gap: 5mm; }
+  .fright img { width: 25mm; height: 25mm; display: block; }
+  .fright .url { font-size: 10.5pt; line-height: 1.42; color: var(--muted); text-align: right; }
+  .fright .url b { display: block; font-size: 11.5pt; color: var(--dark); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <svg class="halo" viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="99" fill="none" stroke="#FFFFFF" stroke-width="0.5"/>
+      <circle cx="100" cy="100" r="74" fill="none" stroke="#FFFFFF" stroke-width="0.28"/>
+    </svg>
+
+    <div class="lock">
+      <svg class="mark" viewBox="0 0 96 96" aria-hidden="true">
+        <g fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round">
+          <path d="M48 16a32 32 0 0 1 30 21"/>
+          <path d="M80 48a32 32 0 0 1-21 30"/>
+          <path d="M48 80a32 32 0 0 1-30-21"/>
+          <path d="M16 48a32 32 0 0 1 21-30"/>
+        </g>
+        <circle cx="48" cy="48" r="6.4" fill="#C77F68"/>
+      </svg>
+      <div>
+        <div class="wm">Rafeek</div>
+        <div class="ar">رفيق</div>
+      </div>
+    </div>
+
+    <div class="rule"></div>
+
+    <p class="tagline">A companion in every<br>moment of care</p>
+
+    <p class="idea">Structured daily care notes, a history that cannot be rewritten, and an AI that is never allowed to overrule a safety flag.</p>
+
+    <p class="who">For family caregivers — not clinicians, not hospitals.</p>
+
+    <div class="tech">
+      <span><b>Web</b> React 18 · TypeScript</span>
+      <span><b>Android</b> Kotlin · Compose · Room</span>
+      <span><b>API</b> Java 21 · Spring Boot</span>
+      <span><b>Data</b> PostgreSQL</span>
+      <span><b>AI</b> BYOK</span>
+      <span><b>Test</b> JUnit 5 · Postman · Selenium</span>
+    </div>
+  </section>
+
+  <!-- ================= PHONE ================= -->
+  <figure class="phone">
+    <div class="screen">
+      <img src="../screenshots/android/04-note-editor-laila-filled.png" alt="Rafeek note editor with pain scale, medication and bilingual free text">
+    </div>
+    <figcaption class="pcap">One note, in the caregiver's own words — English, Arabic, or both.</figcaption>
+  </figure>
+
+  <!-- ================= PROBLEM / FIELDS ================= -->
+  <section class="top">
+    <div>
+      <div class="kicker">The problem</div>
+      <h2>What gets lost<br>between visits</h2>
+      <ul class="prob">
+        <li><b>Observations live in memory, chat threads and paper.</b> The detail that matters is gone by the next visit.</li>
+        <li><b>Generic AI is confident and ungrounded</b> — and at its most dangerous the moment a real red flag appears.</li>
+        <li><b>Caregivers need a record they can trust,</b> not another form to fill in.</li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="kicker">One note, eight fields</div>
+      <h2>The same shape<br>every day</h2>
+      <p class="flead">A note is never free-form. Eight fixed fields mean a week of notes can be compared — not just read.</p>
+      <div class="fgrid">
+        <span>Mood</span>
+        <span>Appetite</span>
+        <span>Sleep</span>
+        <span>Mobility</span>
+        <span>Medication</span>
+        <span>Pain score</span>
+        <span>Falls</span>
+        <span>Free text</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STEPS ================= -->
+  <section class="steps">
+    <div class="kicker">How it works</div>
+    <div class="sgrid">
+      <div class="step"><div class="n">1</div><h3>Sign in</h3><p>Caregiver-scoped workspace. Each account sees only its own recipients.</p></div>
+      <div class="step"><div class="n">2</div><h3>Record</h3><p>One note a day, in English, Arabic, or a mix of both.</p></div>
+      <div class="step"><div class="n">3</div><h3>Preserve</h3><p>Corrections are appended. The original is never overwritten.</p></div>
+      <div class="step"><div class="n">4</div><h3>Summarize</h3><p>The model reads the period, not a single day, and cites its notes.</p></div>
+      <div class="step"><div class="n">5</div><h3>Plan</h3><p>Accept, edit or dismiss. Every version stays in the record.</p></div>
+      <div class="step"><div class="n">6</div><h3>Flag</h3><p>Falls, high pain, missed doses and poor appetite raise signals.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= SAFETY ================= -->
+  <section class="safety">
+    <div class="kicker">Safety by design</div>
+    <h2>Four rules the model cannot break</h2>
+
+    <div class="srules">
+      <div class="srule"><b>The backend is the authority</b><span>Clients render decisions; they never make them.</span></div>
+      <div class="srule"><b>History is append-only</b><span>A note is immutable once written. Corrections add, never replace.</span></div>
+      <div class="srule"><b>The model never holds the pen</b><span>It may raise urgency. It can never lower or remove a flag.</span></div>
+      <div class="srule"><b>Medication is hard-locked</b><span>A plan's list comes from the server baseline, never from model output.</span></div>
+    </div>
+  </section>
+
+  <!-- ================= BRAND ================= -->
+  <section class="brand">
+    <div class="bghost" aria-hidden="true">رفيق</div>
+    <div class="bwrap">
+      <div class="bmark">
+        <svg viewBox="0 0 96 96" aria-hidden="true">
+          <g fill="none" stroke="#285B45" stroke-width="10" stroke-linecap="round">
+            <path d="M48 16a32 32 0 0 1 30 21"/>
+            <path d="M80 48a32 32 0 0 1-21 30"/>
+            <path d="M48 80a32 32 0 0 1-30-21"/>
+            <path d="M16 48a32 32 0 0 1 21-30"/>
+          </g>
+          <circle cx="48" cy="48" r="6.4" fill="#C77F68"/>
+        </svg>
+      </div>
+
+      <div>
+        <div class="kicker">The Gather</div>
+        <h2>Separate observations,<br>one picture.</h2>
+        <p>Four arcs sit around a shared centre. No fragment claims to be the whole — the gap between them is as deliberate as the mark itself. It is how a month of scattered notes becomes one view of a person.</p>
+        <div class="bname"><b>رفيق</b> — Arabic for <i>a companion</i>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="ftr">
+    <div class="fleft">
+      <img src="../pitch/assets/depi-logo.png" alt="Digital Egypt Pioneers Initiative">
+      <div class="ft"><b>DEPI · Software Testing</b>Digital Egypt Pioneers Initiative<br>Capstone 2026 · MIT License</div>
+    </div>
+
+    <div class="fmid">
+      <div class="names">Alaa Shehata<i>·</i>Ebrahim Ahmed<i>·</i>Mahmoud Hewidy<i>·</i>Mohamed Hemdan</div>
+      <div class="meta">Supervisor Mina Yonan · Training partner GlobalKnowledge</div>
+    </div>
+
+    <div class="fright">
+      <img src="qr-repo.svg" alt="QR code to the Rafeek repository">
+      <div class="url"><b>github.com</b>/alaa157/<br>caregiver-daily-notes</div>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

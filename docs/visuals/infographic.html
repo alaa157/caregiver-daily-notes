@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rafeek — Project Infographic</title>
+<style>
+  @page { size: 1200px 3370px; margin: 0; }
+
+  * { box-sizing: border-box; }
+
+  :root {
+    --pine:   #285B45;
+    --dark:   #1D4635;
+    --clay:   #C77F68;
+    --ink:    #213B32;
+    --muted:  #59695F;
+    --border: #DDE4D8;
+    --soft:   #EEF2E8;
+    --paper:  #F7F6F3;
+    --white:  #FFFFFF;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 1200px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "DM Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    -webkit-font-smoothing: antialiased;
+    font-kerning: normal;
+  }
+
+  .sheet {
+    width: 1200px;
+    height: 3370px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  /* ---------------- header ---------------- */
+  .hero {
+    flex: none;
+    background: var(--pine);
+    color: #fff;
+    padding: 46px 72px 42px;
+    position: relative;
+    overflow: hidden;
+  }
+  .gather {
+    position: absolute;
+    right: -130px;
+    top: -170px;
+    width: 620px;
+    height: 620px;
+    opacity: 0.08;
+  }
+  .brandrow { display: flex; align-items: center; gap: 26px; position: relative; z-index: 1; }
+  .markbox {
+    width: 88px; height: 88px;
+    background: #fff;
+    border-radius: 22px;
+    display: grid; place-items: center;
+    flex: none;
+  }
+  .markbox svg { width: 60px; height: 60px; }
+  .wordmark { font-size: 82px; font-weight: 700; letter-spacing: -0.032em; line-height: 0.86; }
+  .arabic {
+    font-family: "IBM Plex Sans Arabic", sans-serif;
+    font-size: 29px; font-weight: 500; line-height: 1;
+    margin-top: 10px; color: #DCE5D6; direction: rtl;
+  }
+  .tagline {
+    position: relative; z-index: 1;
+    margin: 30px 0 0;
+    font-size: 31px; line-height: 1.3; color: #DCE5D6; letter-spacing: -0.006em;
+  }
+  .badges { position: relative; z-index: 1; display: flex; gap: 12px; margin-top: 26px; }
+  .badge {
+    border: 1.5px solid rgba(255,255,255,0.4);
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-size: 15px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: #EDF2E9;
+  }
+
+  /* ---------------- section frame ---------------- */
+  section { flex: none; padding: 34px 72px; }
+  .sec-head { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
+  .sec-num {
+    font-size: 17px; font-weight: 700; letter-spacing: 0.14em;
+    color: var(--clay);
+  }
+  .sec-head h2 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--dark);
+    line-height: 1.1;
+  }
+  .sec-head .rule { flex: 1; height: 1.5px; background: var(--border); }
+
+  p { margin: 0; font-size: 25px; line-height: 1.45; color: var(--ink); }
+
+  /* ---------------- 01 problem ---------------- */
+  .problem { background: var(--paper); }
+  .pitem { display: grid; grid-template-columns: 46px 1fr; gap: 20px; margin-bottom: 16px; }
+  .pitem:last-child { margin-bottom: 0; }
+  .pitem .bar { width: 46px; height: 3px; background: var(--clay); margin-top: 16px; border-radius: 2px; }
+  .pitem p { font-size: 25px; line-height: 1.4; }
+  .pitem b { color: var(--dark); font-weight: 700; }
+
+  /* ---------------- 02 capabilities ---------------- */
+  .caps { background: var(--white); }
+  .cap {
+    display: grid;
+    grid-template-columns: 62px 1fr;
+    gap: 22px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: start;
+  }
+  .cap:last-child { border-bottom: none; padding-bottom: 0; }
+  .cap .n {
+    font-size: 19px; font-weight: 700; color: var(--clay);
+    letter-spacing: 0.06em; padding-top: 6px;
+  }
+  .cap .t { font-size: 25px; line-height: 1.3; }
+  .cap .t b { font-weight: 700; color: var(--dark); }
+
+  /* ---------------- 03 steps ---------------- */
+  .steps { background: var(--paper); }
+  .stepgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .step {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 22px 20px;
+  }
+  .step .top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .step .dot {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--pine); color: #fff;
+    font-size: 17px; font-weight: 700;
+    display: grid; place-items: center;
+    flex: none;
+  }
+  .step .t { font-size: 23px; font-weight: 700; color: var(--dark); line-height: 1.2; }
+  .step .d { font-size: 19px; line-height: 1.38; color: var(--muted); }
+
+  /* ---------------- 04 safety ---------------- */
+  .safety { background: var(--pine); color: #fff; }
+  .safety .sec-head h2 { color: #fff; }
+  .safety .sec-head .rule { background: rgba(255,255,255,0.22); }
+  .safety .sec-num { color: #E0A08C; }
+  .sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .srule {
+    border: 1.5px solid rgba(255,255,255,0.18);
+    border-radius: 16px;
+    padding: 18px 22px;
+    background: rgba(255,255,255,0.04);
+  }
+  .srule .t { font-size: 22px; font-weight: 700; line-height: 1.22; margin-bottom: 8px; color: #fff; }
+  .srule .d { font-size: 18px; line-height: 1.38; color: #CFDCC8; }
+  .srule.wide { grid-column: 1 / -1; }
+
+  /* ---------------- 05 stack ---------------- */
+  .hood { background: var(--white); }
+  .srow {
+    display: grid;
+    grid-template-columns: 190px 1fr;
+    gap: 24px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: baseline;
+  }
+  .srow:last-child { border-bottom: none; padding-bottom: 0; }
+  .srow .k {
+    font-size: 16px; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--pine);
+  }
+  .srow .v { font-size: 22px; line-height: 1.3; }
+  .srow .v em { font-style: normal; color: var(--muted); font-size: 18px; display: block; margin-top: 3px; }
+
+  /* ---------------- 06 testing ---------------- */
+  .testing { background: var(--soft); }
+  .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .num {
+    background: var(--white);
+    border: 1px solid #D3DDC9;
+    border-radius: 16px;
+    padding: 18px 22px;
+  }
+  .num .n {
+    font-size: 54px; font-weight: 700; line-height: 1;
+    color: var(--pine); letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums;
+  }
+  .num .l { font-size: 16px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-top: 10px; }
+  .num .s { font-size: 16px; color: var(--muted); margin-top: 4px; }
+  .strip {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px;
+  }
+  .pill {
+    border: 1.5px solid #C9D4BF;
+    border-radius: 14px;
+    padding: 14px 20px;
+    display: flex; align-items: baseline; gap: 12px;
+    background: rgba(255,255,255,0.55);
+  }
+  .pill b { font-size: 30px; font-weight: 700; color: var(--dark); line-height: 1; font-variant-numeric: tabular-nums; }
+  .pill span { font-size: 17px; line-height: 1.3; color: var(--muted); }
+
+  /* ---------------- footer ---------------- */
+  footer {
+    margin-top: auto;
+    flex: none;
+    background: var(--paper);
+    border-top: 1px solid var(--border);
+    padding: 26px 72px 34px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 30px;
+  }
+  .team { display: flex; gap: 22px; flex: none; }
+  .member .nm { font-size: 16px; font-weight: 700; color: var(--dark); }
+  .member .rl { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .fmeta { text-align: right; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+  .fmeta b { color: var(--dark); }
+  .fmeta .repo { display: block; margin-top: 4px; font-size: 14.5px; font-weight: 600; color: var(--pine); }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header class="hero">
+    <svg class="gather" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+      <g stroke="#FFFFFF" stroke-width="10" stroke-linecap="round">
+        <path d="M48 16a32 32 0 0 1 30 21"/>
+        <path d="M80 48a32 32 0 0 1-21 30"/>
+        <path d="M48 80a32 32 0 0 1-30-21"/>
+        <path d="M16 48a32 32 0 0 1 21-30"/>
+      </g>
+      <circle cx="48" cy="48" r="6.4" fill="#C77F68"/>
+    </svg>
+
+    <div class="brandrow">
+      <div class="markbox">
+        <svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
+          <g stroke="#285B45" stroke-width="10" stroke-linecap="round">
+            <path d="M48 16a32 32 0 0 1 30 21"/>
+            <path d="M80 48a32 32 0 0 1-21 30"/>
+            <path d="M48 80a32 32 0 0 1-30-21"/>
+            <path d="M16 48a32 32 0 0 1 21-30"/>
+          </g>
+          <circle cx="48" cy="48" r="6.4" fill="#C77F68"/>
+        </svg>
+      </div>
+      <div>
+        <div class="wordmark">Rafeek</div>
+        <div class="arabic">رفيق</div>
+      </div>
+    </div>
+
+    <p class="tagline">Structured care notes, a history that cannot be rewritten, and AI that never overrules a safety flag.</p>
+
+    <div class="badges">
+      <div class="badge">DEPI Capstone 2026</div>
+      <div class="badge">Software Testing</div>
+    </div>
+  </header>
+
+  <section class="problem">
+    <div class="sec-head"><span class="sec-num">01</span><h2>The problem</h2><span class="rule"></span></div>
+    <div class="pitem"><div class="bar"></div><p><b>The detail that matters is gone by the next visit.</b> Observations live in memory, chat threads and paper.</p></div>
+    <div class="pitem"><div class="bar"></div><p><b>Generic AI is confident and ungrounded.</b> It is at its most dangerous the moment a real red flag appears.</p></div>
+    <div class="pitem"><div class="bar"></div><p><b>Caregivers need a record they can trust</b> — not another form to fill in.</p></div>
+  </section>
+
+  <section class="caps">
+    <div class="sec-head"><span class="sec-num">02</span><h2>What it does</h2><span class="rule"></span></div>
+    <div class="cap"><div class="n">01</div><div class="t"><b>Record</b> one structured note a day — mood, appetite, sleep, mobility, medication, pain, falls, free text.</div></div>
+    <div class="cap"><div class="n">02</div><div class="t"><b>Replay</b> the full history per care recipient, filtered by date.</div></div>
+    <div class="cap"><div class="n">03</div><div class="t"><b>Summarize</b> the last 7, 14 or 30 days with the caregiver's own AI key.</div></div>
+    <div class="cap"><div class="n">04</div><div class="t"><b>Review</b> a suggested care plan, then accept, edit or dismiss it.</div></div>
+    <div class="cap"><div class="n">05</div><div class="t"><b>Track</b> medications and every dose actually taken.</div></div>
+  </section>
+
+  <section class="steps">
+    <div class="sec-head"><span class="sec-num">03</span><h2>How it works</h2><span class="rule"></span></div>
+    <div class="stepgrid">
+      <div class="step"><div class="top"><span class="dot">1</span><span class="t">Sign in</span></div><div class="d">Caregiver-scoped workspace. Each account sees only its own recipients.</div></div>
+      <div class="step"><div class="top"><span class="dot">2</span><span class="t">Record</span></div><div class="d">One note per day, in English, Arabic, or a mix of both.</div></div>
+      <div class="step"><div class="top"><span class="dot">3</span><span class="t">Preserve</span></div><div class="d">Corrections are appended as new records. The original is never overwritten.</div></div>
+      <div class="step"><div class="top"><span class="dot">4</span><span class="t">Summarize</span></div><div class="d">The model reads the period, not a single day, and cites the notes it used.</div></div>
+      <div class="step"><div class="top"><span class="dot">5</span><span class="t">Plan</span></div><div class="d">Accept, edit or dismiss. Every version stays in the record.</div></div>
+      <div class="step"><div class="top"><span class="dot">6</span><span class="t">Flag</span></div><div class="d">Falls, high pain, missed doses and poor appetite raise deterministic signals.</div></div>
+    </div>
+  </section>
+
+  <section class="safety">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Safety by design</h2><span class="rule"></span></div>
+    <div class="sgrid">
+      <div class="srule"><div class="t">The backend is the authority</div><div class="d">Clients render; they do not decide.</div></div>
+      <div class="srule"><div class="t">History is append-only</div><div class="d">A note is immutable once written.</div></div>
+      <div class="srule"><div class="t">The model never holds the pen on safety</div><div class="d">It may raise urgency. It can never lower or remove a flag.</div></div>
+      <div class="srule"><div class="t">Uncertainty is a state</div><div class="d">Recorded, unknown, not recorded, not applicable — never silently a fact.</div></div>
+      <div class="srule wide"><div class="t">Medication is hard-locked</div><div class="d">A plan's medication list is copied from the server baseline, never from model output.</div></div>
+    </div>
+  </section>
+
+  <section class="hood">
+    <div class="sec-head"><span class="sec-num">05</span><h2>Under the hood</h2><span class="rule"></span></div>
+    <div class="srow"><div class="k">Web</div><div class="v">React 18 · TypeScript · Vite<em>English and Arabic, full RTL layout</em></div></div>
+    <div class="srow"><div class="k">Android</div><div class="v">Kotlin · Jetpack Compose · Room<em>Local-first; no backend required</em></div></div>
+    <div class="srow"><div class="k">API</div><div class="v">Java 21 · Spring Boot 3.3<em>JWT auth · Flyway migrations</em></div></div>
+    <div class="srow"><div class="k">Data</div><div class="v">PostgreSQL<em>Append-only notes and audit log</em></div></div>
+    <div class="srow"><div class="k">AI</div><div class="v">Bring your own key<em>No provider credential is ever stored</em></div></div>
+  </section>
+
+  <section class="testing">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Testing</h2><span class="rule"></span></div>
+    <div class="nums">
+      <div class="num"><div class="n">632</div><div class="l">Backend</div><div class="s">JUnit 5 · Spring Boot Test</div></div>
+      <div class="num"><div class="n">1,086</div><div class="l">Web unit</div><div class="s">Vitest · Testing Library</div></div>
+      <div class="num"><div class="n">1,660</div><div class="l">Android JVM</div><div class="s">JUnit</div></div>
+      <div class="num"><div class="n">180</div><div class="l">Android UI</div><div class="s">Compose UI Test</div></div>
+    </div>
+    <div class="strip">
+      <div class="pill"><b>29</b><span>formal test cases<br>in the DEPI report</span></div>
+      <div class="pill"><b>14</b><span>defects found, fixed<br>and verified</span></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="team">
+      <div class="member"><div class="nm">Alaa Shehata</div><div class="rl">Lead · full-stack &amp; Android</div></div>
+      <div class="member"><div class="nm">Ebrahim Ahmed</div><div class="rl">Notes API</div></div>
+      <div class="member"><div class="nm">Mahmoud Hewidy</div><div class="rl">React client</div></div>
+      <div class="member"><div class="nm">Mohamed Hemdan</div><div class="rl">Auth · plans</div></div>
+    </div>
+    <div class="fmeta">
+      <b>Supervisor</b> Mina Yonan · <b>Partner</b> GlobalKnowledge<br>
+      DEPI · Software Testing · MIT License · Synthetic data only
+      <span class="repo">github.com/alaa157/caregiver-daily-notes</span>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

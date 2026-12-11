@@ -303,10 +303,19 @@ setup.sh          One-command local setup
 |---|---|
 | [**Formal Test Case Specification & Execution Report (PDF)**](docs/testing/rafeek-test-cases.pdf) | DEPI deliverable — formal key cases, executed registers, defect summary, sign-off |
 | [**Capstone Project Documentation (PDF)**](docs/project-documentation/rafeek-project-documentation.pdf) | DEPI deliverable — planning, stakeholder analysis, database design and UI/UX design in one 20-page document; sources and build notes in [`docs/project-documentation/`](docs/project-documentation/) |
-| [Pitch deck](docs/pitch/) | 15-slide Rafeek deck — PDF (+ compressed), PPTX, HTML, presenter notes and speaking script |
+| [Pitch deck](docs/pitch/) | 14-slide Rafeek deck — PDF (+ compressed), PPTX, HTML, presenter notes and speaking script |
 | [`docs/testing/`](docs/testing/) | Test strategy, inventory, measured coverage, execution status |
 | [`docs/testing/defects/`](docs/testing/defects/) | Defect register — evidence, repro, fixes, verification; each defect links to its GitHub issue |
 | [`docs/ai/eval-harness.md`](docs/ai/eval-harness.md) · [`docs/ai/golden/`](docs/ai/golden/) | AI evaluation metrics and the synthetic golden dataset |
+
+### Exhibition visuals
+
+| Artifact | Format | Contents |
+|---|---|---|
+| [**Poster**](docs/visuals/exports/poster.pdf) | A1 PDF (600×847 mm, 3 mm bleed) · [print CMYK copy](docs/visuals/exports/poster-print.pdf) · [preview](docs/visuals/exports/poster-preview.png) | Exhibition board — product story, audience, safety model, the six-step note flow |
+| [**Infographic**](docs/visuals/exports/infographic.png) | PNG 1200×3370 · [share copy 1080w](docs/visuals/exports/infographic-1080.png) · [PDF](docs/visuals/exports/infographic.pdf) | One-page vertical walkthrough — problem, product, architecture, stack, testing |
+| [**Capstone slide**](docs/visuals/exports/slide.png) | PNG 2560×1440 · [1920 copy](docs/visuals/exports/slide-1920.png) · [PDF](docs/visuals/exports/slide.pdf) | Single 16:9 summary slide for the DEPI presentation |
+| [`docs/visuals/`](docs/visuals/) | HTML + `render.sh` | Sources; run `./render.sh` (add `--print` for the CMYK poster) to rebuild `exports/` |
 
 ### Diagrams (UML set)
 
