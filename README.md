@@ -1,27 +1,54 @@
-# Rafeek — رفيق
+<div align="center">
 
-[![Java 21](https://img.shields.io/badge/Java_21-ED8B00?style=flat-square&logo=openjdk&logoColor=white)](https://openjdk.org/)
-[![Kotlin 2.0](https://img.shields.io/badge/Kotlin_2.0-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
-[![Spring Boot 3.3](https://img.shields.io/badge/Spring_Boot_3.3-6DB33F?style=flat-square&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
-[![React 18](https://img.shields.io/badge/React_18-20232A?style=flat-square&logo=react&logoColor=61DAFB)](https://react.dev/)
-[![TypeScript 5](https://img.shields.io/badge/TypeScript_5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Jetpack Compose](https://img.shields.io/badge/Jetpack_Compose-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white)](https://developer.android.com/compose)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=flat-square&logo=playwright&logoColor=white)](https://playwright.dev/)
-[![MIT License](https://img.shields.io/badge/License-MIT-285B45?style=flat-square)](LICENSE)
-[![DEPI Capstone](https://img.shields.io/badge/DEPI-Capstone_2026-285B45?style=flat-square)](https://depi.gov.eg/)
+<a href="https://github.com/alaa157/caregiver-daily-notes"><img src="docs/brand/the-gather/app-icon.svg" width="88" alt="Rafeek app icon — four rounded arcs around a shared centre" /></a>
 
-**Project lead & maintainer: [Alaa Shehata](https://github.com/alaa157)**
+<h1>Rafeek — رفيق</h1>
 
-![Rafeek preview](web/public/caregiver-notes-preview.svg)
+<p><em>A companion in every moment of care</em><br />
+<span dir="rtl" lang="ar">رفيقك في تفاصيل الرعاية</span></p>
 
-A care-support system for recording structured daily observations about the people you care for, reviewing their history, and generating AI-assisted summaries and care plans from those notes.
+<p>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2E7D32?style=flat-square&labelColor=213B32" alt="License: MIT" /></a>
+  <a href="https://github.com/alaa157/caregiver-daily-notes/releases"><img src="https://img.shields.io/badge/Release-Android%20v0.3.7-1F6FEB?style=flat-square&labelColor=213B32" alt="Latest Android demo release: v0.3.7" /></a>
+  <a href="https://depi.gov.eg/"><img src="https://img.shields.io/badge/Program-DEPI%20Capstone%202026-A85E47?style=flat-square&labelColor=213B32" alt="DEPI capstone 2026" /></a>
+  <a href="docs/guide/"><img src="https://img.shields.io/badge/Languages-EN%20%2F%20AR-285B45?style=flat-square&labelColor=213B32" alt="English and Arabic" /></a>
+  <a href="#ai-features-and-safety-rules"><img src="https://img.shields.io/badge/AI-Bring%20your%20own%20key-285B45?style=flat-square&labelColor=213B32" alt="AI is bring-your-own-key" /></a>
+</p>
 
-Two clients, one domain model: a **React web application** and a **native Kotlin/Compose Android app**. Both are built around the same append-only note record and the same safety rules.
+<p>
+  <a href="https://openjdk.org/"><img src="https://img.shields.io/badge/Backend-Java%2021-ED8B00?style=flat-square&labelColor=213B32&logo=openjdk&logoColor=white" alt="Java 21" /></a>
+  <a href="https://spring.io/projects/spring-boot"><img src="https://img.shields.io/badge/Backend-Spring%20Boot%203.3-6DB33F?style=flat-square&labelColor=213B32&logo=springboot&logoColor=white" alt="Spring Boot 3.3" /></a>
+  <a href="https://react.dev/"><img src="https://img.shields.io/badge/Web-React%2018-61DAFB?style=flat-square&labelColor=213B32&logo=react&logoColor=61DAFB" alt="React 18" /></a>
+  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/Web-TypeScript%205-3178C6?style=flat-square&labelColor=213B32&logo=typescript&logoColor=white" alt="TypeScript 5" /></a>
+</p>
 
-> **Project notice.** Rafeek is the capstone project of the [Digital Egypt Pioneers Initiative (DEPI)](https://depi.gov.eg/), Software Testing track, built with synthetic data only. It is not a diagnostic or medical-monitoring system, is not medical advice, and must not be used with real patient or care-recipient data.
+<p>
+  <a href="https://kotlinlang.org/"><img src="https://img.shields.io/badge/Android-Kotlin%202.0-7F52FF?style=flat-square&labelColor=213B32&logo=kotlin&logoColor=white" alt="Kotlin 2.0" /></a>
+  <a href="https://developer.android.com/compose"><img src="https://img.shields.io/badge/Android-Jetpack%20Compose-4285F4?style=flat-square&labelColor=213B32&logo=jetpackcompose&logoColor=white" alt="Jetpack Compose" /></a>
+  <a href="https://www.postgresql.org/"><img src="https://img.shields.io/badge/Data-PostgreSQL-4169E1?style=flat-square&labelColor=213B32&logo=postgresql&logoColor=white" alt="PostgreSQL" /></a>
+</p>
 
----
+<p>
+  <a href="https://www.selenium.dev/"><img src="https://img.shields.io/badge/Testing-Selenium%204.54-43B02A?style=flat-square&labelColor=213B32&logo=selenium&logoColor=white" alt="Selenium 4.54" /></a>
+  <a href="https://junit.org/"><img src="https://img.shields.io/badge/Testing-JUnit%205.12-25A162?style=flat-square&labelColor=213B32&logo=junit5&logoColor=white" alt="JUnit 5.12" /></a>
+  <a href="https://www.postman.com/"><img src="https://img.shields.io/badge/Testing-Postman-FF6C37?style=flat-square&labelColor=213B32&logo=postman&logoColor=white" alt="Postman" /></a>
+</p>
+
+<p>
+  <a href="#getting-started">Quick start</a> ·
+  <a href="docs/guide/">Caregiver guide</a> ·
+  <a href="docs/api/">API docs</a> ·
+  <a href="docs/testing/rafeek-test-cases.pdf">Test report</a> ·
+  <a href="https://github.com/alaa157/caregiver-daily-notes/releases">Latest APK</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+</div>
+
+A bilingual care-support system for recording structured daily observations about the people you care for, browsing their history, and turning those notes into AI-assisted summaries and care plans. A **React web app** and a **native Kotlin/Compose Android app** share one append-only record model and the same deterministic safety rules.
+
+> [!WARNING]
+> **Capstone project, synthetic data only.** Rafeek is the [Digital Egypt Pioneers Initiative (DEPI)](https://depi.gov.eg/) Software Testing capstone. It is not a diagnostic or medical-monitoring system, not medical advice, and must not be used with real patient or care-recipient data.
 
 ## Contents
 
@@ -42,8 +69,6 @@ Two clients, one domain model: a **React web application** and a **native Kotlin
 - [License](#license)
 - [Contributing](#contributing)
 
----
-
 ## What it does
 
 A caregiver signs in and manages their own care recipients. For each recipient they record a daily note: mood, appetite, sleep, mobility, medication status, pain score, falls, and free text in Arabic, English, or a mix of both.
@@ -61,19 +86,23 @@ Notes are never edited in place. Corrections are appended as **addenda** or as t
 ### Web app
 
 <p align="center">
-  <img src="docs/screenshots/web/en-03-home.png" alt="Web workspace — daily overview with note availability and recent activity" width="760" />
+  <img src="docs/screenshots/web/en-03-home.png" alt="Web workspace — daily overview with note availability and recent activity" width="760" /><br />
+  <sub><b>Daily overview</b> — note availability, care alerts, and recent activity.</sub>
 </p>
 <p align="center">
-  <img src="docs/screenshots/web/en-08-history.png" alt="Notes history — filterable list of original notes and corrections" width="760" />
+  <img src="docs/screenshots/web/en-08-history.png" alt="Notes history — filterable list of original notes and corrections" width="760" /><br />
+  <sub><b>Notes history</b> — original notes, addenda, and corrections in one timeline.</sub>
 </p>
 
 ### Mobile app (Android)
 
-<p align="center">
-  <img src="docs/screenshots/android/12-home-medication-dose.png" alt="Android home — care alert, medication dose tracking, and daily notes" width="240" />
-  <img src="docs/screenshots/android/15-history.png" alt="Android history — bilingual notes with a fall safety tag" width="240" />
-  <img src="docs/screenshots/android/39-home-ar.png" alt="Android home in Arabic — full RTL layout" width="240" />
-</p>
+<table align="center">
+  <tr>
+    <td align="center" valign="top"><img src="docs/screenshots/android/12-home-medication-dose.png" alt="Android home — care alert, medication dose tracking, and daily notes" width="230" /><br /><sub><b>Home</b><br />Care alert and doses</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/android/15-history.png" alt="Android history — bilingual notes with a fall safety tag" width="230" /><br /><sub><b>History</b><br />Bilingual notes, safety tags</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/android/39-home-ar.png" alt="Android home in Arabic — full RTL layout" width="230" /><br /><sub><b>Arabic RTL</b><br />Full right-to-left layout</sub></td>
+  </tr>
+</table>
 
 Captured from the running apps with synthetic data: the web client against a local Spring Boot + PostgreSQL backend, and the Android offline demo on a cloud device. The full set — every screen in English and Arabic, desktop and mobile — is in [`docs/screenshots/`](docs/screenshots/).
 
