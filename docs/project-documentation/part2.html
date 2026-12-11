@@ -1,0 +1,323 @@
+<!-- ================= PAGE 4 · PLANNING 1 ================= -->
+<section class="page">
+  <div class="inner">
+    <div class="runhead"><span><b>02</b> · Project planning</span><span>Context &amp; objectives</span></div>
+
+    <div class="opener">
+      <div class="num">02</div>
+      <div class="t">
+        <div class="kicker">Project planning</div>
+        <h1>Plan the record, not just the release.</h1>
+        <p>Rafeek was planned around one non-negotiable idea: care observations must survive correction. Every workstream, phase and quality gate below protects that promise.</p>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 58mm;gap:6mm;margin-bottom:5mm">
+      <div>
+        <div class="kicker">Why this project</div>
+        <h2 style="font-size:13pt;margin-bottom:2mm">Scattered notes break continuity.</h2>
+        <p class="muted" style="font-size:8.4pt;margin:0">Family caregivers record observations across notebooks, messages and memory. Handovers lose context, corrections erase what was originally seen, and no one can reconstruct what changed. Rafeek replaces that with one owned, dated, auditable record per care recipient — in the caregiver's own language.</p>
+      </div>
+      <div class="card" style="background:var(--soft2);border-color:#D3DCCC">
+        <div class="kicker" style="color:var(--pine);margin-bottom:2mm">Planning stance</div>
+        <div style="display:grid;gap:2mm;font-size:6.9pt;color:var(--muted)">
+          <div style="display:flex;gap:2mm"><svg class="ic" style="width:3.4mm;height:3.4mm;color:var(--pine)"><use href="#i-history"/></svg> History is a feature, not a log.</div>
+          <div style="display:flex;gap:2mm"><svg class="ic" style="width:3.4mm;height:3.4mm;color:var(--pine)"><use href="#i-test"/></svg> Testing runs inside every increment.</div>
+          <div style="display:flex;gap:2mm"><svg class="ic" style="width:3.4mm;height:3.4mm;color:var(--pine)"><use href="#i-layers"/></svg> One contract, two clients.</div>
+          <div style="display:flex;gap:2mm"><svg class="ic" style="width:3.4mm;height:3.4mm;color:var(--pine)"><use href="#i-globe"/></svg> Bilingual from the first screen.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kicker">Four objectives, each with a testable measure</div>
+    <div class="grid g2" style="margin-bottom:6mm">
+      <div class="card obj">
+        <div class="tag">O1 · TRUST</div>
+        <h3>One trustworthy record per day</h3>
+        <p>One note per recipient per date; corrections append instead of overwriting.</p>
+        <div class="m">Measure · unique constraint + immutable correction events</div>
+      </div>
+      <div class="card obj">
+        <div class="tag">O2 · OWNERSHIP</div>
+        <h3>Access follows the verified caregiver</h3>
+        <p>Every read and write is scoped to the token owner, never a client-supplied ID.</p>
+        <div class="m">Measure · cross-account access tests at service and API level</div>
+      </div>
+      <div class="card obj">
+        <div class="tag">O3 · EQUITY</div>
+        <h3>Arabic and English are equal citizens</h3>
+        <p>Full RTL layouts, mirrored navigation and mixed-language text handling.</p>
+        <div class="m">Measure · EN/AR screen parity checks on web and Android</div>
+      </div>
+      <div class="card obj">
+        <div class="tag">O4 · EVIDENCE</div>
+        <h3>Claims map to verification</h3>
+        <p>Every care-critical risk has a named test layer and documented result.</p>
+        <div class="m">Measure · requirement-to-test traceability matrix</div>
+      </div>
+    </div>
+
+    <div class="band" style="margin-top:6mm">
+      <div class="band-h"><span class="k">From problem to proof</span><span class="n">The planning logic in four moves</span></div>
+      <div class="chain">
+        <div class="n"><svg class="ic"><use href="#i-note"/></svg><div class="s">TODAY</div><div class="t">Fragmented notes</div><div class="d">Observations split across notebooks, messages and memory.</div></div>
+        <div class="n"><svg class="ic"><use href="#i-user"/></svg><div class="s">MOVE 1</div><div class="t">One owned record</div><div class="d">Each recipient belongs to exactly one verified caregiver.</div></div>
+        <div class="n"><svg class="ic"><use href="#i-lock"/></svg><div class="s">MOVE 2</div><div class="t">Append-only history</div><div class="d">A correction adds evidence; it never erases the original.</div></div>
+        <div class="n"><svg class="ic"><use href="#i-handover"/></svg><div class="s">OUTCOME</div><div class="t">Handover-ready</div><div class="d">The next shift reads the same record, with its full trail.</div></div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin-top:6mm">
+      <div>
+        <div class="kicker">Deliverables</div>
+        <div style="display:flex;flex-wrap:wrap;gap:1.6mm">
+          <span class="chip"><svg class="ic"><use href="#i-monitor"/></svg> Web application</span>
+          <span class="chip"><svg class="ic"><use href="#i-phone"/></svg> Android application</span>
+          <span class="chip"><svg class="ic"><use href="#i-server"/></svg> Backend API</span>
+          <span class="chip"><svg class="ic"><use href="#i-test"/></svg> Test evidence</span>
+          <span class="chip"><svg class="ic"><use href="#i-book"/></svg> Documentation</span>
+        </div>
+      </div>
+      <div>
+        <div class="kicker">Acceptance shape</div>
+        <div class="tiny">A reviewer can create an account, add a recipient, record a note, correct it, and still see the original — in either language — with the change traced in the audit history.</div>
+      </div>
+    </div>
+  </div>
+  <div class="folio"><span>Rafeek · DEPI capstone documentation</span><span class="pn">04</span></div>
+</section>
+
+<!-- ================= PAGE 5 · PLANNING 2 ================= -->
+<section class="page">
+  <div class="inner">
+    <div class="runhead"><span><b>02</b> · Project planning</span><span>Work breakdown &amp; roadmap</span></div>
+
+    <div class="kicker">Work breakdown</div>
+    <h2>Five workstreams, one integrated product.</h2>
+    <p class="lead" style="margin-bottom:4mm;max-width:150mm">Each workstream owns a coherent slice of the system. Cross-cutting quality work is a workstream, not a final step.</p>
+
+    <div style="margin-bottom:2mm"><span class="wbs-root"><svg class="ic" style="width:3.6mm;height:3.6mm"><use href="#i-grid"/></svg> Rafeek capstone</span></div>
+    <div class="wbs-grid" style="margin-bottom:7mm">
+      <div class="wp"><div class="id">WP1</div><h3>Product &amp; UX</h3><span>Problem framing</span><span>Task flows</span><span>Design system</span><span>EN / AR parity</span></div>
+      <div class="wp"><div class="id">WP2</div><h3>Data &amp; backend</h3><span>Schema &amp; migrations</span><span>Auth &amp; ownership</span><span>Notes &amp; corrections</span><span>Plans &amp; medication</span></div>
+      <div class="wp"><div class="id">WP3</div><h3>Web client</h3><span>React shell</span><span>Note editor</span><span>History &amp; summaries</span><span>Accessibility &amp; RTL</span></div>
+      <div class="wp"><div class="id">WP4</div><h3>Android client</h3><span>Compose UI</span><span>Offline Room store</span><span>Note &amp; medication</span><span>Design parity</span></div>
+      <div class="wp"><div class="id">WP5</div><h3>Quality &amp; release</h3><span>Unit &amp; API suites</span><span>Browser workflows</span><span>Android test runs</span><span>CI, docs, handover</span></div>
+    </div>
+
+    <div class="kicker">Phase roadmap</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2.6mm">
+      <h2 style="font-size:13.5pt;margin:0">Eight phases, four hard gates.</h2>
+      <span class="tiny">Sequence only · no calendar dates by design</span>
+    </div>
+
+    <div class="road" style="margin-bottom:2.4mm">
+      <div class="ph"><div class="p">P0</div><h3>Discovery &amp; framing</h3><p>Problem, users, scope, success criteria, risk seeding.</p><div class="out">Brief · scope · risk register</div></div>
+      <div class="ph"><div class="p">P1</div><h3>Foundation</h3><p>Repository, CI, architecture skeleton, design tokens.</p><div class="out">Build pipeline · token set</div><span class="gate"><svg class="ic"><use href="#i-check"/></svg> G1 · build ready</span></div>
+      <div class="ph"><div class="p">P2</div><h3>Data &amp; identity</h3><p>Schema, migrations, authentication, ownership rules.</p><div class="out">Migrated schema · auth flow</div></div>
+      <div class="ph"><div class="p">P3</div><h3>Daily note core</h3><p>Record, retrieve, correct, audit — end to end.</p><div class="out">Working note loop</div><span class="gate"><svg class="ic"><use href="#i-check"/></svg> G2 · behaviour proven</span></div>
+    </div>
+    <div class="road">
+      <div class="ph"><div class="p">P4</div><h3>Plans &amp; medication</h3><p>Versioned plans, intake events, deterministic safety signals.</p><div class="out">Plans · intake · signals</div></div>
+      <div class="ph"><div class="p">P5</div><h3>Bilingual &amp; accessible</h3><p>EN/AR, RTL, accessibility pass, Android parity.</p><div class="out">Two reviewed directions</div><span class="gate"><svg class="ic"><use href="#i-check"/></svg> G3 · journey proven</span></div>
+      <div class="ph"><div class="p">P6</div><h3>Verification</h3><p>Unit, API contract, browser, Android, AI evaluation, defects.</p><div class="out">Five evidence layers</div></div>
+      <div class="ph"><div class="p">P7</div><h3>Release &amp; handover</h3><p>Documentation, deck, demo evidence, repository hygiene.</p><div class="out">Submission pack</div><span class="gate"><svg class="ic"><use href="#i-check"/></svg> G4 · submission ready</span></div>
+    </div>
+
+    <div class="band" style="margin-top:6mm">
+      <div class="band-h"><span class="k">How the workstreams interlock</span><span class="n">Contract first, then two clients, then proof</span></div>
+      <div class="chain">
+        <div class="n"><svg class="ic"><use href="#i-palette"/></svg><div class="s">DEFINES</div><div class="t">Product &amp; UX</div><div class="d">Flows, states and tokens set the shared language.</div></div>
+        <div class="n"><svg class="ic"><use href="#i-db"/></svg><div class="s">ENFORCES</div><div class="t">Data &amp; backend</div><div class="d">Schema and service rules make the language real.</div></div>
+        <div class="n"><svg class="ic"><use href="#i-layers"/></svg><div class="s">EXPRESSES</div><div class="t">Two clients</div><div class="d">Web and Android render the same behaviour, natively.</div></div>
+        <div class="n"><svg class="ic"><use href="#i-test"/></svg><div class="s">PROVES</div><div class="t">Quality &amp; release</div><div class="d">Layered tests turn behaviour into evidence.</div></div>
+      </div>
+    </div>
+
+    <div class="card flat" style="margin-top:7mm;display:flex;gap:3mm;align-items:flex-start;padding:3.4mm">
+      <svg class="ic" style="color:var(--clay);margin-top:.4mm"><use href="#i-info"/></svg>
+      <div class="tiny"><b style="color:var(--ink)">Why no dated Gantt?</b> The capstone is evidence-driven, not calendar-driven. Progress is judged by gate evidence — schema migrating, behaviour proven, journeys passing, submission complete — so the plan stays honest when a phase takes longer than expected.</div>
+    </div>
+  </div>
+  <div class="folio"><span>Rafeek · DEPI capstone documentation</span><span class="pn">05</span></div>
+</section>
+
+<!-- ================= PAGE 6 · PLANNING 3 ================= -->
+<section class="page">
+  <div class="inner">
+    <div class="runhead"><span><b>02</b> · Project planning</span><span>Team, roles &amp; resources</span></div>
+
+    <div class="kicker">Team &amp; supervision</div>
+    <h2>Small team, explicit ownership.</h2>
+    <p class="lead" style="margin-bottom:4mm;max-width:150mm">Four members cover the product end to end. Mina Yonan supervises scope, evidence and academic quality.</p>
+
+    <div class="grid g2" style="margin-bottom:6mm">
+      <div class="card" style="display:flex;gap:3mm">
+        <div class="avatar" style="width:10mm;height:10mm;border-radius:2.6mm;font-size:8.6pt">AS</div>
+        <div style="flex:1">
+          <h3 style="margin:0;font-size:9pt">Alaa Shehata</h3>
+          <div class="tiny" style="color:var(--clay);font-weight:700;margin:.4mm 0 1.2mm">Project lead &amp; maintainer</div>
+          <div class="tiny">Architecture, Android app, AI integration, safety evaluation, branding, CI and documentation.</div>
+        </div>
+      </div>
+      <div class="card" style="display:flex;gap:3mm">
+        <div class="avatar" style="width:10mm;height:10mm;border-radius:2.6mm;font-size:8.6pt">EA</div>
+        <div style="flex:1">
+          <h3 style="margin:0;font-size:9pt">Ebrahim Ahmed</h3>
+          <div class="tiny" style="color:var(--clay);font-weight:700;margin:.4mm 0 1.2mm">Backend</div>
+          <div class="tiny">Daily notes API: validation, history and structured-signal contracts.</div>
+        </div>
+      </div>
+      <div class="card" style="display:flex;gap:3mm">
+        <div class="avatar" style="width:10mm;height:10mm;border-radius:2.6mm;font-size:8.6pt">MH</div>
+        <div style="flex:1">
+          <h3 style="margin:0;font-size:9pt">Mahmoud Hewidy</h3>
+          <div class="tiny" style="color:var(--clay);font-weight:700;margin:.4mm 0 1.2mm">Web frontend</div>
+          <div class="tiny">React and TypeScript client, core caregiver workflows, accessibility and RTL.</div>
+        </div>
+      </div>
+      <div class="card" style="display:flex;gap:3mm">
+        <div class="avatar" style="width:10mm;height:10mm;border-radius:2.6mm;font-size:8.6pt">MHE</div>
+        <div style="flex:1">
+          <h3 style="margin:0;font-size:9pt">Mohamed Hemdan</h3>
+          <div class="tiny" style="color:var(--clay);font-weight:700;margin:.4mm 0 1.2mm">Backend</div>
+          <div class="tiny">Authentication and JWT security, care plans, append-only audit logging.</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 58mm;gap:7mm;margin-bottom:6mm">
+      <div>
+        <div class="kicker">Responsibility matrix</div>
+        <table class="raci">
+          <thead><tr><th>Workstream</th><th>Alaa</th><th>Ebrahim</th><th>Mahmoud</th><th>Mohamed</th><th>Mina</th></tr></thead>
+          <tbody>
+            <tr><td>Product &amp; UX</td><td><span class="r A">A</span></td><td><span class="r C">C</span></td><td><span class="r C">C</span></td><td><span class="r I">I</span></td><td><span class="r I">I</span></td></tr>
+            <tr><td>Data &amp; backend</td><td><span class="r A">A</span></td><td><span class="r R">R</span></td><td><span class="r I">I</span></td><td><span class="r R">R</span></td><td><span class="r I">I</span></td></tr>
+            <tr><td>Web client</td><td><span class="r A">A</span></td><td><span class="r C">C</span></td><td><span class="r R">R</span></td><td><span class="r I">I</span></td><td><span class="r I">I</span></td></tr>
+            <tr><td>Android client</td><td><span class="r R">R</span></td><td><span class="r I">I</span></td><td><span class="r C">C</span></td><td><span class="r I">I</span></td><td><span class="r I">I</span></td></tr>
+            <tr><td>Quality &amp; release</td><td><span class="r A">A</span></td><td><span class="r C">C</span></td><td><span class="r R">R</span></td><td><span class="r C">C</span></td><td><span class="r I">I</span></td></tr>
+            <tr><td>Supervision</td><td><span class="r R">R</span></td><td><span class="r I">I</span></td><td><span class="r I">I</span></td><td><span class="r I">I</span></td><td><span class="r A">A</span></td></tr>
+          </tbody>
+        </table>
+        <div class="tiny" style="margin-top:2mm">R responsible · A accountable · C consulted · I informed</div>
+      </div>
+      <div class="card" style="background:var(--soft2);border-color:#D3DCCC">
+        <div class="kicker" style="color:var(--pine)">Supervision</div>
+        <h3 style="font-size:8.6pt;margin-bottom:1mm">Mina Yonan</h3>
+        <div class="tiny" style="margin-bottom:2.4mm">Reviews scope, evidence quality and submission readiness. Approves gate G4.</div>
+        <div class="tiny"><b style="color:var(--ink)">Programme</b><br>DEPI · Software Testing track</div>
+        <div class="tiny" style="margin-top:1.6mm"><b style="color:var(--ink)">Training partner</b><br>GlobalKnowledge</div>
+      </div>
+    </div>
+
+    <div class="band" style="margin-bottom:5mm">
+      <div class="band-h"><span class="k">Ownership across the stack</span><span class="n">One accountable owner per layer</span></div>
+      <div class="layerbox"><div class="lbl">Experience layer</div><div style="color:var(--muted);font-size:6.7pt">React web client and Compose Android app, sharing tokens and state language.</div><div class="who"><span>AS</span><span>MH</span></div></div>
+      <div class="layerbox"><div class="lbl">API layer</div><div style="color:var(--muted);font-size:6.7pt">REST contracts, JWT authentication, validation and ownership rules.</div><div class="who"><span>EA</span><span>MH</span></div></div>
+      <div class="layerbox"><div class="lbl">Data layer</div><div style="color:var(--muted);font-size:6.7pt">PostgreSQL schema, constraints, append-only history and migrations.</div><div class="who"><span>EA</span><span>MHE</span></div></div>
+      <div class="layerbox"><div class="lbl">Evidence layer</div><div style="color:var(--muted);font-size:6.7pt">Unit, API, browser and Android suites wired into continuous integration.</div><div class="who"><span>AS</span><span>MH</span></div></div>
+    </div>
+
+    <div style="margin-top:0">
+      <div class="kicker">Resources &amp; toolchain</div>
+      <div style="display:flex;flex-wrap:wrap;gap:1.6mm">
+        <span class="chip plain"><svg class="ic"><use href="#i-server"/></svg> Java 21 · Spring Boot</span>
+        <span class="chip plain"><svg class="ic"><use href="#i-code"/></svg> React 18 · TypeScript</span>
+        <span class="chip plain"><svg class="ic"><use href="#i-phone"/></svg> Kotlin · Compose · Room</span>
+        <span class="chip plain"><svg class="ic"><use href="#i-db"/></svg> PostgreSQL · Flyway</span>
+        <span class="chip plain"><svg class="ic"><use href="#i-test"/></svg> JUnit 5 · Postman · Selenium</span>
+        <span class="chip plain"><svg class="ic"><use href="#i-refresh"/></svg> GitHub Actions</span>
+      </div>
+    </div>
+  </div>
+  <div class="folio"><span>Rafeek · DEPI capstone documentation</span><span class="pn">06</span></div>
+</section>
+
+<!-- ================= PAGE 7 · PLANNING 4 ================= -->
+<section class="page">
+  <div class="inner">
+    <div class="runhead"><span><b>02</b> · Project planning</span><span>Risk, quality &amp; delivery</span></div>
+
+    <div class="kicker">Risk management</div>
+    <h2>Risks are named, owned and tested.</h2>
+    <p class="lead" style="margin-bottom:4mm;max-width:152mm">Twelve product risks drive the quality plan. The highest-impact risks are concentrated on data exposure, lost history and broken ownership.</p>
+
+    <div class="risk-wrap" style="margin-bottom:4mm">
+      <div>
+        <table class="rm">
+          <tr><td class="axis"></td><td class="axis">L1</td><td class="axis">L2</td><td class="axis">L3</td><td class="axis">L4</td><td class="axis">L5</td></tr>
+          <tr><td class="axis">I5</td><td class="md"><span class="dot">1</span></td><td class="hi"><span class="dot">2</span><span class="dot">12</span></td><td class="hi"></td><td class="hi"></td><td class="hi"></td></tr>
+          <tr><td class="axis">I4</td><td class="lo"></td><td class="md"><span class="dot">3</span></td><td class="hi"><span class="dot">8</span><span class="dot">9</span></td><td class="hi"></td><td class="hi"></td></tr>
+          <tr><td class="axis">I3</td><td class="lo"></td><td class="lo"></td><td class="md"><span class="dot">4</span><span class="dot">5</span><span class="dot">7</span></td><td class="md"><span class="dot">10</span></td><td class="hi"></td></tr>
+          <tr><td class="axis">I2</td><td class="lo"></td><td class="lo"></td><td class="lo"><span class="dot">6</span></td><td class="lo"><span class="dot">11</span></td><td class="md"></td></tr>
+          <tr><td class="axis">I1</td><td class="lo"></td><td class="lo"></td><td class="lo"></td><td class="lo"></td><td class="lo"></td></tr>
+        </table>
+        <div class="risk-legend"><span><i style="background:#E6EDDF"></i>Low</span><span><i style="background:#F4E0D5"></i>Medium</span><span><i style="background:#EFCEC9"></i>High</span><span style="margin-left:auto">Impact ↑ · Likelihood →</span></div>
+      </div>
+      <div>
+        <table class="tbl-tight">
+          <thead><tr><th style="width:7mm">ID</th><th>Risk</th><th>Response</th><th style="width:22mm">Owner</th></tr></thead>
+          <tbody>
+            <tr><td><b>R1</b></td><td>Real patient data enters the system</td><td>Synthetic-data policy, privacy notice, no production data paths</td><td>Alaa</td></tr>
+            <tr><td><b>R2</b></td><td>History is overwritten or deleted</td><td>Append-only addenda, immutable events, no in-place edit</td><td>Mohamed</td></tr>
+            <tr><td><b>R3</b></td><td>Cross-caregiver access</td><td>Token-derived ownership and explicit ownership checks</td><td>Ebrahim</td></tr>
+            <tr><td><b>R8</b></td><td>AI output read as medical advice</td><td>Caregiver-requested only, review framing, deterministic signals</td><td>Alaa</td></tr>
+            <tr><td><b>R9</b></td><td>Medication intake recorded twice</td><td>Idempotency keys, void-not-delete, verification state</td><td>Mohamed</td></tr>
+            <tr><td><b>R10</b></td><td>Web/Android scope drift</td><td>Parity work breakdown and phase gates</td><td>Mahmoud</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="kicker">Quality gates</div>
+    <div class="qgate" style="margin-bottom:3.6mm">
+      <div class="qg"><div class="g">G1</div><div class="t">Build ready</div><div class="d">Compile, typecheck, lint and migrate cleanly from an empty database.</div></div>
+      <div class="qg"><div class="g">G2</div><div class="t">Behaviour proven</div><div class="d">Unit and API contract suites green; ownership and correction cases included.</div></div>
+      <div class="qg"><div class="g">G3</div><div class="t">Journey proven</div><div class="d">Browser workflows, Android JVM and instrumentation, accessibility scan.</div></div>
+      <div class="qg"><div class="g">G4</div><div class="t">Release ready</div><div class="d">Defects triaged, evidence attached, synthetic-data check, docs complete.</div></div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4mm">
+      <div class="defect">
+        <span class="d">New</span><svg class="ic"><use href="#i-arrow"/></svg>
+        <span class="d">Triaged</span><svg class="ic"><use href="#i-arrow"/></svg>
+        <span class="d">Fixed</span><svg class="ic"><use href="#i-arrow"/></svg>
+        <span class="d">Verified</span><svg class="ic"><use href="#i-arrow"/></svg>
+        <span class="d">Closed</span>
+      </div>
+      <div class="tiny">Defect workflow · severity, owner, evidence, regression check</div>
+    </div>
+
+    <div style="margin-top:4mm">
+      <div class="kicker">Verification stack</div>
+      <div class="grid g5">
+        <div class="card tight"><svg class="ic" style="color:var(--pine);width:4mm;height:4mm"><use href="#i-code"/></svg><h3 style="font-size:7.5pt;margin:1.6mm 0 .6mm">Unit</h3><div class="tiny">Rules, edge cases and ownership logic.</div><div class="tiny" style="color:var(--faint);margin-top:1.2mm">JUnit · Vitest</div></div>
+        <div class="card tight"><svg class="ic" style="color:var(--pine);width:4mm;height:4mm"><use href="#i-server"/></svg><h3 style="font-size:7.5pt;margin:1.6mm 0 .6mm">API contract</h3><div class="tiny">Auth, validation, retries and status codes.</div><div class="tiny" style="color:var(--faint);margin-top:1.2mm">Postman</div></div>
+        <div class="card tight"><svg class="ic" style="color:var(--pine);width:4mm;height:4mm"><use href="#i-monitor"/></svg><h3 style="font-size:7.5pt;margin:1.6mm 0 .6mm">Browser journeys</h3><div class="tiny">Note, correction and bilingual paths.</div><div class="tiny" style="color:var(--faint);margin-top:1.2mm">Selenium</div></div>
+        <div class="card tight"><svg class="ic" style="color:var(--pine);width:4mm;height:4mm"><use href="#i-phone"/></svg><h3 style="font-size:7.5pt;margin:1.6mm 0 .6mm">Android</h3><div class="tiny">Offline flow, editor, history and RTL.</div><div class="tiny" style="color:var(--faint);margin-top:1.2mm">JVM · instrumentation</div></div>
+        <div class="card tight"><svg class="ic" style="color:var(--pine);width:4mm;height:4mm"><use href="#i-spark"/></svg><h3 style="font-size:7.5pt;margin:1.6mm 0 .6mm">AI evaluation</h3><div class="tiny">Golden set and deterministic safety rules.</div><div class="tiny" style="color:var(--faint);margin-top:1.2mm">Eval harness</div></div>
+      </div>
+    </div>
+
+    <div class="band" style="margin-top:4mm">
+      <div class="band-h"><span class="k">Risk → evidence</span><span class="n">Where each top risk is caught, not just named</span></div>
+      <div class="grid g3" style="gap:5mm">
+        <div><div class="mono" style="font-size:6.6pt;color:var(--clay);font-weight:700">R1 · R3 · DATA EXPOSURE</div><div class="tiny" style="margin-top:1.2mm">Cross-account requests are tested at both service and API layers; screenshots are checked for synthetic-only content at G4.</div></div>
+        <div><div class="mono" style="font-size:6.6pt;color:var(--clay);font-weight:700">R2 · LOST HISTORY</div><div class="tiny" style="margin-top:1.2mm">Correction replay runs in unit tests; the browser journey confirms the original note remains visible after an edit.</div></div>
+        <div><div class="mono" style="font-size:6.6pt;color:var(--clay);font-weight:700">R8 · R9 · SAFETY SIGNALS</div><div class="tiny" style="margin-top:1.2mm">Medication idempotency and AI safety rules are covered by deterministic Android and evaluation cases.</div></div>
+      </div>
+    </div>
+
+    <div style="margin-top:6mm">
+      <div class="kicker">Delivery controls</div>
+      <div class="grid g4">
+        <div class="kpi"><svg class="ic"><use href="#i-lock"/></svg> Zero in-place note edits</div>
+        <div class="kpi"><svg class="ic"><use href="#i-history"/></svg> Every mutation audited</div>
+        <div class="kpi"><svg class="ic"><use href="#i-a11y"/></svg> WCAG AA contrast targets</div>
+        <div class="kpi"><svg class="ic"><use href="#i-globe"/></svg> EN/AR feature parity</div>
+      </div>
+    </div>
+  </div>
+  <div class="folio"><span>Rafeek · DEPI capstone documentation</span><span class="pn">07</span></div>
+</section>

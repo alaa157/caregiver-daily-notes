@@ -1,0 +1,155 @@
+<!-- ================= PAGE 18 · TRACEABILITY ================= -->
+<section class="page">
+  <div class="inner">
+    <div class="runhead"><span><b>06</b> · Traceability</span><span>Requirement to evidence</span></div>
+
+    <div class="kicker">Traceability matrix</div>
+    <h2>Every promise has a proof.</h2>
+    <p class="lead" style="margin-bottom:4mm;max-width:160mm">The matrix links each care-critical requirement to the interface that expresses it, the data that enforces it, and the layer that verifies it.</p>
+
+    <table class="trace">
+      <thead><tr><th style="width:7mm">ID</th><th style="width:42mm">Requirement</th><th style="width:40mm">Design expression</th><th style="width:42mm">Data touchpoint</th><th>Verification</th></tr></thead>
+      <tbody>
+        <tr><td><b>R1</b></td><td>Caregiver authentication</td><td>Sign-in and create-account flow</td><td>caregivers</td><td>Browser auth cases, API contract tests</td></tr>
+        <tr><td><b>R2</b></td><td>Recipient ownership</td><td>Add-recipient flow and workspace scope</td><td>care_recipients</td><td>JUnit ownership suite</td></tr>
+        <tr><td><b>R3</b></td><td>Daily note capture</td><td>Structured note editor</td><td>daily_notes</td><td>JUnit service tests, browser note flow</td></tr>
+        <tr><td><b>R4</b></td><td>One note per recipient per date</td><td>Save and conflict state</td><td>Unique recipient/date rule</td><td>API contract and concurrency cases</td></tr>
+        <tr><td><b>R5</b></td><td>Immutable corrections</td><td>“Add correction” form</td><td>note_correction_events</td><td>JUnit correction suite</td></tr>
+        <tr><td><b>R6</b></td><td>Append-only addenda</td><td>Note detail with labelled addendum</td><td>note_addenda</td><td>Repository insert-only tests</td></tr>
+        <tr><td><b>R7</b></td><td>Medication schedule</td><td>Medication sheet and dose list</td><td>recipient_medications</td><td>Android JVM and UI tests</td></tr>
+        <tr><td><b>R8</b></td><td>Idempotent intake</td><td>Per-dose action with state</td><td>medication_intake_events</td><td>JUnit idempotency and void tests</td></tr>
+        <tr><td><b>R9</b></td><td>Care plan review</td><td>Accept, edit or dismiss a suggested plan</td><td>care_plan_versions</td><td>Service and controller tests</td></tr>
+        <tr><td><b>R10</b></td><td>Safety signals</td><td>Attention banner and review framing</td><td>audit_events</td><td>SafetySignalEvaluator tests</td></tr>
+        <tr><td><b>R11</b></td><td>Bilingual and RTL</td><td>Language switch and mirrored shell</td><td>Locale-aware content</td><td>EN/AR visual QA, browser flows</td></tr>
+        <tr><td><b>R12</b></td><td>Accessibility</td><td>Focus, contrast and labelled controls</td><td>Component tokens</td><td>axe-core scans, keyboard walkthrough</td></tr>
+        <tr><td><b>R13</b></td><td>Audit trail</td><td>History and correction sequence</td><td>audit_events</td><td>Audit service tests</td></tr>
+      </tbody>
+    </table>
+
+    <div style="display:flex;gap:4mm;align-items:center;margin-top:5mm;background:var(--paper);border:.6pt solid var(--line);border-radius:2.6mm;padding:3.2mm 4mm">
+      <div class="tiny" style="color:var(--clay);font-weight:700;letter-spacing:.14em;white-space:nowrap">HOW TO READ A ROW</div>
+      <div class="tiny" style="flex:1">Requirement → design expression → data touchpoint → verification layer → formal report. Read across the row: if a claim has no proof in the last column, it is not ready to submit.</div>
+    </div>
+
+    <div style="margin-top:6mm">
+      <div class="kicker">Verification layers behind the matrix</div>
+      <div class="grid g5">
+        <div class="card tight"><h3 style="font-size:7.4pt;margin:0 0 .7mm">Unit</h3><div class="tiny">Service rules, ownership, correction replay.</div><div class="tiny" style="color:var(--faint);margin-top:1.1mm">JUnit · Vitest</div></div>
+        <div class="card tight"><h3 style="font-size:7.4pt;margin:0 0 .7mm">API contract</h3><div class="tiny">Auth, validation, duplicate protection.</div><div class="tiny" style="color:var(--faint);margin-top:1.1mm">Postman</div></div>
+        <div class="card tight"><h3 style="font-size:7.4pt;margin:0 0 .7mm">Browser</h3><div class="tiny">Sign-up, note creation, correction, history.</div><div class="tiny" style="color:var(--faint);margin-top:1.1mm">Selenium</div></div>
+        <div class="card tight"><h3 style="font-size:7.4pt;margin:0 0 .7mm">Android</h3><div class="tiny">Offline flow, editor, history, RTL.</div><div class="tiny" style="color:var(--faint);margin-top:1.1mm">JVM · device</div></div>
+        <div class="card tight"><h3 style="font-size:7.4pt;margin:0 0 .7mm">AI safety</h3><div class="tiny">Golden dataset and deterministic signals.</div><div class="tiny" style="color:var(--faint);margin-top:1.1mm">Eval harness</div></div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:4mm;align-items:center;margin-top:6mm;border-top:.6pt solid var(--line);padding-top:3mm">
+      <div class="chip teal"><svg class="ic"><use href="#i-test"/></svg> Test evidence</div>
+      <div class="tiny">Detailed cases, defects and coverage live in the repository's testing documentation and formal test-case report. This matrix is the index, not a duplicate claim.</div>
+    </div>
+  </div>
+  <div class="folio"><span>Rafeek · DEPI capstone documentation</span><span class="pn">18</span></div>
+</section>
+
+<!-- ================= PAGE 19 · GLOSSARY ================= -->
+<section class="page">
+  <div class="inner">
+    <div class="runhead"><span><b>06</b> · Reference</span><span>Glossary &amp; references</span></div>
+
+    <div class="kicker">Bilingual glossary</div>
+    <h2>The words the product uses.</h2>
+    <p class="lead" style="margin-bottom:4mm;max-width:160mm">Care language is sensitive. These terms are used consistently across the interface, the schema and this document.</p>
+
+    <div class="grid g2" style="gap:0 8mm;margin-bottom:5mm">
+      <div>
+        <div class="term"><div><div class="en">Caregiver</div><div class="def">The account owner who records care.</div></div><div class="ar">مقدّم الرعاية</div></div>
+        <div class="term"><div><div class="en">Care recipient</div><div class="def">The person the notes describe.</div></div><div class="ar">المستفيد من الرعاية</div></div>
+        <div class="term"><div><div class="en">Daily note</div><div class="def">One dated record per recipient.</div></div><div class="ar">ملاحظة يومية</div></div>
+        <div class="term"><div><div class="en">Addendum</div><div class="def">Free-text information appended to a note.</div></div><div class="ar">ملحق</div></div>
+        <div class="term"><div><div class="en">Correction event</div><div class="def">An immutable, field-level change.</div></div><div class="ar">حدث تصحيح</div></div>
+        <div class="term"><div><div class="en">Care plan</div><div class="def">A versioned, reviewable plan for a recipient.</div></div><div class="ar">خطة رعاية</div></div>
+        <div class="term"><div><div class="en">Handover</div><div class="def">Passing the record to the next carer with its history.</div></div><div class="ar">تسليم الرعاية</div></div>
+        <div class="term"><div><div class="en">Void</div><div class="def">Withdrawing a mistaken entry without deleting it.</div></div><div class="ar">إلغاء مع الإبقاء</div></div>
+      </div>
+      <div>
+        <div class="term"><div><div class="en">Medication intake</div><div class="def">A per-dose record of what was taken.</div></div><div class="ar">حدث تناول الدواء</div></div>
+        <div class="term"><div><div class="en">Safety signal</div><div class="def">A deterministic cue for caregiver review.</div></div><div class="ar">تنبيه سلامة</div></div>
+        <div class="term"><div><div class="en">Append-only</div><div class="def">Rows are added; originals are never overwritten.</div></div><div class="ar">إضافة فقط</div></div>
+        <div class="term"><div><div class="en">Idempotent</div><div class="def">A repeated request has the same safe result.</div></div><div class="ar">قابل للتكرار بأمان</div></div>
+        <div class="term"><div><div class="en">Ownership</div><div class="def">The verified caregiver a record belongs to.</div></div><div class="ar">ملكية السجل</div></div>
+        <div class="term"><div><div class="en">Synthetic data</div><div class="def">Invented records used for demos and tests.</div></div><div class="ar">بيانات اصطناعية</div></div>
+        <div class="term"><div><div class="en">Review cue</div><div class="def">A summary shown to support judgement, not advice.</div></div><div class="ar">إشارة للمراجعة</div></div>
+        <div class="term"><div><div class="en">Active plan</div><div class="def">The one accepted plan version currently in force.</div></div><div class="ar">الخطة السارية</div></div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:8mm">
+      <div>
+        <div class="kicker">References</div>
+        <div class="ref"><span class="n">01</span><div><b>DEPI — Digital Egypt Pioneers Initiative.</b> Programme brief, capstone requirements and documentation topics.</div></div>
+        <div class="ref"><span class="n">02</span><div><b>GlobalKnowledge.</b> Training-partner programme guidance and delivery expectations.</div></div>
+        <div class="ref"><span class="n">03</span><div><b>W3C.</b> Web Content Accessibility Guidelines (WCAG) 2.2.</div></div>
+        <div class="ref"><span class="n">04</span><div><b>OWASP.</b> Application Security Verification Standard.</div></div>
+        <div class="ref"><span class="n">05</span><div><b>PostgreSQL documentation.</b> Constraints, indexes and partial uniqueness.</div></div>
+        <div class="ref"><span class="n">06</span><div><b>Flyway documentation.</b> Versioned, forward-only database migrations.</div></div>
+        <div class="ref"><span class="n">07</span><div><b>Spring Security reference.</b> Authentication, authorization and JWT practice.</div></div>
+        <div class="ref"><span class="n">08</span><div><b>Android accessibility guidance.</b> Compose semantics, touch targets and testing.</div></div>
+        <div class="ref" style="border-bottom:none"><span class="n">09</span><div><b>Rafeek repository.</b> README, design decisions, test reports and source code.</div></div>
+      </div>
+      <div>
+        <div class="kicker">Acknowledgments</div>
+        <div class="card" style="padding:3.4mm;margin-bottom:3mm">
+          <div class="tiny" style="margin-bottom:2mm">With thanks to <b style="color:var(--ink)">Mina Yonan</b> for supervision, to <b style="color:var(--ink)">DEPI</b> for the programme, and to <b style="color:var(--ink)">GlobalKnowledge</b> as training partner.</div>
+          <div class="tiny">Built by Alaa Shehata, Ebrahim Ahmed, Mahmoud Hewidy and Mohamed Hemdan.</div>
+        </div>
+        <div class="card" style="padding:3.4mm;background:var(--soft2);border-color:#D3DCCC">
+          <div class="kicker" style="color:var(--pine);margin-bottom:1.6mm">Source &amp; evidence</div>
+          <div class="tiny" style="margin-bottom:1.6mm">Code, tests, diagrams and formal reports:</div>
+          <div style="font-size:7.4pt;font-weight:700;color:var(--pine);line-height:1.35">github.com/alaa157/<br>caregiver-daily-notes</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:6mm">
+      <div class="kicker">Submission links</div>
+      <div class="grid g3">
+        <div class="linkcard"><svg class="ic"><use href="#i-code"/></svg><div><h3>Source repository</h3><p>Web, Android, backend, tests, diagrams and history.</p></div></div>
+        <div class="linkcard"><svg class="ic"><use href="#i-test"/></svg><div><h3>Test-case report</h3><p>Formal cases and expected outcomes for the care-critical paths.</p></div></div>
+        <div class="linkcard"><svg class="ic"><use href="#i-book"/></svg><div><h3>Presentation deck</h3><p>Capstone narrative and demonstration sequence.</p></div></div>
+      </div>
+    </div>
+
+    <div class="note-strip" style="margin-top:6mm">
+      <svg class="ic"><use href="#i-shield"/></svg>
+      <div><b>Care-support record only.</b> Rafeek does not diagnose, prescribe or replace professional medical advice.</div>
+    </div>
+  </div>
+  <div class="folio"><span>Rafeek · DEPI capstone documentation</span><span class="pn">19</span></div>
+</section>
+
+<!-- ================= PAGE 20 · BACK ================= -->
+<section class="page back">
+  <div class="inner">
+    <img src="../brand/the-gather/symbol.svg" alt="" style="position:absolute;right:-36mm;bottom:52mm;width:150mm;opacity:.06;filter:brightness(0) invert(1)">
+    <div style="margin-top:4mm"><img src="../brand/the-gather/logo-white.svg" alt="Rafeek" style="width:64mm;height:auto"></div>
+
+    <div class="kicker" style="color:#D9A98F;letter-spacing:.22em">A companion in every moment of care</div>
+    <h1>Keep the record.<br>Keep the trust.</h1>
+    <div class="ar">رفيقك في تفاصيل الرعاية</div>
+    <p>Rafeek was built as the capstone project of the Software Testing track of the Digital Egypt Pioneers Initiative, with GlobalKnowledge as training partner.</p>
+
+    <div style="display:flex;gap:3mm;margin-top:6mm;flex-wrap:wrap">
+      <span class="chip" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#F4F1E8">Project planning</span>
+      <span class="chip" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#F4F1E8">Stakeholder analysis</span>
+      <span class="chip" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#F4F1E8">Database design</span>
+      <span class="chip" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#F4F1E8">UI/UX design</span>
+    </div>
+
+    <div class="meta">
+      <div><b>github.com/alaa157/caregiver-daily-notes</b>Source code · tests · documentation</div>
+      <div style="text-align:right"><b>Version 1.0</b>DEPI capstone · Software Testing</div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

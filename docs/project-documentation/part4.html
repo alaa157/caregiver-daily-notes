@@ -1,0 +1,203 @@
+<!-- ================= PAGE 10 · DATABASE 1 ================= -->
+<section class="page">
+  <div class="inner">
+    <div class="runhead"><span><b>04</b> · Database design</span><span>Model &amp; principles</span></div>
+
+    <div class="opener">
+      <div class="num">04</div>
+      <div class="t">
+        <div class="kicker">Database design</div>
+        <h1>A schema that refuses to forget.</h1>
+        <p>PostgreSQL holds the connected application's record. Ownership is explicit, corrections are separate rows, and the audit trail is part of the model — not an afterthought.</p>
+      </div>
+    </div>
+
+    <div class="grid g3" style="margin-bottom:4mm">
+      <div class="card tight" style="display:flex;gap:2.4mm;align-items:flex-start">
+        <span class="ib" style="width:7mm;height:7mm"><svg class="ic"><use href="#i-shield"/></svg></span>
+        <div><h3 style="font-size:7.8pt;margin:0 0 .6mm">Ownership first</h3><div class="tiny">Every child row traces back to the caregiver who owns it.</div></div>
+      </div>
+      <div class="card tight" style="display:flex;gap:2.4mm;align-items:flex-start">
+        <span class="ib clay" style="width:7mm;height:7mm"><svg class="ic"><use href="#i-history"/></svg></span>
+        <div><h3 style="font-size:7.8pt;margin:0 0 .6mm">History preserved</h3><div class="tiny">Original notes stay intact; corrections are appended.</div></div>
+      </div>
+      <div class="card tight" style="display:flex;gap:2.4mm;align-items:flex-start">
+        <span class="ib teal" style="width:7mm;height:7mm"><svg class="ic"><use href="#i-refresh"/></svg></span>
+        <div><h3 style="font-size:7.8pt;margin:0 0 .6mm">Migration safe</h3><div class="tiny">Flyway applies forward-only steps with testable constraints.</div></div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1.8mm">
+      <div class="kicker" style="margin:0">Entity relationship model · 9 core tables</div>
+      <div class="tiny">Full Flyway schema: 12 tables · 3 supporting tables not drawn</div>
+    </div>
+    <img class="erd" src="../pitch/assets/backend-postgresql-erd.png" alt="Rafeek PostgreSQL entity relationship diagram">
+    <div class="tiny" style="margin:1.6mm 0 4mm;color:var(--faint)">Figure 1 · Presentation ERD. Architectural note: the Android client keeps a separate local-first Room store; it is not another online client of this schema.</div>
+
+    <div class="band" style="margin-top:2mm">
+      <div class="band-h"><span class="k">Reading the ownership path</span><span class="n">Every arrow is enforced by a key or a unique rule</span></div>
+      <div class="chain">
+        <div class="n"><div class="s">ROOT</div><div class="t">Caregiver</div><div class="d">The verified account; identity comes from the token.</div></div>
+        <div class="n"><div class="s">OWNS</div><div class="t">Care recipient</div><div class="d">One owner; archived rather than deleted.</div></div>
+        <div class="n"><div class="s">HAS</div><div class="t">Daily note</div><div class="d">Unique per recipient and date.</div></div>
+        <div class="n"><div class="s">APPENDS</div><div class="t">Correction event</div><div class="d">Immutable, ordered, replayable.</div></div>
+      </div>
+    </div>
+
+    <div class="grid g3" style="margin-top:6mm">
+      <div class="callout"><span class="n">1</span><div><h3>Ownership chain</h3><p>Caregiver → recipient → note → correction. Composite foreign keys keep the chain consistent.</p></div></div>
+      <div class="callout"><span class="n">2</span><div><h3>Corrections are events</h3><p>Typed field changes live in an immutable event table, replayed in sequence.</p></div></div>
+      <div class="callout"><span class="n">3</span><div><h3>One note per day</h3><p>A unique recipient/date rule prevents duplicate daily records; retries stay idempotent.</p></div></div>
+    </div>
+  </div>
+  <div class="folio"><span>Rafeek · DEPI capstone documentation</span><span class="pn">10</span></div>
+</section>
+
+<!-- ================= PAGE 11 · DATABASE 2 ================= -->
+<section class="page">
+  <div class="inner">
+    <div class="runhead"><span><b>04</b> · Database design</span><span>Domains &amp; tables</span></div>
+
+    <div class="kicker">Six domains</div>
+    <h2>Twelve tables, each with one job.</h2>
+    <p class="lead" style="margin-bottom:3.6mm;max-width:158mm">The schema groups into identity, care context, plans, daily records, medication and governance. Nine tables carry the core model; three support safety, creation requests and correction batches.</p>
+
+    <div class="grid g6" style="grid-template-columns:repeat(6,1fr);gap:2mm;margin-bottom:5mm">
+      <div class="dom"><svg class="ic"><use href="#i-user"/></svg><h3>Identity</h3><div class="c">1 table</div></div>
+      <div class="dom"><svg class="ic"><use href="#i-users"/></svg><h3>Care context</h3><div class="c">3 tables</div></div>
+      <div class="dom"><svg class="ic"><use href="#i-target"/></svg><h3>Plans</h3><div class="c">1 table</div></div>
+      <div class="dom"><svg class="ic"><use href="#i-note"/></svg><h3>Daily records</h3><div class="c">4 tables</div></div>
+      <div class="dom"><svg class="ic"><use href="#i-pill"/></svg><h3>Medication</h3><div class="c">2 tables</div></div>
+      <div class="dom"><svg class="ic"><use href="#i-shield"/></svg><h3>Governance</h3><div class="c">1 table</div></div>
+    </div>
+
+    <table class="tbl-tight">
+      <thead><tr><th style="width:38mm">Table</th><th style="width:21mm">Domain</th><th>What it holds</th><th style="width:45mm">Defining rule</th></tr></thead>
+      <tbody>
+        <tr><td><b>caregivers</b></td><td>Identity</td><td>Account and credential hash</td><td>Unique email; BCrypt hash only</td></tr>
+        <tr><td><b>care_recipients</b></td><td>Care context</td><td>Person receiving care, owned by one caregiver</td><td>Owner foreign key; lifecycle status</td></tr>
+        <tr><td><b>recipient_create_requests</b></td><td>Care context</td><td>Idempotent recipient-creation requests</td><td>Request hash guards duplicates</td></tr>
+        <tr><td><b>safety_acknowledgements</b></td><td>Care context</td><td>Caregiver acknowledgement of the safety notice</td><td>Recipient ownership enforced</td></tr>
+        <tr><td><b>care_plan_versions</b></td><td>Plans</td><td>Versioned plan with source, status and content</td><td>One active accepted plan per recipient</td></tr>
+        <tr><td><b>daily_notes</b></td><td>Daily records</td><td>One day's structured observations and free text</td><td>Unique recipient and note date</td></tr>
+        <tr><td><b>note_addenda</b></td><td>Daily records</td><td>Append-only free-text additions</td><td>Insert-only; no update path</td></tr>
+        <tr><td><b>note_correction_batches</b></td><td>Daily records</td><td>A submitted correction request</td><td>Request hash for safe retry</td></tr>
+        <tr><td><b>note_correction_events</b></td><td>Daily records</td><td>Immutable field-level corrections</td><td>Ordered by sequence number</td></tr>
+        <tr><td><b>recipient_medications</b></td><td>Medication</td><td>Medication, dose and schedule per recipient</td><td>Active flag; ownership foreign key</td></tr>
+        <tr><td><b>medication_intake_events</b></td><td>Medication</td><td>Per-dose intake record with state</td><td>Idempotency key; void instead of delete</td></tr>
+        <tr><td><b>audit_events</b></td><td>Governance</td><td>Who changed what, and which entity</td><td>Append-only trail</td></tr>
+      </tbody>
+    </table>
+
+    <div class="band" style="margin-top:5mm">
+      <div class="band-h"><span class="k">Constraint anatomy</span><span class="n">Three rules doing most of the safety work</span></div>
+      <div class="grid g3" style="gap:3mm">
+        <div style="border-right:.5pt solid var(--line);padding-right:3mm"><div class="mono" style="font-size:6.6pt;color:var(--pine);font-weight:700">UNIQUE (recipient, date)</div><div class="tiny" style="margin-top:1.2mm">Blocks a second daily note for the same person and day, even under retry.</div></div>
+        <div style="border-right:.5pt solid var(--line);padding-right:3mm"><div class="mono" style="font-size:6.6pt;color:var(--pine);font-weight:700">PARTIAL UNIQUE (active plan)</div><div class="tiny" style="margin-top:1.2mm">Historical versions coexist, but only one accepted plan is active.</div></div>
+        <div><div class="mono" style="font-size:6.6pt;color:var(--pine);font-weight:700">COMPOSITE FOREIGN KEY</div><div class="tiny" style="margin-top:1.2mm">A child row cannot point at a recipient owned by another caregiver.</div></div>
+      </div>
+    </div>
+
+    <div class="band" style="margin-top:6mm">
+      <div class="band-h"><span class="k">Deliberately not modelled</span><span class="n">Three schema decisions that keep the model small</span></div>
+      <div class="grid g3" style="gap:5mm">
+        <div><div class="mono" style="font-size:6.6pt;color:var(--pine);font-weight:700">NO SOFT-DELETE FLAGS</div><div class="tiny" style="margin-top:1.2mm">A note is never hidden behind a flag. Corrections are separate events, so reading a note does not depend on filtering.</div></div>
+        <div><div class="mono" style="font-size:6.6pt;color:var(--pine);font-weight:700">NO FREE-FORM JSON</div><div class="tiny" style="margin-top:1.2mm">Observations use typed state and value columns, which keeps validation, querying and bilingual labels aligned.</div></div>
+        <div><div class="mono" style="font-size:6.6pt;color:var(--pine);font-weight:700">NO ORGANISATION LAYER</div><div class="tiny" style="margin-top:1.2mm">The verified caregiver is the only owner. Sharing between caregivers would be an explicit feature, not an implicit row.</div></div>
+      </div>
+    </div>
+
+    <div class="card flat" style="margin-top:6mm;display:flex;gap:3mm;align-items:center;padding:2.8mm 4mm">
+      <svg class="ic" style="color:var(--clay)"><use href="#i-info"/></svg>
+      <div class="tiny"><b style="color:var(--ink)">Naming note:</b> observation fields use explicit state/value pairs — recorded, not recorded, not applicable — so “no answer” is never silently treated as a negative observation.</div>
+    </div>
+  </div>
+  <div class="folio"><span>Rafeek · DEPI capstone documentation</span><span class="pn">11</span></div>
+</section>
+
+<!-- ================= PAGE 12 · DATABASE 3 ================= -->
+<section class="page">
+  <div class="inner">
+    <div class="runhead"><span><b>04</b> · Database design</span><span>Integrity &amp; evolution</span></div>
+
+    <div class="kicker">Integrity rules</div>
+    <h2>Six rules the database enforces.</h2>
+    <p class="lead" style="margin-bottom:4mm;max-width:155mm">These are not conventions in application code. Each is backed by a constraint, an index or an insert-only path.</p>
+
+    <div class="grid g3" style="margin-bottom:5mm">
+      <div class="rulecard"><span class="ib"><svg class="ic"><use href="#i-shield"/></svg></span><div><h3>Ownership chain</h3><p>Every recipient, note, plan and intake row carries its caregiver and recipient identity.</p></div></div>
+      <div class="rulecard"><span class="ib clay"><svg class="ic"><use href="#i-copy"/></svg></span><div><h3>One note per day</h3><p>A recipient/date uniqueness rule blocks duplicate daily records, even under retry.</p></div></div>
+      <div class="rulecard"><span class="ib teal"><svg class="ic"><use href="#i-target"/></svg></span><div><h3>One active plan</h3><p>A partial uniqueness rule allows exactly one accepted plan per recipient.</p></div></div>
+      <div class="rulecard"><span class="ib"><svg class="ic"><use href="#i-history"/></svg></span><div><h3>Append-only history</h3><p>Addenda and correction events are inserted, never updated or deleted.</p></div></div>
+      <div class="rulecard"><span class="ib clay"><svg class="ic"><use href="#i-key"/></svg></span><div><h3>Idempotent intake</h3><p>An idempotency key makes a repeated dose submission a safe no-op.</p></div></div>
+      <div class="rulecard"><span class="ib teal"><svg class="ic"><use href="#i-refresh"/></svg></span><div><h3>Void, never delete</h3><p>Mistaken intake events are voided with attribution, preserving the trail.</p></div></div>
+    </div>
+
+    <div class="kicker">Schema evolution · 17 forward-only migrations</div>
+    <div class="mig">
+      <div class="seg" style="flex:2;background:#285B45">V1–2</div>
+      <div class="seg" style="flex:2;background:#0E6B66">V3–4</div>
+      <div class="seg" style="flex:4;background:#3F7358">V5–8</div>
+      <div class="seg" style="flex:3;background:#C77F68">V9–11</div>
+      <div class="seg" style="flex:2;background:#A9604A">V12–13</div>
+      <div class="seg" style="flex:4;background:#8E9C86">V14–17</div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 2fr 4fr 3fr 2fr 4fr;gap:.6mm;font-size:5.9pt;color:var(--muted);line-height:1.25">
+      <div><b>Foundation</b> Accounts, recipients</div>
+      <div><b>Plans &amp; audit</b> Versioning, trail</div>
+      <div><b>Notes &amp; history</b> Notes, states, corrections</div>
+      <div><b>Lifecycle &amp; safety</b> Archive, acknowledgement</div>
+      <div><b>Medication</b> Schedules, intake</div>
+      <div><b>Hardening</b> Requests, care detail, idempotency, voiding</div>
+    </div>
+
+    <div class="band" style="margin-top:3.6mm">
+      <div class="band-h"><span class="k">Record lifecycle in the schema</span><span class="n">Nothing is edited in place; everything leaves a trace</span></div>
+      <div class="chain">
+        <div class="n"><div class="s">01</div><div class="t">Record</div><div class="d">Structured note inserted once per day.</div></div>
+        <div class="n"><div class="s">02</div><div class="t">Add</div><div class="d">Free-text addendum appended beside it.</div></div>
+        <div class="n"><div class="s">03</div><div class="t">Correct</div><div class="d">Typed field events inserted in sequence.</div></div>
+        <div class="n"><div class="s">04</div><div class="t">Void</div><div class="d">Mistaken intake is voided, never deleted.</div></div>
+        <div class="n"><div class="s">05</div><div class="t">Audit</div><div class="d">Successful change leaves an event.</div></div>
+      </div>
+    </div>
+
+    <div class="band" style="margin-top:3.6mm">
+      <div class="band-h"><span class="k">Data boundary</span><span class="n">What the schema holds, and what it must never hold</span></div>
+      <div class="grid g2" style="gap:6mm">
+        <div>
+          <div class="kicker" style="color:var(--pine);margin-bottom:1.6mm">Stored</div>
+          <div style="display:flex;flex-wrap:wrap;gap:1.2mm">
+            <span class="chip">Account email</span><span class="chip">BCrypt hash</span><span class="chip">Recipient name</span><span class="chip">Observations</span><span class="chip">Medication schedule</span><span class="chip">Intake events</span><span class="chip">Audit events</span>
+          </div>
+        </div>
+        <div style="border-left:.5pt solid var(--line);padding-left:6mm">
+          <div class="kicker" style="color:var(--alert);margin-bottom:1.6mm">Never stored</div>
+          <div style="display:flex;flex-wrap:wrap;gap:1.2mm">
+            <span class="chip alert">Real patient identifiers</span><span class="chip alert">Plaintext passwords</span><span class="chip alert">Server-held AI keys</span><span class="chip alert">Clinical diagnoses</span><span class="chip alert">Real clinical records</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:3.6mm">
+      <div class="kicker">Security &amp; privacy in the data layer</div>
+      <div class="grid g4">
+        <div class="card tight" style="display:flex;gap:2.2mm;align-items:flex-start"><svg class="ic" style="color:var(--pine);width:3.6mm;height:3.6mm;margin-top:.3mm"><use href="#i-lock"/></svg><div class="tiny"><b style="color:var(--ink)">Hashed credentials</b><br>BCrypt only; plaintext passwords never stored.</div></div>
+        <div class="card tight" style="display:flex;gap:2.2mm;align-items:flex-start"><svg class="ic" style="color:var(--pine);width:3.6mm;height:3.6mm;margin-top:.3mm"><use href="#i-key"/></svg><div class="tiny"><b style="color:var(--ink)">Token ownership</b><br>Identity comes from the verified JWT, not the request body.</div></div>
+        <div class="card tight" style="display:flex;gap:2.2mm;align-items:flex-start"><svg class="ic" style="color:var(--pine);width:3.6mm;height:3.6mm;margin-top:.3mm"><use href="#i-history"/></svg><div class="tiny"><b style="color:var(--ink)">Append-only audit</b><br>Successful mutations leave an attributable event.</div></div>
+        <div class="card tight" style="display:flex;gap:2.2mm;align-items:flex-start"><svg class="ic" style="color:var(--pine);width:3.6mm;height:3.6mm;margin-top:.3mm"><use href="#i-shield"/></svg><div class="tiny"><b style="color:var(--ink)">No real PHI</b><br>Synthetic data only, by policy and by design.</div></div>
+      </div>
+    </div>
+
+    <div class="band" style="margin-top:3.6mm">
+      <div class="band-h"><span class="k">State → surface</span><span class="n">The schema gives the interface its vocabulary</span></div>
+      <div class="grid g3" style="gap:5mm">
+        <div><div class="mono" style="font-size:6.6pt;color:var(--clay);font-weight:700">NOT_RECORDED</div><div class="tiny" style="margin-top:1.2mm">Always rendered as visibly unanswered — never converted to a zero or an inference.</div></div>
+        <div><div class="mono" style="font-size:6.6pt;color:var(--clay);font-weight:700">VOIDED</div><div class="tiny" style="margin-top:1.2mm">Kept with attribution and shown as withdrawn, rather than removed.</div></div>
+        <div><div class="mono" style="font-size:6.6pt;color:var(--clay);font-weight:700">ACTIVE PLAN</div><div class="tiny" style="margin-top:1.2mm">One accepted version reads as current; older ones remain in history.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="folio"><span>Rafeek · DEPI capstone documentation</span><span class="pn">12</span></div>
+</section>
