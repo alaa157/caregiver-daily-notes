@@ -39,6 +39,7 @@
   <a href="docs/guide/">Caregiver guide</a> ·
   <a href="docs/api/">API docs</a> ·
   <a href="docs/testing/rafeek-test-cases.pdf">Test report</a> ·
+  <a href="docs/project-documentation/rafeek-project-documentation.pdf">Project documentation</a> ·
   <a href="https://github.com/alaa157/caregiver-daily-notes/releases">Latest APK</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
@@ -301,6 +302,7 @@ setup.sh          One-command local setup
 | Artifact | Contents |
 |---|---|
 | [**Formal Test Case Specification & Execution Report (PDF)**](docs/testing/rafeek-test-cases.pdf) | DEPI deliverable — formal key cases, executed registers, defect summary, sign-off |
+| [**Capstone Project Documentation (PDF)**](docs/project-documentation/rafeek-project-documentation.pdf) | DEPI deliverable — planning, stakeholder analysis, database design and UI/UX design in one 20-page document; sources and build notes in [`docs/project-documentation/`](docs/project-documentation/) |
 | [Pitch deck](docs/pitch/) | 15-slide Rafeek deck — PDF (+ compressed), PPTX, HTML, presenter notes and speaking script |
 | [`docs/testing/`](docs/testing/) | Test strategy, inventory, measured coverage, execution status |
 | [`docs/testing/defects/`](docs/testing/defects/) | Defect register — evidence, repro, fixes, verification; each defect links to its GitHub issue |
